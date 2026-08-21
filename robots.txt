@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://malyutki.github.io/hcs-premium-club/sitemap.xml
