@@ -30,6 +30,7 @@
                             <p class="hc-error" id="lista-email-blad" hidden></p>
                         </div>
                         @include('website::partials.honeypot')
+                        <p class="hc-error" data-form-error role="alert" hidden></p>
                         <p class="hc-small">Jedna wiadomość, gdy kurs ruszy. Bez daty, dopóki nie jest pewna.</p>
                     </form>
                 </div>

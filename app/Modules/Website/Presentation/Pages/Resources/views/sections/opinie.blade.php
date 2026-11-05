@@ -25,7 +25,7 @@
                         @else
                             <span class="hc-video-initials" role="img" aria-label="Opinia wideo: {{ $osoba }}">EB</span>
                         @endif
-                        <button class="play" type="button" aria-label="Odtwórz film" @disabled($src === '')><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+                        <button class="play" type="button" aria-label="Odtwórz film: {{ $osoba }}" @disabled($src === '')><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
                         <span class="lab">{{ $podpis }}</span>
                     </div>
                 @endforeach

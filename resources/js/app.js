@@ -1,3 +1,6 @@
+// Klasa powstaje tutaj, a nie w HTML: gdy skrypt się nie załaduje, treść zostaje widoczna.
+document.documentElement.classList.add('js');
+
 const once = (selector, callback) => document.querySelectorAll(selector).forEach(callback);
 
 // Nagłówek: linia po przewinięciu.
@@ -34,6 +37,9 @@ const setMenu = (open) => {
     updateBar();
 };
 toggle?.addEventListener('click', () => setMenu(!menuOpen));
+window.matchMedia('(min-width: 900px)').addEventListener('change', ({ matches }) => {
+    if (matches && menuOpen) setMenu(false);
+});
 menu?.addEventListener('click', (event) => {
     if (event.target.closest('a')) setMenu(false);
 });
@@ -76,12 +82,14 @@ once('[data-video]', (tile) => {
         video.addEventListener('play', () => row.querySelectorAll('video').forEach((other) => other !== video && other.pause()));
         tile.append(video);
         play.remove();
+        video.focus();
         video.play();
     });
 });
 const scrollRow = (direction) => {
     const tile = row.querySelector('[data-video]');
-    row.scrollBy({ left: direction * (tile.offsetWidth + 24), behavior: 'smooth' });
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row.scrollBy({ left: direction * (tile.offsetWidth + 24), behavior: calm ? 'auto' : 'smooth' });
 };
 document.querySelector('[data-video-prev]')?.addEventListener('click', () => scrollRow(-1));
 document.querySelector('[data-video-next]')?.addEventListener('click', () => scrollRow(1));
@@ -152,7 +160,14 @@ const send = async (form, endpoint) => {
     if (!response.ok) throw new Error('rejected');
 };
 
+const showFormError = (element, message) => {
+    element.innerHTML = `${ALERT_ICON}<span></span>`;
+    element.querySelector('span').textContent = message;
+    element.hidden = false;
+};
+
 const wireForm = (form, { failure, success }) => {
+    let sending = false;
     form.noValidate = true;
     fieldsOf(form).forEach((input) => {
         input.addEventListener('blur', () => showProblem(input, problem(input)));
@@ -160,6 +175,9 @@ const wireForm = (form, { failure, success }) => {
     });
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (sending) return;
+        const formError = form.querySelector('[data-form-error]');
+        formError.hidden = true;
         const invalid = fieldsOf(form).filter((input) => {
             const message = problem(input);
             showProblem(input, message);
@@ -172,16 +190,17 @@ const wireForm = (form, { failure, success }) => {
         const trapped = form.elements.firma?.value;
         const endpoint = form.dataset.endpoint;
         const submit = form.querySelector('[type="submit"]');
-        const formError = form.querySelector('[data-form-error]');
-        if (formError) formError.hidden = true;
-        submit.disabled = true;
+        // Bez atrybutu disabled: fokus zostaje na przycisku, także po błędzie serwera.
+        sending = true;
+        submit.setAttribute('aria-busy', 'true');
         try {
             // Pułapka na boty: zgłoszenie odrzucamy po cichu. Pusty adres: wersja robocza bez zapisu danych.
             if (!trapped && endpoint) await send(form, endpoint);
             success();
         } catch {
-            submit.disabled = false;
-            failure(formError);
+            sending = false;
+            submit.removeAttribute('aria-busy');
+            showFormError(formError, failure);
         }
     });
 };
@@ -189,11 +208,7 @@ const wireForm = (form, { failure, success }) => {
 once('[data-signup-form]', (form) => {
     const box = form.closest('[data-form-box]');
     wireForm(form, {
-        failure: (element) => {
-            element.innerHTML = `${ALERT_ICON}<span></span>`;
-            element.querySelector('span').textContent = MESSAGES.server;
-            element.hidden = false;
-        },
+        failure: MESSAGES.server,
         success: () => {
             const heading = box.querySelector('h2,h3');
             const tag = heading.tagName.toLowerCase();
@@ -216,7 +231,7 @@ once('[data-signup-form]', (form) => {
 once('[data-waitlist-form]', (form) => {
     const box = form.closest('[data-form-box]');
     wireForm(form, {
-        failure: () => showProblem(form.elements.email, MESSAGES.serverList),
+        failure: MESSAGES.serverList,
         success: () => {
             box.innerHTML = '<p class="hc-success" role="status" tabindex="-1">Zapisane. Napiszemy, gdy kurs ruszy.</p>';
             box.querySelector('p').focus();

@@ -84,7 +84,7 @@
                     </div>
                 </div>
                 @include('website::partials.honeypot')
-                <p class="hc-error" data-form-error hidden></p>
+                <p class="hc-error" data-form-error role="alert" hidden></p>
                 <button class="hc-btn primary hc-btn-block" type="submit">Zakładam konto</button>
                 <p class="hc-small hc-signin">Masz już konto? <a class="hc-link" href="/klub">Zaloguj się</a></p>
             </form>
