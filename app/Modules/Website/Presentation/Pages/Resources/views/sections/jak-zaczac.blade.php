@@ -1,0 +1,28 @@
+@php
+    $steps = [
+        ['Zakładasz konto', 'Podajesz dane i link do profilu zawodowego. Od razu masz status Registered Partner i dostęp do Klubu HCDS: Biblioteki Wiedzy i Przypadków, Piątkowej Kliniki PNB i nagrań archiwalnych.'],
+        ['Dostajesz swój kod', 'Biuro HCDS sprawdza profil i przydziela Ci kod tak szybko, jak to możliwe. Z kodem pacjent płaci mniej, a jego zamówienie zapisuje się na Twoim koncie. Ty odbierasz prowizję za wdrożenie skutecznej suplementacji w dietoterapii.'],
+        ['Pracujesz po swojemu', 'Układasz plan dla pacjenta tak jak zawsze. Punkty, poziom, prowizję i miejsce w rankingu widzisz w Klubie HCDS.'],
+    ];
+@endphp
+<section id="jak-zaczac" class="hc-section dark">
+    <svg class="hc-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 48V30C180 6 360 0 600 14s420 32 840 2v32z"/></svg>
+    <div class="hc-container">
+        <div class="hc-head" data-reveal>
+            <h2 class="hc-h2">Trzy kroki. Pierwszy zajmuje kilka minut.</h2>
+        </div>
+        <div class="hc-steps" data-reveal-group>
+            @foreach ($steps as $index => [$title, $text])
+                <div class="hc-step" data-reveal>
+                    <span class="sr-only">KROK {{ $index + 1 }}</span>
+                    <span class="n" aria-hidden="true">{{ $index + 1 }}</span>
+                    <h3>{{ $title }}</h3>
+                    <p>{{ $text }}</p>
+                </div>
+            @endforeach
+        </div>
+        <div class="hc-center" data-reveal>
+            <a class="hc-btn primary" href="#rejestracja">Zakładam konto</a>
+        </div>
+    </div>
+</section>

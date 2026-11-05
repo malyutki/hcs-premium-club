@@ -1,0 +1,13 @@
+/* Skopiowane bez zmian z HCDS_wytyczne_Claude_Code_landing_v1.md, sekcja 3.1. Nie edytuj: nadpisania są w site.css. */
+:root{
+  --hc-cream:#FAF6EF; --hc-sand:#F2EBDF; --hc-mint:#E9F2EC; --hc-white:#FFFFFF;
+  --hc-green-900:#0F3D33; --hc-green-950:#0A2B24; --hc-green-700:#2C5F4E;
+  --hc-sage:#B9CDB5; --hc-sage-100:#DCE7D8;
+  --hc-terra:#B8472B; --hc-terra-hover:#9C3A22; --hc-terra-100:#F6DDD2;
+  --hc-ink:#1E2926; --hc-ink-2:#52605B; --hc-line:#E4DCCD;
+  --hc-on-dark:#FAF6EF; --hc-on-dark-2:#A9D3BF;
+  --hc-font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --hc-font-text:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --hc-radius-card:20px; --hc-radius-photo:24px; --hc-radius-field:12px; --hc-radius-pill:999px;
+  --hc-shadow:0 10px 30px rgba(15,61,51,.08);
+}
