@@ -3,6 +3,10 @@
     'description' => 'Wiedza podana jako gotowe decyzje, suplementacja kliniczna PRO-NOO-BIOTICS z jawnymi warunkami współpracy i narzędzia do pracy z pacjentem. Udział bezpłatny.',
 ])
 
+@push('head')
+    @include('website::partials.structured-data')
+@endpush
+
 @section('main')
     @include('website::sections.hero')
     @include('website::sections.znasz-to')

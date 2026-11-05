@@ -1,0 +1,16 @@
+name: hcds
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/frankenphp/Dockerfile.production
+    image: hcds-frankenphp:local
+    environment:
+      APP_KEY: ${APP_KEY:?APP_KEY must be set}
+      APP_URL: ${APP_URL:-http://127.0.0.1:18090}
+      HCDS_NOINDEX: ${HCDS_NOINDEX:-true}
+      HCDS_REJESTRACJA_ENDPOINT: ${HCDS_REJESTRACJA_ENDPOINT:-}
+      HCDS_LISTA_ENDPOINT: ${HCDS_LISTA_ENDPOINT:-}
+    ports:
+      - "127.0.0.1:18090:8080"

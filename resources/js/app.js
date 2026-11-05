@@ -10,7 +10,12 @@ updateHeader();
 const bar = document.querySelector('[data-bar]');
 const covering = new Set();
 let menuOpen = false;
-const updateBar = () => bar?.classList.toggle('is-hidden', menuOpen || covering.size > 0);
+const consent = document.querySelector('[data-consent]');
+const updateBar = () => {
+    const hidden = menuOpen || covering.size > 0;
+    bar?.classList.toggle('is-hidden', hidden);
+    consent?.classList.toggle('on-empty-bar', hidden);
+};
 const barObserver = new IntersectionObserver((entries) => {
     entries.forEach(({ target, isIntersecting }) => (isIntersecting ? covering.add(target) : covering.delete(target)));
     updateBar();
@@ -218,3 +223,26 @@ once('[data-waitlist-form]', (form) => {
         },
     });
 });
+
+// Baner zgód: ten sam mechanizm co na ppbhc.com. Pokazujemy go za hero, żeby nie zasłaniał pierwszego ekranu.
+const CONSENT_KEY = 'hcds-consent';
+const hero = document.getElementById('hero');
+if (consent && !localStorage.getItem(CONSENT_KEY)) {
+    if (hero) {
+        const heroObserver = new IntersectionObserver(([entry], observer) => {
+            if (!entry.isIntersecting) {
+                consent.hidden = false;
+                observer.disconnect();
+            }
+        });
+        heroObserver.observe(hero);
+    } else {
+        consent.hidden = false;
+    }
+    consent.addEventListener('click', (event) => {
+        const choice = event.target.closest('[data-consent-choice]')?.dataset.consentChoice;
+        if (!choice) return;
+        localStorage.setItem(CONSENT_KEY, choice);
+        consent.hidden = true;
+    });
+}

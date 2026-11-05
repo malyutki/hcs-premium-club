@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// Kontrola z wytycznych, sekcja 20, punkty 1-5, na zbudowanej stronie.
+// Użycie: node scripts/check-hcds.mjs [adres] [plik wytycznych]
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+
+const base = process.argv[2] ?? 'http://127.0.0.1:8123';
+const guide = process.argv[3] ?? 'docs/sources/LANDING_HCDS/HCDS_wytyczne_Claude_Code_landing_v1.md';
+const pages = ['/', '/rejestracja', '/regulamin'];
+const results = [];
+const report = (name, ok, detail = '') => results.push({ name, ok, detail });
+
+const fetchText = async (path) => (await fetch(base + path)).text();
+const visible = (html) => html
+    .replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<\/(p|h\d|li|div|td|th|dd|dt|summary|a|button|span)>/g, (m) => (m === '</span>' || m === '</a>' ? m : `${m}\n`))
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const attrs = (html) => [...html.matchAll(/\s(?:alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[1]).join('\n');
+const norm = (text) => text.replace(/\s+/g, ' ').trim();
+
+const html = Object.fromEntries(await Promise.all(pages.map(async (p) => [p, await fetchText(p)])));
+const all = pages.map((p) => `${visible(html[p])}\n${attrs(html[p])}`).join('\n');
+const page = norm(visible(html['/']));
+
+// 1. Zakazane ciągi
+const banned = [/[—–]/, /\bHCS\b/, /Holistic Clinical Society/, /klient/i, /kup teraz/i, /ostatnie miejsca/i, /tylko dziś/i, /lorem/i, /\[kolejne pozycje/, /propozycja/i, /FOTO-/, /PODGLAD/, /\[CZEKA\]/, /\[TEKST\]/, /pkt\./, /\d+(,\d)? pkt za/];
+for (const pattern of banned) report(`zakazane ${pattern}`, !pattern.test(all), all.match(pattern)?.[0] ?? '');
+report('prosty cudzysłów w widocznym tekście', !pages.some((p) => visible(html[p]).includes('"')));
+const phones = [...all.matchAll(/(?:\+48[\s-]?)?\b\d{3}[\s-]\d{3}[\s-]\d{3}\b/g)].map((m) => m[0]).filter((v) => !v.includes('531 198 828'));
+report('jedyny numer telefonu', phones.length === 0, phones.join(', '));
+const raw = Object.values(html).join('\n').replace(/<script type="application\/ld\+json">/g, '');
+const emails = [...new Set([...raw.matchAll(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g)].map((m) => m[0]))].filter((e) => e !== 'sekretariat@pro-noo-biotics.com' && !/\.(png|jpg|webp|woff2)$/.test(e));
+report('jedyny adres e-mail', emails.length === 0, emails.join(', '));
+
+// Kolory i czcionki w wynikowym CSS
+const cssFile = readdirSync('public/build/assets').find((f) => f.endsWith('.css'));
+const css = readFileSync(`public/build/assets/${cssFile}`, 'utf8');
+const tokens = [...readFileSync('resources/css/tokens.css', 'utf8').matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase());
+const hexes = [...new Set([...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase()))].filter((c) => !tokens.includes(c) && c !== '#fff' && !/^#0f3d33[0-9a-f]{2}$|^#a9d3bf40$|^#0000$/.test(c)); // minifier zapisuje rgba(...) i transparent jako HEX
+report('kolory HEX z palety', hexes.length === 0, hexes.join(', '));
+const rgbas = [...new Set([...css.matchAll(/rgba?\([^)]*\)/g)].map((m) => m[0]))].filter((c) => !/^rgba\(15,\s?61,\s?51,/.test(c) && !/^rgba\(169,\s?211,\s?191,\s?\.25\)/.test(c));
+report('kolory rgba z wytycznych', rgbas.length === 0, rgbas.join(', '));
+const families = [...new Set([...css.matchAll(/font-family:([^;}]+)/g)].map((m) => m[1].trim()))];
+const allowed = /^(var\(--hc-font-(display|text)\)|inherit|"?Fraunces"?|"?Plus Jakarta Sans"?)$/;
+report('rodziny czcionek', families.every((f) => allowed.test(f)), families.filter((f) => !allowed.test(f)).join(', '));
+const terra = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--hc-terra[^)]*\)[^{}]*\}/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith(':root') && !/hc-btn\.primary/.test(s));
+report('terakota tylko na głównym przycisku', terra.length === 0, terra.join(', '));
+
+// 2. Wymagane ciągi
+const required = ['Jutro w gabinecie wiesz, co zrobić. I nie zostajesz z tym w pojedynkę.', 'Wiedzę podaną jako gotowe decyzje', 'Suplementację kliniczną PRO-NOO-BIOTICS z jawnymi warunkami współpracy', 'Narzędzia do pracy z pacjentem', 'Znasz to?', 'Trzy rzeczy w jednym miejscu.', 'Kto jest po drugiej stronie.', 'Trzy kroki. Pierwszy zajmuje kilka minut.', 'Warunki współpracy. Jawne, zanim założysz konto.', 'Punkty PNB: liczy się plan dla pacjenta.', 'Co dochodzi w kolejnych miesiącach.', 'Mówią specjaliści, którzy pracują z dr. Kaczką.', 'Sprawdź, czy to miejsce dla Ciebie.', 'Pytania, które padają najczęściej.', 'Twoja wiedza jest gotowa. Brakuje systemu, który zamienia ją w decyzje.', 'PRO-NOO-BIOTICS to suplementy diety.', 'Suplementy diety.', 'suplement diety', '+48 531 198 828', 'sekretariat@pro-noo-biotics.com'];
+const missing = required.filter((text) => !page.includes(text));
+report('wymagane ciągi', missing.length === 0, missing.join(' | '));
+report('W przygotowaniu co najmniej 3 razy', (page.match(/W przygotowaniu/g) ?? []).length >= 3);
+
+// Każdy tekst z wytycznych znak w znak (bloki bez języka i komórki tabel z treścią)
+if (existsSync(guide)) {
+    const lines = readFileSync(guide, 'utf8').split('\n');
+    const start = lines.findIndex((l) => l.startsWith('## 6. Sekcja 0'));
+    const end = lines.findIndex((l) => l.startsWith('## 20. Kontrola'));
+    const blocks = [];
+    let inside = false; let language = '';
+    lines.slice(start, end).forEach((line) => {
+        if (line.startsWith('```')) { if (!inside) language = line.slice(3); inside = !inside; return; }
+        if (inside && language === '') blocks.push(line);
+    });
+    const rows = lines.slice(start, end).filter((l) => l.startsWith('| ') && !l.startsWith('|---'));
+    const cells = rows.flatMap((r) => r.slice(1, -1).split('|').map((c) => c.trim())).filter((c) => c && !/^(#|Etykieta|Tytuł|Tekst|Liczba|Źródło|Ikona|Co|Kwota|Wartość|Link|Plik|Okładka|Podpis|Numer|Typ|Sytuacja|Uwagi|Wymagane|tak|nie)\b/.test(c));
+    const clean = (s) => norm(s.replace(/^(- |\d\. )/, '').replace(/\*\*/g, '').replace(/^(Nadtytuł|Znaczek): /, ''));
+    const landing = norm(visible(html['/']) + ' ' + visible(html['/rejestracja']));
+    const script = readFileSync('resources/js/app.js', 'utf8');
+    const lost = [...blocks.map(clean), ...cells.filter((c) => !c.includes('`') && !c.startsWith('http') && !c.startsWith('/') && c.length > 12).map(clean)]
+        .filter((text) => text && !landing.includes(text) && !script.includes(text));
+    // Etykiety w odwrotnych apostrofach: przyciski, zgody, pola, komunikaty.
+    const ticks = lines.slice(start, end).flatMap((l) => [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]))
+        .filter((t) => /^[\p{Lu}\p{Ll}+]/u.test(t) && /[\s\p{L}]{3}/u.test(t) && !/[=_]|^(h\d|hc-|hcds|http|tel:|mailto|button|text|email|password|select|url|tel|details|summary|aria|role|name|type|for|id|sr-only|https|POST|HCDS_|KROK|Esc|position|env|bottom|top|IntersectionObserver|localStorage|scroll-snap|disabled|circle-alert|.+\.mp4|autocomplete)/.test(t));
+    const technical = /^(object-|linear-gradient|rgba|width$|height$|alt$|prefers-|clipboard-list|wallet|shopping-bag|scale|message-circle|graduation-cap|file-text|monitor|W przygotowaniu\.$|Akademia HCDS · kurs · w przygotowaniu|ASSETY|FAQPage)/;
+    const lostTicks = [...new Set(ticks)].filter((t) => !technical.test(t) && !landing.includes(norm(t)) && !script.includes(t));
+    report(`etykiety z wytycznych 1:1 (${new Set(ticks).size})`, lostTicks.length === 0, lostTicks.join(' | '));
+    // Etykiety techniczne z tabel opisu oraz zdanie, które wytyczne każą zastąpić znaczkiem.
+    const notCopy = ['Nurivo Diet: zaawansowane narzędzie do wspierania decyzji dietetyka i zarządzania danymi klinicznymi. W przygotowaniu.', 'Przyciemnienie', 'Karta z cytatem', 'Pasek dowodów', 'Opis (mały tekst)', 'puste pole wymagane', 'błędny e-mail', 'za krótkie hasło', 'niezaznaczona zgoda wymagana', 'sukces: nagłówek', 'sukces: tekst', 'kadr z nagrania'];
+    const real = lost.filter((t) => !notCopy.includes(t) && !/^(po lewej, szerokość|prawy dolny róg, 32 px)/.test(t));
+    report(`teksty z wytycznych 1:1 (${blocks.length} wierszy, ${cells.length} komórek)`, real.length === 0, real.join(' | '));
+    const source = readFileSync('resources/content/regulamin.md', 'utf8').replace(/<!--[\s\S]*?-->/, '');
+    const legal = norm(visible(html['/regulamin']));
+    const legalLost = source.split('\n').map((l) => norm(l.replace(/^#+ /, '').replace(/^\s*(\d+\.|[a-z]\.|-) /, '').replace(/\*\*/g, ''))).filter((l) => l && !l.startsWith('|') && !legal.includes(l));
+    report('regulamin 1:1', legalLost.length === 0, legalLost.slice(0, 5).join(' | '));
+} else {
+    report('teksty z wytycznych 1:1', false, `brak pliku ${guide}`);
+}
+
+// 3. Liczby elementów
+const main = html['/'].split('<main')[1].split('</main>')[0];
+const count = (source, pattern) => (source.match(pattern) ?? []).length;
+const counts = [
+    ['<h1>', count(html['/'], /<h1[\s>]/g), 1], ['<h2> w main', count(main, /<h2[\s>]/g), 11], ['.hc-level', count(main, /class="hc-level"/g), 4],
+    ['<details>', count(main, /<details/g), 11], ['.hc-opinion', count(main, /class="hc-opinion"/g), 13], ['kafle wideo', count(main, /class="hc-video"/g), 6],
+    ['karty w sekcji 2', count(main.split('id="znasz-to"')[1].split('id="program"')[0], /class="hc-card"/g), 6],
+];
+counts.forEach(([name, actual, expected]) => report(`liczba: ${name}`, actual === expected, `${actual}/${expected}`));
+
+// 4. Linki do profili
+const profiles = ['https://wszuie.pl/uczelnia/wladze-uczelni/', 'https://www.ur.edu.pl/pl/pracownik/strony-pracownicze/maria-czernicka', 'https://ciapczynska.dobrydietetyk.pl/', 'https://przanowska.dobrydietetyk.pl/', 'https://oskroba.dobrydietetyk.pl/', 'https://baranowska.dobrydietetyk.pl/', 'https://kapinos.dobrydietetyk.pl/', 'https://rossudowska.dobrydietetyk.pl/', 'https://kucharski.dobrydietetyk.pl/', 'https://www.znanylekarz.pl/anna-olszewska-11/dietetyk/gliwice', 'https://limanowska-fitdietetyk.pl/', 'https://zdunczyk.dobrydietetyk.pl/', 'https://mcentrumfizjoterapia.pl/'];
+const badProfiles = profiles.filter((url) => count(html['/'], new RegExp(`href="${url.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}" target="_blank" rel="noopener"`, 'g')) !== 1);
+report('13 linków do profili', badProfiles.length === 0, badProfiles.join(', '));
+
+// 5. Pozostałe linki
+const anchors = ['naglowek', 'hero', 'znasz-to', 'program', 'przewodnik', 'jak-zaczac', 'warunki', 'punkty', 'akademia', 'opinie', 'dla-kogo', 'pytania', 'rejestracja', 'stopka'];
+const noAnchor = anchors.filter((id) => !html['/'].includes(`id="${id}"`));
+report('kotwice', noAnchor.length === 0, noAnchor.join(', '));
+const hrefs = [...new Set(Object.values(html).flatMap((h) => [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'))))];
+const partner = hrefs.filter((h) => /ppbhc\.com|nurivo\.pl|pro-noo-biotics\.com/.test(h) && !h.startsWith('mailto:'));
+const noUtm = partner.filter((h) => !h.includes('utm_source=hcds') || !h.includes('utm_campaign=pkvertex'));
+report(`UTM (${partner.length} linków)`, noUtm.length === 0, noUtm.join(', '));
+const internal = hrefs.filter((h) => h.startsWith('/') && !h.startsWith('//') && !/\.(css|js|svg|png|woff2|jpg)$/.test(h) && !h.startsWith('/build')).map((h) => h.split('#')[0] || '/');
+const broken = [];
+for (const path of new Set(internal)) {
+    if (['/klub', '/polityka-prywatnosci'].includes(path)) continue;
+    const { status } = await fetch(base + path);
+    if (status !== 200) broken.push(`${path} ${status}`);
+}
+report('linki wewnętrzne 200', broken.length === 0, broken.join(', '));
+const external = [...html['/'].matchAll(/<a\s[^>]*href="(https?:[^"]+)"[^>]*>/g)].filter((m) => !m[0].includes('target="_blank" rel="noopener"'));
+report('zewnętrzne w nowej karcie', external.length === 0, external.map((m) => m[1]).join(', '));
+report('noindex w wersji roboczej', pages.every((p) => html[p].includes('content="noindex, nofollow"')));
+
+const failed = results.filter((r) => !r.ok);
+results.forEach((r) => console.log(`${r.ok ? 'OK  ' : 'BLAD'} ${r.name}${r.detail ? `: ${r.detail}` : ''}`));
+console.log(`\n${results.length - failed.length}/${results.length} OK`);
+process.exit(failed.length ? 1 : 0);

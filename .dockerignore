@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+archive
+docs
+node_modules
+public/build
+storage/logs
+tests
+vendor
+.taste-skill
+.claude
