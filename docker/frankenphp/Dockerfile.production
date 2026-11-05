@@ -27,7 +27,7 @@ FROM dependencies AS readable-source
 COPY bootstrap ./bootstrap
 COPY config ./config
 COPY public ./public
-COPY resources/content ./resources/content
+COPY resources ./resources
 COPY routes ./routes
 COPY artisan composer.json composer.lock ./
 COPY --from=frontend /app/public/build ./public/build
