@@ -9,4 +9,11 @@
     @include('website::sections.program')
     @include('website::sections.przewodnik')
     @include('website::sections.jak-zaczac')
+    @include('website::sections.warunki')
+    @include('website::sections.punkty')
+    @include('website::sections.akademia')
+    @include('website::sections.opinie')
+    @include('website::sections.dla-kogo')
+    @include('website::sections.pytania')
+    @include('website::partials.rejestracja')
 @endsection

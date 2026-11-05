@@ -55,3 +55,166 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
     });
 }, { rootMargin: '0px 0px -6% 0px' });
 once('[data-reveal]', (element) => revealObserver.observe(element));
+
+// Kafle wideo: nagranie ładuje się dopiero po kliknięciu, start jednego zatrzymuje pozostałe.
+const row = document.querySelector('[data-video-row]');
+once('[data-video]', (tile) => {
+    const play = tile.querySelector('.play');
+    play.addEventListener('click', () => {
+        const source = tile.dataset.src;
+        if (!source) return;
+        const video = document.createElement('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        video.src = source;
+        video.addEventListener('play', () => row.querySelectorAll('video').forEach((other) => other !== video && other.pause()));
+        tile.append(video);
+        play.remove();
+        video.play();
+    });
+});
+const scrollRow = (direction) => {
+    const tile = row.querySelector('[data-video]');
+    row.scrollBy({ left: direction * (tile.offsetWidth + 24), behavior: 'smooth' });
+};
+document.querySelector('[data-video-prev]')?.addEventListener('click', () => scrollRow(-1));
+document.querySelector('[data-video-next]')?.addEventListener('click', () => scrollRow(1));
+
+// Formularze. Hasło nie trafia do localStorage ani do logów.
+const MESSAGES = {
+    required: 'Uzupełnij to pole.',
+    email: 'Wpisz poprawny adres e-mail.',
+    password: 'Hasło ma mieć co najmniej 8 znaków.',
+    select: 'Wybierz zawód z listy.',
+    url: 'Wklej pełny adres profilu, np. https://instagram.com/twojprofil.',
+    consent: 'Zaznacz to pole, żeby założyć konto.',
+    server: 'Nie udało się założyć konta. Spróbuj jeszcze raz albo zadzwoń: +48 531 198 828.',
+    serverList: 'Nie udało się zapisać. Spróbuj jeszcze raz albo zadzwoń: +48 531 198 828.',
+};
+const ALERT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
+
+const isUrl = (value) => {
+    try {
+        const { protocol, hostname } = new URL(value);
+        return ['http:', 'https:'].includes(protocol) && hostname.includes('.');
+    } catch {
+        return false;
+    }
+};
+
+const problem = (input) => {
+    const value = input.value.trim();
+    if (input.type === 'checkbox') return input.required && !input.checked ? MESSAGES.consent : '';
+    if (input.tagName === 'SELECT') return input.required && !value ? MESSAGES.select : '';
+    if (input.required && !value) return MESSAGES.required;
+    if (!value) return '';
+    if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return MESSAGES.email;
+    if (input.name === 'haslo' && input.value.length < 8) return MESSAGES.password;
+    if (input.type === 'url' && !isUrl(value)) return MESSAGES.url;
+    return '';
+};
+
+const showProblem = (input, message) => {
+    const error = document.getElementById(`${input.id}-blad`);
+    if (!error) return;
+    const hint = input.getAttribute('aria-describedby')?.split(' ').filter((id) => id !== error.id) ?? [];
+    if (message) {
+        error.innerHTML = `${ALERT_ICON}<span></span>`;
+        error.querySelector('span').textContent = message;
+        error.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', [...hint, error.id].join(' '));
+    } else {
+        error.hidden = true;
+        error.textContent = '';
+        input.removeAttribute('aria-invalid');
+        if (hint.length) input.setAttribute('aria-describedby', hint.join(' '));
+        else input.removeAttribute('aria-describedby');
+    }
+};
+
+const fieldsOf = (form) => [...form.querySelectorAll('input[id], select[id]')];
+
+const send = async (form, endpoint) => {
+    const payload = Object.fromEntries(new FormData(form));
+    delete payload.firma;
+    const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error('rejected');
+};
+
+const wireForm = (form, { failure, success }) => {
+    form.noValidate = true;
+    fieldsOf(form).forEach((input) => {
+        input.addEventListener('blur', () => showProblem(input, problem(input)));
+        input.addEventListener('change', () => input.getAttribute('aria-invalid') && showProblem(input, problem(input)));
+    });
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const invalid = fieldsOf(form).filter((input) => {
+            const message = problem(input);
+            showProblem(input, message);
+            return message;
+        });
+        if (invalid.length) {
+            invalid[0].focus();
+            return;
+        }
+        const trapped = form.elements.firma?.value;
+        const endpoint = form.dataset.endpoint;
+        const submit = form.querySelector('[type="submit"]');
+        const formError = form.querySelector('[data-form-error]');
+        if (formError) formError.hidden = true;
+        submit.disabled = true;
+        try {
+            // Pułapka na boty: zgłoszenie odrzucamy po cichu. Pusty adres: wersja robocza bez zapisu danych.
+            if (!trapped && endpoint) await send(form, endpoint);
+            success();
+        } catch {
+            submit.disabled = false;
+            failure(formError);
+        }
+    });
+};
+
+once('[data-signup-form]', (form) => {
+    const box = form.closest('[data-form-box]');
+    wireForm(form, {
+        failure: (element) => {
+            element.innerHTML = `${ALERT_ICON}<span></span>`;
+            element.querySelector('span').textContent = MESSAGES.server;
+            element.hidden = false;
+        },
+        success: () => {
+            const heading = box.querySelector('h2,h3');
+            const tag = heading.tagName.toLowerCase();
+            box.innerHTML = `<div class="hc-form-done" role="status"><${tag} class="hc-h3" tabindex="-1">Konto założone.</${tag}><p class="hc-body">Sprawdź skrzynkę: wysłaliśmy potwierdzenie i link do Klubu HCDS.</p></div>`;
+            box.querySelector(tag).focus();
+        },
+    });
+    const toggle = form.querySelector('[data-password-toggle]');
+    const password = form.elements.haslo;
+    toggle.addEventListener('click', () => {
+        const visible = password.type === 'password';
+        password.type = visible ? 'text' : 'password';
+        toggle.setAttribute('aria-label', visible ? 'Ukryj hasło' : 'Pokaż hasło');
+        toggle.setAttribute('aria-pressed', String(visible));
+        toggle.querySelector('[data-eye]').hidden = visible;
+        toggle.querySelector('[data-eye-off]').hidden = !visible;
+    });
+});
+
+once('[data-waitlist-form]', (form) => {
+    const box = form.closest('[data-form-box]');
+    wireForm(form, {
+        failure: () => showProblem(form.elements.email, MESSAGES.serverList),
+        success: () => {
+            box.innerHTML = '<p class="hc-success" role="status" tabindex="-1">Zapisane. Napiszemy, gdy kurs ruszy.</p>';
+            box.querySelector('p').focus();
+        },
+    });
+});
