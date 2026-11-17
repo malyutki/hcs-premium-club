@@ -3,6 +3,25 @@ document.documentElement.classList.add('js');
 
 const once = (selector, callback) => document.querySelectorAll(selector).forEach(callback);
 
+// Źródło wejścia z reklamy: parametry UTM z adresu trzymamy przez całą wizytę (karta przeglądarki)
+// i wysyłamy razem z rejestracją i zapisem na listę oczekujących. Nowe parametry w adresie zastępują stare.
+const UTM_KEY = 'hcds-utm';
+const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+const entryParams = new URLSearchParams(window.location.search);
+const entryUtm = Object.fromEntries(UTM_FIELDS.filter((key) => entryParams.get(key)).map((key) => [key, entryParams.get(key).slice(0, 200)]));
+const storedUtm = () => {
+    try {
+        return JSON.parse(sessionStorage.getItem(UTM_KEY) ?? '{}');
+    } catch {
+        return {};
+    }
+};
+try {
+    if (Object.keys(entryUtm).length) sessionStorage.setItem(UTM_KEY, JSON.stringify(entryUtm));
+} catch {
+    // Przeglądarka bez sessionStorage: parametry zostają tylko w tym widoku.
+}
+const visitUtm = () => (Object.keys(entryUtm).length ? entryUtm : storedUtm());
 
 // Nagłówek: linia po przewinięciu.
 const header = document.querySelector('[data-header]');
@@ -217,8 +236,21 @@ if (masonry) {
     document.fonts?.ready.then(layout);
 }
 
-// Kafle wideo: nagranie ładuje się dopiero po kliknięciu, start jednego zatrzymuje pozostałe.
+// Film w sekcji 4 (plik z naszego serwera) i kafle opinii (YouTube, tak jak w PK Vertex).
+// Nic nie ładuje się przed kliknięciem. Start jednego nagrania zatrzymuje albo usuwa pozostałe.
 const row = document.querySelector('[data-video-row]');
+let activeYoutube = null;
+const stopYoutube = (restoreFocus = false) => {
+    if (!activeYoutube) return;
+    const { frame, play, stop } = activeYoutube;
+    frame.remove();
+    play.hidden = false;
+    stop.hidden = true;
+    activeYoutube = null;
+    if (restoreFocus) play.focus({ preventScroll: true });
+};
+const pauseFiles = (except) => document.querySelectorAll('video').forEach((other) => other !== except && other.pause());
+
 once('[data-video]', (tile) => {
     const play = tile.querySelector('.play');
     play.addEventListener('click', () => {
@@ -229,12 +261,39 @@ once('[data-video]', (tile) => {
         video.playsInline = true;
         video.preload = 'none';
         video.src = source;
-        video.addEventListener('play', () => row.querySelectorAll('video').forEach((other) => other !== video && other.pause()));
+        video.addEventListener('play', () => {
+            pauseFiles(video);
+            stopYoutube();
+        });
         tile.append(video);
         play.remove();
         video.focus();
         video.play();
     });
+});
+
+once('[data-youtube]', (tile) => {
+    const play = tile.querySelector('[data-youtube-play]');
+    const stop = tile.querySelector('[data-youtube-stop]');
+    play.addEventListener('click', (event) => {
+        // Klik z klawiszem (nowa karta) zostawiamy przeglądarce.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        stopYoutube();
+        pauseFiles();
+        const frame = document.createElement('iframe');
+        frame.src = `https://www.youtube-nocookie.com/embed/${tile.dataset.youtube}?autoplay=1&rel=0&playsinline=1`;
+        frame.title = tile.dataset.youtubeTitle;
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin';
+        play.hidden = true;
+        stop.hidden = false;
+        tile.append(frame);
+        activeYoutube = { frame, play, stop };
+        frame.focus({ preventScroll: true });
+    });
+    stop.addEventListener('click', () => stopYoutube(true));
 });
 const scrollRow = (direction) => {
     const tile = row.querySelector('[data-video]');
@@ -300,7 +359,7 @@ const showProblem = (input, message) => {
 const fieldsOf = (form) => [...form.querySelectorAll('input[id], select[id]')];
 
 const send = async (form, endpoint) => {
-    const payload = Object.fromEntries(new FormData(form));
+    const payload = { ...Object.fromEntries(new FormData(form)), ...visitUtm() };
     delete payload.firma;
     const response = await fetch(endpoint, {
         method: 'POST',
@@ -362,7 +421,7 @@ once('[data-signup-form]', (form) => {
         success: () => {
             const heading = box.querySelector('h2,h3');
             const tag = heading.tagName.toLowerCase();
-            box.innerHTML = `<div class="hc-form-done" role="status"><${tag} class="hc-h3" tabindex="-1">Konto założone.</${tag}><p class="hc-body">Sprawdź skrzynkę: wysłaliśmy potwierdzenie i link do Klubu HCDS.</p></div>`;
+            box.innerHTML = `<div class="hc-form-done" role="status"><${tag} class="hc-h3" tabindex="-1">Konto założone.</${tag}><p class="hc-body">Sprawdź skrzynkę: wysłaliśmy potwierdzenie i link do Panelu Partnera.</p></div>`;
             box.querySelector(tag).focus();
         },
     });
@@ -383,7 +442,7 @@ once('[data-waitlist-form]', (form) => {
     wireForm(form, {
         failure: MESSAGES.serverList,
         success: () => {
-            box.innerHTML = '<p class="hc-success" role="status" tabindex="-1">Zapisane. Napiszemy, gdy kurs ruszy.</p>';
+            box.innerHTML = '<p class="hc-success" role="status" tabindex="-1">Zapisane. Napiszemy, gdy ogłosimy terminy i miasta.</p>';
             box.querySelector('p').focus();
         },
     });

@@ -1,3 +1,4 @@
+@php($akademia = require resource_path('content/akademia.php'))
 <section id="akademia" class="hc-section">
     <div class="hc-container">
         <div class="hc-head" data-reveal>
@@ -10,28 +11,42 @@
                 </div>
                 <div class="hc-soon-meta">
                     <span class="hc-badge">W przygotowaniu</span>
-                    <p class="hc-eyebrow">Akademia HCDS · kurs</p>
+                    <p class="hc-eyebrow">Akademia HCDS</p>
                 </div>
-                <h3 class="hc-h3">Kurs, po którym wiesz, co zrobić z pacjentką jutro.</h3>
-                <p class="hc-body">Nie uczymy od nowa fizjologii. Uczymy decyzji. Dwa poziomy: Basic i Premium.</p>
-                <ul class="hc-dots">
-                    <li>Proporcje makro i szablony pod jednostki chorobowe.</li>
-                    <li>Pacjentka na pięciu lekach: co robi dietetyk.</li>
-                    <li>Plateau i wyjście z terapii GLP-1.</li>
-                </ul>
+                <h3 class="hc-h3">Nauka, po której wiesz, co zrobić z pacjentką jutro.</h3>
+                <p class="hc-body">Nie uczymy od nowa fizjologii. Uczymy decyzji. Zaczynasz na sali, wiedzę domykasz online, a potem wchodzisz do Premium.</p>
+                <ol class="hc-academy-steps">
+                    @foreach ($akademia['kroki'] as $index => [$tytul, $opis])
+                        <li>
+                            <span class="n" aria-hidden="true">{{ $index + 1 }}</span>
+                            <div><b>{{ $tytul }}</b><p class="hc-body">{{ $opis }}</p></div>
+                        </li>
+                    @endforeach
+                </ol>
+                <p class="hc-body">W programie między innymi: proporcje makro i szablony pod jednostki chorobowe, pacjentka na pięciu lekach, plateau i wyjście z terapii GLP-1.</p>
                 <div class="hc-waitlist-box" data-form-box>
                     <form class="hc-waitlist" method="post" action="#akademia" data-waitlist-form data-endpoint="{{ config('hcds.lista_endpoint') }}">
-                        <div class="hc-field" data-field>
-                            <label for="lista-email">Twój e-mail</label>
-                            <div class="hc-waitlist-row">
+                        <div class="hc-waitlist-row">
+                            <div class="hc-field" data-field>
+                                <label for="lista-email">Twój e-mail</label>
                                 <input id="lista-email" name="email" type="email" required autocomplete="email">
-                                <button class="hc-btn secondary" type="submit">Zapisz mnie na listę oczekujących</button>
+                                <p class="hc-error" id="lista-email-blad" hidden></p>
                             </div>
-                            <p class="hc-error" id="lista-email-blad" hidden></p>
+                            <div class="hc-field">
+                                <label for="lista-miasto">Najbliższe miasto (opcjonalnie)</label>
+                                <select id="lista-miasto" name="miasto">
+                                    <option value="">Wybierz</option>
+                                    @foreach ($akademia['miasta'] as $miasto)
+                                        <option value="{{ $miasto }}">{{ $miasto }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
+                        <button class="hc-btn secondary" type="submit">Zapisz mnie na listę oczekujących</button>
                         @include('website::partials.honeypot')
                         <p class="hc-error" data-form-error role="alert" hidden></p>
-                        <p class="hc-small">Jedna wiadomość, gdy kurs ruszy. Bez daty, dopóki nie jest pewna.</p>
+                        <p class="hc-small">Jedna wiadomość, gdy ogłosimy terminy i miasta. Bez dat, dopóki nie są pewne.</p>
+                        <p class="hc-small hc-admin-note">{!! preg_replace('/\{([^}]+)\}/u', '<a href="/polityka-prywatnosci">$1</a>', e($akademia['administrator'])) !!}</p>
                     </form>
                 </div>
             </article>

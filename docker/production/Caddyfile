@@ -19,5 +19,7 @@
     header @assets Cache-Control "public, max-age=31536000, immutable"
     @images path /img/*
     header @images Cache-Control "public, max-age=2592000"
+    @video path /video/*
+    header @video Cache-Control "public, max-age=2592000"
     php_server
 }

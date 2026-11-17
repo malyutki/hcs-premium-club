@@ -9,9 +9,9 @@
             <{{ $naglowek }} class="hc-h2">Twoja wiedza jest gotowa. Brakuje systemu, który zamienia ją w decyzje.</{{ $naglowek }}>
             <p class="hc-body">Po założeniu konta dzieje się to, w tej kolejności:</p>
             <ol class="hc-signup-list">
-                <li>Dostajesz e-mail z potwierdzeniem i linkiem do Klubu HCDS.</li>
+                <li>Dostajesz e-mail z potwierdzeniem i linkiem do Panelu Partnera.</li>
                 <li>Od razu otwierasz Bibliotekę Wiedzy i Przypadków oraz nagrania archiwalne Piątkowej Kliniki PNB.</li>
-                <li>Biuro HCDS sprawdza profil i przydziela Ci kod dla pacjentów.</li>
+                <li>Biuro HCDS sprawdza profil i uruchamia Twój kod dla pacjentów.</li>
                 <li>W najbliższy piątek o 10:00 możesz wejść na Piątkową Klinikę PNB.</li>
             </ol>
             <div class="hc-signup-contact">
@@ -86,7 +86,7 @@
                 @include('website::partials.honeypot')
                 <p class="hc-error" data-form-error role="alert" hidden></p>
                 <button class="hc-btn primary hc-btn-block" type="submit">Zakładam konto</button>
-                <p class="hc-small hc-signin">Masz już konto? <a class="hc-link" href="/klub">Zaloguj się</a></p>
+                <p class="hc-small hc-signin">Masz już konto? <a class="hc-link" href="/panel">Zaloguj się</a></p>
             </form>
         </div>
     </div>

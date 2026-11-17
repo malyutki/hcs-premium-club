@@ -45,7 +45,7 @@
                 <p class="hc-eyebrow">Narzędzia do pracy z pacjentem</p>
                 <h3 class="hc-h3">Mniej papieru, więcej porządku</h3>
                 <ul class="hc-dots">
-                    <li>Klub HCDS: panel, w którym widzisz punkty, poziom, prowizję i ranking.</li>
+                    <li>Panel Partnera: konto, w którym widzisz punkty, poziom, prowizję i ranking.</li>
                     <li>Materiały dla pacjenta do wydania w gabinecie.</li>
                     <li>Certyfikat HCDS do gabinetu (od poziomu Active Specialist).</li>
                     <li>Nurivo Diet: zaawansowane narzędzie do wspierania decyzji dietetyka i zarządzania danymi klinicznymi. <span class="hc-badge">W przygotowaniu</span></li>

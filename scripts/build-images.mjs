@@ -19,6 +19,18 @@ const images = [
     { name: 'hcds-h11-rozdzial-w-ksiazce', widths: [280, 560] },
     { name: 'hcds-h12-piotr-kaczka', crop: { left: 1000, top: 560, width: 1500, height: 1500 }, widths: [96, 192] },
     ...portraits.map((p) => ({ name: `hcds-portret-${p}`, widths: p === 'ciapczynska' ? [128, 300] : [128, 480] })),
+    // Kadry z nagrań (poprawki z 13.11.2026, Z6 i Z7): scripts/build-videos.sh przekodowuje same nagrania.
+    // Portret Elżbiety Baranowskiej to kadr z jej nagrania, w miejsce koła z inicjałami.
+    { name: 'hcds-portret-baranowska', crop: { left: 0, top: 100, width: 1080, height: 1080 }, widths: [128, 480] },
+    // Okładka filmu: kadr z 81,5 s, Piotr patrzy w kamerę. Film pionowy, więc bez kadrowania.
+    { name: 'hcds-film-piotr-kaczka', widths: [360, 720] },
+    // Okładki kafli 4:5. Kapinos kadrowana nad napisami wgranymi w nagranie.
+    { name: 'hcds-opinia-kapinos', crop: { left: 430, top: 1180, width: 1300, height: 1625 }, widths: [320, 640] },
+    { name: 'hcds-opinia-przanowska', crop: { left: 0, top: 200, width: 2160, height: 2700 }, widths: [320, 640] },
+    { name: 'hcds-opinia-rossudowska', crop: { left: 0, top: 250, width: 1080, height: 1350 }, widths: [320, 640] },
+    { name: 'hcds-opinia-baranowska', crop: { left: 0, top: 150, width: 1080, height: 1350 }, widths: [320, 640] },
+    { name: 'hcds-opinia-olszewska', crop: { left: 0, top: 120, width: 768, height: 960 }, widths: [320, 640] },
+    { name: 'hcds-opinia-piekarski', crop: { left: 0, top: 250, width: 1080, height: 1350 }, widths: [320, 640] },
 ];
 
 for (const image of images) {

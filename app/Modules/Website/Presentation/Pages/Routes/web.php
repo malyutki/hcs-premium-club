@@ -10,3 +10,5 @@ Route::view('/rejestracja', 'website::rejestracja')->name('website.rejestracja')
 Route::view('/regulamin', 'website::regulamin')->name('website.regulamin');
 // Do startu kursu: przekierowanie tymczasowe na sekcję landingu.
 Route::redirect('/akademia', '/#akademia', 302);
+// Dawny adres panelu: stałe przekierowanie na Panel Partnera (poprawki z 13.11.2026, Z1).
+Route::permanentRedirect('/klub', '/panel');

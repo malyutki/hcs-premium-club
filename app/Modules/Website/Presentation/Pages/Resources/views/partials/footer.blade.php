@@ -12,7 +12,7 @@
                     <li><a href="/#program">Program</a></li>
                     <li><a href="/#warunki">Warunki współpracy</a></li>
                     <li><a href="/#punkty">Punkty PNB</a></li>
-                    <li><a href="/klub">Klub HCDS</a></li>
+                    <li><a href="/panel">Panel Partnera</a></li>
                     <li><a href="/#akademia">Akademia HCDS</a></li>
                     <li><a href="/#pytania">Pytania</a></li>
                     <li><a href="/regulamin">Regulamin</a></li>

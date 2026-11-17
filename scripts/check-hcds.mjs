@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Kontrola z wytycznych, sekcja 20, punkty 1-5, na zbudowanej stronie.
-// Użycie: node scripts/check-hcds.mjs [adres] [plik wytycznych]
+// Kontrola z wytycznych, sekcja 20, punkty 1-5, na zbudowanej stronie, uzupełniona o poprawki z 13.11.2026 (plik 01, Z12).
+// Użycie: node scripts/check-hcds.mjs [adres] [plik wytycznych] [plik poprawek]
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8123';
 const guide = process.argv[3] ?? 'docs/sources/LANDING_HCDS/HCDS_wytyczne_Claude_Code_landing_v1.md';
+const changes = process.argv[4] ?? 'docs/sources/HCDS_POPRAWKI_2026-11-13/PACZKA_DLA_MAURYCEGO_HCDS_FINAL/01_ZMIANY_NA_STRONIE.md';
 const pages = ['/', '/rejestracja', '/regulamin'];
 const results = [];
 const report = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -23,8 +24,17 @@ const all = pages.map((p) => `${visible(html[p])}\n${attrs(html[p])}`).join('\n'
 const page = norm(visible(html['/']));
 
 // 1. Zakazane ciągi
-const banned = [/[—–]/, /\bHCS\b/, /Holistic Clinical Society/, /klient/i, /kup teraz/i, /ostatnie miejsca/i, /tylko dziś/i, /lorem/i, /\[kolejne pozycje/, /propozycja/i, /FOTO-/, /PODGLAD/, /\[CZEKA\]/, /\[TEKST\]/, /pkt\./, /\d+(,\d)? pkt za/];
+const banned = [/[—–]/, /\bHCS\b/, /Holistic Clinical Society/, /klient/i, /kup teraz/i, /ostatnie miejsca/i, /tylko dziś/i, /lorem/i, /\[kolejne pozycje/, /propozycja/i, /FOTO-/, /PODGLAD/, /\[CZEKA\]/, /\[TEKST\]/, /pkt\./, /\d+(,\d)? pkt za/,
+    /Klub/, /Basic/, /produkty z grupy A/, /szkolenia stacjonarne/, /przydziela Ci kod/, /poza zestawami/];
 for (const pattern of banned) report(`zakazane ${pattern}`, !pattern.test(all), all.match(pattern)?.[0] ?? '');
+report('adres /klub tylko w przekierowaniu', !Object.values(html).some((h) => /href="\/klub/.test(h)));
+// Z1j: słowo klub w kodzie strony tylko w regule przekierowania.
+const sources = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+const clubInCode = ['app', 'resources', 'routes', 'config'].flatMap(sources).filter((f) => !f.endsWith('.DS_Store'))
+    .flatMap((f) => readFileSync(f, 'utf8').split('\n').map((line, i) => [f, i + 1, line]))
+    .filter(([f, , line]) => /klub/i.test(line) && !(f.endsWith('Routes/web.php') && /Route::permanentRedirect\('\/klub', '\/panel'\)/.test(line)))
+    .map(([f, n]) => `${f}:${n}`);
+report('słowo klub w kodzie', clubInCode.length === 0, clubInCode.join(', '));
 report('prosty cudzysłów w widocznym tekście', !pages.some((p) => visible(html[p]).includes('"')));
 const phones = [...all.matchAll(/(?:\+48[\s-]?)?\b\d{3}[\s-]\d{3}[\s-]\d{3}\b/g)].map((m) => m[0]).filter((v) => !v.includes('531 198 828'));
 report('jedyny numer telefonu', phones.length === 0, phones.join(', '));
@@ -50,9 +60,33 @@ report('terakota tylko na głównym przycisku', terra.length === 0, terra.join('
 const required = ['Jutro w gabinecie wiesz, co zrobić. I nie zostajesz z tym w pojedynkę.', 'Wiedzę podaną jako gotowe decyzje', 'Suplementację kliniczną PRO-NOO-BIOTICS z jawnymi warunkami współpracy', 'Narzędzia do pracy z pacjentem', 'Znasz to?', 'Trzy rzeczy w jednym miejscu.', 'Kto jest po drugiej stronie.', 'Trzy kroki. Pierwszy zajmuje kilka minut.', 'Warunki współpracy. Jawne, zanim założysz konto.', 'Punkty PNB: liczy się plan dla pacjenta.', 'Co dochodzi w kolejnych miesiącach.', 'Mówią specjaliści, którzy pracują z dr. Kaczką.', 'Sprawdź, czy to miejsce dla Ciebie.', 'Pytania, które padają najczęściej.', 'Twoja wiedza jest gotowa. Brakuje systemu, który zamienia ją w decyzje.', 'PRO-NOO-BIOTICS to suplementy diety.', 'Suplementy diety.', 'suplement diety', '+48 531 198 828', 'sekretariat@pro-noo-biotics.com'];
 const missing = required.filter((text) => !page.includes(text));
 report('wymagane ciągi', missing.length === 0, missing.join(' | '));
+const requiredChanges = ['Panel Partnera', 'Warsztaty stacjonarne', 'Doszkolenie online', 'Ustalasz swój kod', 'poza tą pulą miejsc'];
+const missingChanges = requiredChanges.filter((text) => !page.includes(text));
+report('wymagane ciągi z poprawek', missingChanges.length === 0, missingChanges.join(' | '));
+report('5% mniej za wszystkie produkty dwa razy', (page.match(/5% mniej za wszystkie produkty/g) ?? []).length === 2);
 report('W przygotowaniu co najmniej 3 razy', (page.match(/W przygotowaniu/g) ?? []).length >= 3);
 
 // Każdy tekst z wytycznych znak w znak (bloki bez języka i komórki tabel z treścią)
+// Poprawki z 13.11.2026: bloki po JEST wypadają z kontroli v1, bloki po MA BYĆ (i blok filmu) muszą być na stronie znak w znak.
+const superseded = new Set();
+const replacements = [];
+if (existsSync(changes)) {
+    let mode = 'nowy'; let inside = false;
+    readFileSync(changes, 'utf8').split('\n').forEach((line) => {
+        if (line.startsWith('```')) { inside = !inside; return; }
+        if (inside) {
+            if (line.trim() && mode === 'jest') superseded.add(line);
+            else if (line.trim()) replacements.push(line);
+            return;
+        }
+        if (/^(#|\*\*)/.test(line)) mode = 'nowy';
+        if (/\bJEST\b/.test(line)) { mode = 'jest'; [...line.matchAll(/`([^`]+)`/g)].forEach((m) => superseded.add(m[1])); }
+        if (/MA BYĆ/.test(line)) mode = 'ma';
+    });
+} else {
+    report('plik poprawek', false, `brak pliku ${changes}`);
+}
+
 if (existsSync(guide)) {
     const lines = readFileSync(guide, 'utf8').split('\n');
     const start = lines.findIndex((l) => l.startsWith('## 6. Sekcja 0'));
@@ -68,13 +102,17 @@ if (existsSync(guide)) {
     const clean = (s) => norm(s.replace(/^(- |\d\. )/, '').replace(/\*\*/g, '').replace(/^(Nadtytuł|Znaczek): /, ''));
     const landing = norm(visible(html['/']) + ' ' + visible(html['/rejestracja']));
     const script = readFileSync('resources/js/app.js', 'utf8');
+    const old = new Set([...superseded].map(clean));
+    const fresh = replacements.map((l) => clean(l.replace(/^\[(.+)\]$/, '$1'))).filter((t) => t && !t.startsWith('okładka filmu'));
+    const notApplied = fresh.filter((t) => !landing.includes(t) && !script.includes(t));
+    report(`teksty z poprawek 1:1 (${fresh.length})`, notApplied.length === 0, notApplied.join(' | '));
     const lost = [...blocks.map(clean), ...cells.filter((c) => !c.includes('`') && !c.startsWith('http') && !c.startsWith('/') && c.length > 12).map(clean)]
-        .filter((text) => text && !landing.includes(text) && !script.includes(text));
+        .filter((text) => text && !old.has(text) && !landing.includes(text) && !script.includes(text));
     // Etykiety w odwrotnych apostrofach: przyciski, zgody, pola, komunikaty.
     const ticks = lines.slice(start, end).flatMap((l) => [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]))
         .filter((t) => /^[\p{Lu}\p{Ll}+]/u.test(t) && /[\s\p{L}]{3}/u.test(t) && !/[=_]|^(h\d|hc-|hcds|http|tel:|mailto|button|text|email|password|select|url|tel|details|summary|aria|role|name|type|for|id|sr-only|https|POST|HCDS_|KROK|Esc|position|env|bottom|top|IntersectionObserver|localStorage|scroll-snap|disabled|circle-alert|.+\.mp4|autocomplete)/.test(t));
     const technical = /^(object-|linear-gradient|rgba|width$|height$|alt$|prefers-|clipboard-list|wallet|shopping-bag|scale|message-circle|graduation-cap|file-text|monitor|W przygotowaniu\.$|Akademia HCDS · kurs · w przygotowaniu|ASSETY|FAQPage)/;
-    const lostTicks = [...new Set(ticks)].filter((t) => !technical.test(t) && !landing.includes(norm(t)) && !script.includes(t));
+    const lostTicks = [...new Set(ticks)].filter((t) => !technical.test(t) && !old.has(clean(t)) && !landing.includes(norm(t)) && !script.includes(t));
     report(`etykiety z wytycznych 1:1 (${new Set(ticks).size})`, lostTicks.length === 0, lostTicks.join(' | '));
     // Etykiety techniczne z tabel opisu oraz zdanie, które wytyczne każą zastąpić znaczkiem.
     const notCopy = ['Nurivo Diet: zaawansowane narzędzie do wspierania decyzji dietetyka i zarządzania danymi klinicznymi. W przygotowaniu.', 'Przyciemnienie', 'Karta z cytatem', 'Pasek dowodów', 'Opis (mały tekst)', 'puste pole wymagane', 'błędny e-mail', 'za krótkie hasło', 'niezaznaczona zgoda wymagana', 'sukces: nagłówek', 'sukces: tekst', 'kadr z nagrania'];
@@ -114,7 +152,7 @@ report(`UTM (${partner.length} linków)`, noUtm.length === 0, noUtm.join(', '));
 const internal = hrefs.filter((h) => h.startsWith('/') && !h.startsWith('//') && !/\.(css|js|svg|png|woff2|jpg)$/.test(h) && !h.startsWith('/build')).map((h) => h.split('#')[0] || '/');
 const broken = [];
 for (const path of new Set(internal)) {
-    if (['/klub', '/polityka-prywatnosci'].includes(path)) continue;
+    if (['/panel', '/polityka-prywatnosci'].includes(path)) continue;
     const { status } = await fetch(base + path);
     if (status !== 200) broken.push(`${path} ${status}`);
 }

@@ -36,10 +36,43 @@ final class PagesTest extends TestCase
         $this->get('/akademia')->assertStatus(302)->assertRedirect('/#akademia');
     }
 
-    public function test_club_and_privacy_policy_are_not_built_yet(): void
+    public function test_old_club_address_redirects_permanently_to_the_partner_panel(): void
     {
-        $this->get('/klub')->assertNotFound();
+        $this->get('/klub')->assertStatus(301)->assertRedirect('/panel');
+    }
+
+    public function test_partner_panel_and_privacy_policy_are_not_built_yet(): void
+    {
+        $this->get('/panel')->assertNotFound();
         $this->get('/polityka-prywatnosci')->assertNotFound();
+    }
+
+    public function test_academy_waitlist_has_optional_city_field(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        self::assertStringContainsString('<select id="lista-miasto" name="miasto">', $html);
+        self::assertSame(14, substr_count(explode('</select>', explode('id="lista-miasto"', $html)[1])[0], '<option'));
+        self::assertStringContainsString('<a href="/polityka-prywatnosci">Polityce prywatności</a>', $html);
+    }
+
+    public function test_film_uses_its_own_class_so_video_tiles_stay_at_six(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        self::assertSame(6, substr_count($html, 'class="hc-video"'));
+        self::assertSame(1, preg_match_all('/class="hc-film( is-vertical)?"/', $html));
+    }
+
+    public function test_opinion_videos_load_nothing_from_youtube_before_a_click(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        self::assertSame(6, substr_count($html, 'data-youtube-play'));
+        self::assertSame(6, preg_match_all('#href="https://www\.youtube\.com/watch\?v=[\w-]{11}" target="_blank" rel="noopener"#', $html));
+        self::assertStringNotContainsString('<iframe', $html);
+        self::assertStringNotContainsString('ytimg.com', $html);
+        self::assertStringNotContainsString('youtube-nocookie', $html);
     }
 
     public function test_structured_data_is_valid_json_with_all_questions(): void

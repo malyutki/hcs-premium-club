@@ -1,14 +1,15 @@
 @php
     $opinie = (require resource_path('content/opinie.php'))['specjalisci'];
     $twarze = ['przanowska', 'kapinos', 'kucharski', 'bresinska-krawiec', 'rossudowska', 'zdunczyk', 'czernicka', 'piekarski', 'olszewska', 'oskroba-bunko', 'limanowska', 'ciapczynska'];
-    // Plik nagrania wpisz w 'src' po przekodowaniu; pusty 'src' zostawia nieaktywny przycisk.
+    // Nagrania z YouTube'a, osadzane tak jak w PK Vertex: lokalna okładka (kadr z oryginalnego nagrania),
+    // odtwarzacz youtube-nocookie.com dopiero po kliknięciu, bez JavaScriptu zwykły link do YouTube'a.
     $nagrania = [
-        ['kapinos', 'Olga Kapinos', 'Olga Kapinos, dietetyk', ''],
-        ['przanowska', 'Klaudia Przanowska', 'Klaudia Przanowska, dietetyk', ''],
-        ['rossudowska', 'Paulina Rossudowska', 'Paulina Rossudowska, dietetyk', ''],
-        [null, 'Elżbieta Baranowska', 'Elżbieta Baranowska, dietetyk', ''],
-        ['olszewska', 'Ania Olszewska', 'Ania Olszewska, dietetyk', ''],
-        ['piekarski', 'Maciej Piekarski', 'Maciej Piekarski, fizjoterapeuta', ''],
+        ['kapinos', 'p5sLQUqs6CE', 'Olga Kapinos', 'Olga Kapinos, dietetyk'],
+        ['przanowska', 'vB2RUttgmwQ', 'Klaudia Przanowska', 'Klaudia Przanowska, dietetyk'],
+        ['rossudowska', 'tiWN9SzpJDY', 'Paulina Rossudowska', 'Paulina Rossudowska, dietetyk'],
+        ['baranowska', 'XZZN80KVAog', 'Elżbieta Baranowska', 'Elżbieta Baranowska, dietetyk'],
+        ['olszewska', 'hKM2RLVU_84', 'Ania Olszewska', 'Ania Olszewska, dietetyk'],
+        ['piekarski', 'uyo8ggUF3N8', 'Maciej Piekarski', 'Maciej Piekarski, fizjoterapeuta'],
     ];
 @endphp
 <section id="opinie" class="hc-section hc-bg-mint">
@@ -28,14 +29,11 @@
         </div>
         <div class="hc-videos" data-reveal>
             <div class="hc-video-row" data-video-row>
-                @foreach ($nagrania as [$portret, $osoba, $podpis, $src])
-                    <div class="hc-video" data-video data-src="{{ $src }}">
-                        @if ($portret)
-                            @include('website::partials.picture', ['name' => "hcds-portret-{$portret}", 'widths' => [480], 'sizes' => '290px', 'alt' => "Opinia wideo: {$osoba}", 'w' => 480, 'h' => 480, 'class' => 'hc-video-cover'])
-                        @else
-                            <span class="hc-video-initials" role="img" aria-label="Opinia wideo: {{ $osoba }}">EB</span>
-                        @endif
-                        <button class="play" type="button" aria-label="Odtwórz film: {{ $osoba }}" @disabled($src === '')><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+                @foreach ($nagrania as [$slug, $youtube, $osoba, $podpis])
+                    <div class="hc-video" data-youtube="{{ $youtube }}" data-youtube-title="Opinia wideo: {{ $osoba }}">
+                        @include('website::partials.picture', ['name' => "hcds-opinia-{$slug}", 'widths' => [320, 640], 'sizes' => '290px', 'alt' => "Opinia wideo: {$osoba}", 'w' => 640, 'h' => 800, 'class' => 'hc-video-cover'])
+                        <a class="play" href="https://www.youtube.com/watch?v={{ $youtube }}" target="_blank" rel="noopener" aria-label="Odtwórz film: {{ $osoba }}. Połączenie z YouTube" data-youtube-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></a>
+                        <button class="hc-video-stop" type="button" aria-label="Zatrzymaj film: {{ $osoba }}" data-youtube-stop hidden>@icon('x')</button>
                         <span class="lab">{{ $podpis }}</span>
                     </div>
                 @endforeach

@@ -1,4 +1,5 @@
 @php($opinie = (require resource_path('content/opinie.php'))['przewodnik'])
+@php($film = require resource_path('content/film.php'))
 <section id="przewodnik" class="hc-section">
     <div class="hc-container">
         <div class="hc-guide">
@@ -17,6 +18,18 @@
                 </div>
                 <p class="hc-small">Doktor nauk biologicznych (biofizyka, IBB PAN) · EMBA w ochronie zdrowia (WUM i SGH) · publikacje m.in. w GeroScience, Nutrients i Clinical Epigenetics · wykładowca dietetyki klinicznej i sportowej</p>
             </div>
+        </div>
+        <div class="hc-film-block" data-reveal>
+            <div class="hc-film{{ $film['pionowy'] ? ' is-vertical' : '' }}" data-video data-src="{{ $film['src'] }}">
+                @if ($film['okladka'])
+                    @include('website::partials.picture', $film['pionowy']
+                        ? ['name' => $film['okladka'], 'widths' => [360, 720], 'sizes' => '360px', 'alt' => $film['alt'], 'w' => 720, 'h' => 1280]
+                        : ['name' => $film['okladka'], 'widths' => [720, 1440], 'sizes' => '(max-width: 760px) 100vw, 720px', 'alt' => $film['alt'], 'w' => 1440, 'h' => 810])
+                @endif
+                <button class="play" type="button" aria-label="Odtwórz film: dr Piotr Kaczka" @disabled($film['src'] === '')><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+            </div>
+            <p class="hc-small">{{ $film['podpis'] }}</p>
+            <a class="hc-link" href="#rejestracja">Zakładam konto</a>
         </div>
         <div class="hc-grid-3 hc-opinions" data-reveal-group>
             @foreach ($opinie as $opinia)

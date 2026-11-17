@@ -2,7 +2,7 @@
     $cards = [
         ['Co punktujemy najwyżej', 'Najwięcej punktów dają produkty, od których zaczyna się dobra dietoterapia: profilaktyka i uzupełnianie niedoborów. To najbardziej newralgiczna część pracy z pacjentem, dlatego ją premiujemy.'],
         ['Co wynika z punktów', 'Suma punktów z miesiąca wyznacza Twój poziom w programie, a z nim prowizję, cashback i kolejne formy wsparcia. Każdy miesiąc zaczynasz od zera, więc każdy jest nową szansą.'],
-        ['Jak powstaje ranking', 'Z punktów wszystkich uczestników powstaje ranking. Dostajesz go co tydzień, więc wiesz, gdzie jesteś i ile brakuje Ci do kolejnego poziomu. Ranking rozstrzyga też o miejscach na poziomach Clinical Expert i Elite Authority.'],
+        ['Jak powstaje ranking', 'Z punktów wszystkich uczestników powstaje ranking. Sprawdzasz go w Panelu Partnera, a raz w tygodniu dostajesz e-mailem swoje miejsce. Każdy występuje w rankingu pod identyfikatorem, bez imienia i nazwiska, więc tylko Ty wiesz, które miejsce jest Twoje. W rankingu widać punkty z bieżącego miesiąca i od początku roku. Wiesz, gdzie jesteś i ile brakuje Ci do kolejnego poziomu. Ranking rozstrzyga też o miejscach na poziomach Clinical Expert i Elite Authority.'],
     ];
 @endphp
 <section id="punkty" class="hc-section hc-bg-sand">
@@ -30,9 +30,9 @@
                 <p class="hc-small">Szczegółową punktację produktów dostajesz po założeniu konta, w załączniku do regulaminu.</p>
             </div>
             <article class="hc-card" data-reveal>
-                <p class="hc-eyebrow">Klub HCDS</p>
-                <h3 class="hc-h3">Twoje konto i ludzie, którzy pracują tak jak Ty.</h3>
-                <p class="hc-body">Po zalogowaniu sprawdzasz swój poziom, punkty z bieżącego miesiąca, prowizję i miejsce w rankingu. W Klubie czekają też: Twój kod dla pacjentów, Biblioteka Wiedzy i Przypadków, nagrania Piątkowej Kliniki PNB, a od poziomu Active Specialist baza „Trudne Przypadki”.</p>
+                <p class="hc-eyebrow">Panel Partnera</p>
+                <h3 class="hc-h3">Twoje konto. Wszystko w jednym miejscu.</h3>
+                <p class="hc-body">Po zalogowaniu sprawdzasz swój poziom, punkty z bieżącego miesiąca, prowizję i miejsce w rankingu. W Panelu czekają też: Twój kod dla pacjentów, Biblioteka Wiedzy i Przypadków, nagrania Piątkowej Kliniki PNB, a od poziomu Active Specialist baza „Trudne Przypadki”.</p>
             </article>
         </div>
     </div>

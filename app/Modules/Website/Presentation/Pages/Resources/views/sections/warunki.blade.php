@@ -1,15 +1,15 @@
 @php
     $levels = [
-        ['Poziom 0', 'Registered Partner', ['brak', '10%', '7,5%', '0%', 'bez limitu'], ['Klub HCDS', 'Biblioteka Wiedzy i Przypadków: karty produktów, ulotki, karty kliniczne', 'Piątkowa Klinika PNB i nagrania archiwalne', 'Materiały dla pacjenta', 'Newsletter']],
+        ['Poziom 0', 'Registered Partner', ['brak', '10%', '7,5%', '0%', 'bez limitu'], ['Panel Partnera z kodem dla pacjentów', 'Biblioteka Wiedzy i Przypadków: karty produktów, ulotki, karty kliniczne', 'Piątkowa Klinika PNB i nagrania archiwalne', 'Materiały dla pacjenta', 'Newsletter']],
         ['Poziom 1', 'Active Specialist', ['100 pkt', '12%', '10%', '5%', 'bez limitu'], ['Wszystko z poziomu 0', 'Certyfikat HCDS do gabinetu', 'Baza „Trudne Przypadki”: wyszukiwarka odpowiedzi', '1 e-mail konsultacyjny w miesiącu']],
-        ['Poziom 2', 'Clinical Expert', ['400 pkt i 3 500 zł netto', '15%', '12%', '20%', '25 w Polsce'], ['Wszystko z poziomu 1', '4 e-maile konsultacyjne w miesiącu', 'Zaproszenia na wyjazdy i szkolenia stacjonarne', 'Udział w nagrodach dla liderów rankingu', 'Miesiąc Ochronny']],
+        ['Poziom 2', 'Clinical Expert', ['400 pkt i 3 500 zł netto', '15%', '12%', '20%', '25 w Polsce'], ['Wszystko z poziomu 1', '4 e-maile konsultacyjne w miesiącu', 'Zaproszenia na wyjazdy integracyjne połączone ze szkoleniami', 'Udział w nagrodach dla liderów rankingu', 'Miesiąc Ochronny']],
         ['Poziom 3', 'Elite Authority', ['1 000 pkt i 10 000 zł netto', '20%', '15%', '50%', '5 w Polsce'], ['Wszystko z poziomu 2', '12 e-maili konsultacyjnych w miesiącu', 'Mastermind z dr. Kaczką', '„Czerwona linia”: telefon i priorytet na WhatsApp', 'Strefa VIP na wyjazdach', 'Promocje Flash i testowanie nowości przed premierą', 'Wsparcie marki osobistej', 'Cashback wysyłany na koszt PNB']],
     ];
     $labels = ['Wymóg miesięczny', 'Prowizja, grupa A', 'Prowizja, grupa B', 'Cashback', 'Liczba miejsc'];
     $how = [
         ['Prowizja', 'Liczona od wartości netto zamówień złożonych z Twoim kodem. Rozliczenie raz w miesiącu, na podstawie Twojej faktury.'],
         ['Cashback', 'Produkty PNB o wartości równej procentowi Twojej faktury prowizyjnej netto. Sam wybierasz, co przychodzi w paczce. Pojedyncze shoty nie wchodzą do podstawy, liczą się kuracje po 30 sztuk. Koszt wysyłki paczki pokrywa partner, a na poziomie Elite Authority pokrywa go PNB.'],
-        ['Niższa cena dla pacjenta', 'Z Twoim kodem pacjent płaci w sklepie PNB 5% mniej za produkty z grupy A. Ma powód, żeby zamówić u Ciebie.'],
+        ['Niższa cena dla pacjenta', 'Z Twoim kodem pacjent płaci w sklepie PNB 5% mniej za wszystkie produkty. Ma powód, żeby zamówić u Ciebie.'],
     ];
     $example = [
         ['Cena w sklepie PNB', '134,00 zł'],

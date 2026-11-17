@@ -17,7 +17,7 @@
             @endforeach
         </nav>
         <div class="hc-header-acts">
-            <a class="hc-link" href="/klub">Zaloguj do Klubu HCDS</a>
+            <a class="hc-link" href="/panel">Zaloguj się</a>
             <a class="hc-btn primary" href="{{ $anchor }}#rejestracja">Zakładam konto</a>
         </div>
         <button class="hc-menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="hc-menu" data-menu-toggle>
@@ -30,7 +30,7 @@
             @foreach ($menu as [$label, $id])
                 <a href="{{ $anchor }}#{{ $id }}">{{ $label }}</a>
             @endforeach
-            <a class="hc-link" href="/klub">Zaloguj do Klubu HCDS</a>
+            <a class="hc-link" href="/panel">Zaloguj się</a>
         </div>
     </nav>
 </header>

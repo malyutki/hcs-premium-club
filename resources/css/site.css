@@ -251,10 +251,33 @@ img.hc-av{object-fit:cover}
 .hc-waitlist-box{margin-top:auto;padding-top:10px}
 .hc-waitlist{display:grid;gap:10px}
 .hc-waitlist p{margin:0}
-.hc-waitlist-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-.hc-waitlist-row input{flex:1 1 220px;min-width:0;width:auto}
-.hc-waitlist-row .hc-btn{flex:1 0 auto;padding:0 18px;font-size:15px}
-.hc-soon-action{margin-top:auto;padding-top:10px}
+.hc-waitlist-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;row-gap:6px;align-items:end}
+/* Etykiety różnej długości: pola i komunikaty błędów zostają w jednej linii. */
+.hc-waitlist-row .hc-field{grid-row:span 3;grid-template-rows:subgrid;row-gap:6px}
+.hc-waitlist>.hc-btn{justify-self:start;padding:0 18px;font-size:15px}
+.hc-academy-steps{list-style:none;margin:6px 0;padding:0;display:grid;gap:14px}
+.hc-academy-steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.hc-academy-steps .n{font-family:var(--hc-font-display);font-weight:400;font-size:40px;line-height:1;color:var(--hc-green-700)}
+.hc-academy-steps b{display:block;color:var(--hc-green-900)}
+.hc-academy-steps p{margin:2px 0 0}
+.hc-admin-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Film dr. Kaczki w sekcji 4: ten sam mechanizm co kafle opinii, osobna klasa. */
+.hc-film-block{display:grid;justify-items:center;gap:12px;margin:56px auto 0;text-align:center}
+.hc-film{position:relative;width:100%;max-width:720px;aspect-ratio:16/9;border-radius:var(--hc-radius-card);background:var(--hc-green-900);overflow:hidden}
+.hc-film.is-vertical{max-width:360px;aspect-ratio:9/16}
+.hc-film picture,.hc-film video{position:absolute;inset:0}
+.hc-film img,.hc-film video{width:100%;height:100%;object-fit:cover}
+.hc-film video{z-index:2;background:var(--hc-green-950)}
+.hc-film .play{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:var(--hc-cream);display:flex;align-items:center;justify-content:center;z-index:1}
+.hc-film .play svg{width:24px;height:24px;fill:var(--hc-green-900);margin-left:3px}
+.hc-film .play:disabled{cursor:default}
+.hc-film-block .hc-small{margin:0;max-width:60ch}
+.hc-soon-action{padding-top:10px}
+/* Karta Nurivo: tak wysoka jak jej treść, przycisk zaraz pod opisem; na komputerze idzie obok długiej karty Akademii. */
+#akademia .hc-soon:not(:has(.hc-soon-photo)){align-self:start}
+@media (min-width:900px){
+  #akademia .hc-soon:not(:has(.hc-soon-photo)){position:sticky;top:96px}
+}
 .hc-success{font-family:var(--hc-font-display);font-size:20px;line-height:1.3;color:var(--hc-green-900);margin:0}
 
 /* Sekcja 9 */
@@ -264,11 +287,12 @@ img.hc-av{object-fit:cover}
 .hc-video{scroll-snap-align:start}
 .hc-video picture{position:absolute;inset:0}
 .hc-video-cover{width:100%;height:100%;object-fit:cover}
-.hc-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:var(--hc-green-950)}
-.hc-video-initials{position:absolute;left:50%;top:9%;width:88px;height:88px;margin-left:-44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--hc-sage-100);font-family:var(--hc-font-text);font-weight:700;font-size:30px;color:var(--hc-green-900)}
+.hc-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:var(--hc-green-950)}
+.hc-video .play[hidden],.hc-video-stop[hidden]{display:none}
+.hc-video-stop{position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--hc-cream);color:var(--hc-green-900);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hc-video-stop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hc-video .play{padding:0;border:0;cursor:pointer;transition:transform .15s}
-.hc-video .play:not(:disabled):hover{transform:scale(1.05)}
-.hc-video .play:disabled{cursor:default}
+.hc-video .play:hover{transform:scale(1.05)}
 .hc-video-arrows{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 .hc-video-arrows button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:1.5px solid var(--hc-green-900);border-radius:50%;color:var(--hc-green-900);cursor:pointer;transition:background .15s,color .15s}
 .hc-video-arrows button:hover{background:var(--hc-green-900);color:var(--hc-on-dark)}
@@ -365,9 +389,10 @@ img.hc-av{object-fit:cover}
   .hc-example{padding:22px}
   .hc-points-split{margin-top:32px}
   .hc-soon{padding:22px}
-  .hc-waitlist-row{flex-direction:column}
-  .hc-waitlist-row .hc-btn{width:100%;padding:0 12px}
-  .hc-waitlist-row input{flex:none;width:100%}
+  .hc-waitlist-row{grid-template-columns:minmax(0,1fr);row-gap:10px}
+  .hc-waitlist-row .hc-field{grid-row:auto;grid-template-rows:none}
+  .hc-waitlist>.hc-btn{justify-self:stretch;padding:0 12px}
+  .hc-film-block{margin-top:40px}
   .hc-video-row{grid-auto-columns:72%;gap:16px}
   .hc-video-arrows{display:none}
   .hc-faq summary{font-size:18px}
