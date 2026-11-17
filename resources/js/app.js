@@ -3,6 +3,7 @@ document.documentElement.classList.add('js');
 
 const once = (selector, callback) => document.querySelectorAll(selector).forEach(callback);
 
+
 // Nagłówek: linia po przewinięciu.
 const header = document.querySelector('[data-header]');
 const updateHeader = () => header?.classList.toggle('is-stuck', window.scrollY > 4);
@@ -52,7 +53,8 @@ document.addEventListener('keydown', (event) => {
 
 // Pojawianie się przy przewijaniu, raz; elementy w grupie startują kolejno.
 once('[data-reveal-group]', (group) => {
-    [...group.querySelectorAll('[data-reveal]')].forEach((element, index) => element.style.setProperty('--hc-delay', `${(index % 3) * 70}ms`));
+    const step = Number(group.dataset.revealStep);
+    [...group.querySelectorAll('[data-reveal]')].forEach((element, index) => element.style.setProperty('--hc-delay', `${step ? index * step : (index % 3) * 70}ms`));
 });
 const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
@@ -62,10 +64,158 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
         window.setTimeout(() => {
             target.removeAttribute('data-reveal');
             target.classList.remove('is-in');
-        }, 700);
+        }, 1200);
     });
 }, { rootMargin: '0px 0px -6% 0px' });
 once('[data-reveal]', (element) => revealObserver.observe(element));
+
+// Linie, okładki i zdjęcia: stan końcowy włącza się raz, gdy element wejdzie na ekran.
+const drawObserver = new IntersectionObserver((entries, observer) => {
+    entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
+        target.classList.add('is-drawn');
+        observer.unobserve(target);
+    });
+}, { rootMargin: '0px 0px -18% 0px' });
+once('[data-draw]', (element) => drawObserver.observe(element));
+
+// „Jeśli rozpoznajesz choć dwie”: kartę da się zaznaczyć. Bez skryptu przełącznika nie ma, karty są zwykłym tekstem.
+const gapLine = document.querySelector('[data-gap-line]');
+const pickCards = [...document.querySelectorAll('[data-pick]')];
+const updatePicks = () => gapLine?.classList.toggle('is-lit', pickCards.filter((card) => card.classList.contains('is-picked')).length >= 2);
+pickCards.forEach((card) => {
+    const tick = document.createElement('button');
+    tick.type = 'button';
+    tick.className = 'hc-tick';
+    tick.setAttribute('aria-pressed', 'false');
+    tick.setAttribute('aria-label', card.querySelector('h3').textContent);
+    tick.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+    card.append(tick);
+    card.classList.add('is-pickable');
+    const flip = () => {
+        const picked = card.classList.toggle('is-picked');
+        tick.setAttribute('aria-pressed', String(picked));
+        updatePicks();
+    };
+    // Klik w dowolnym miejscu karty, ale zaznaczanie tekstu myszą niczego nie przełącza.
+    tick.addEventListener('click', (event) => {
+        event.stopPropagation();
+        flip();
+    });
+    card.addEventListener('click', (event) => {
+        const selection = window.getSelection();
+        const selectedHere = !selection.isCollapsed && card.contains(selection.anchorNode);
+        if (event.detail < 2 && !selectedHere) flip();
+    });
+});
+
+// Hero żyje do czasu filmu z etapu 4: trzy ujęcia z przenikaniem i twarze w zdaniu. Pauza zatrzymuje oba ruchy.
+const heroMedia = document.querySelector('[data-hero-media]');
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
+if (heroMedia && !calm) {
+    const hero = heroMedia.closest('.hc-hero');
+    const set = (name, widths) => widths.map((width) => `/img/${name}-${width}.webp ${width}w`).join(', ');
+    const shots = [heroMedia.querySelector('img')];
+    const drifts = [
+        [{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }],
+        [{ transform: 'scale(1) translateX(1.5%)' }, { transform: 'scale(1.1) translateX(-1.5%)' }],
+        [{ transform: 'scale(1.12)' }, { transform: 'scale(1.02)' }],
+    ];
+    let active = 0;
+    let drift = shots[0].animate(drifts[0], { duration: 9000, easing: 'linear', fill: 'forwards' });
+    let userPaused = false;
+    let onScreen = true;
+    let calmNow = false;
+    const running = () => !userPaused && !calmNow && onScreen && !document.hidden;
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
+        calmNow = matches;
+        if (matches) drift.pause();
+    });
+
+    const nextShot = () => {
+        if (!running() || shots.length < 2) return;
+        const previous = shots[active];
+        active = (active + 1) % shots.length;
+        const shot = shots[active];
+        heroMedia.append(shot.closest('picture') ?? shot);
+        shot.classList.add('hc-shot');
+        shot.getAnimations().forEach((animation) => animation.cancel());
+        drift = shot.animate(drifts[active], { duration: 9000, easing: 'linear', fill: 'forwards' });
+        shot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, easing: 'ease' });
+        window.setTimeout(() => previous.getAnimations().forEach((animation) => animation.cancel()), 1700);
+    };
+
+    const slot = document.querySelector('[data-faces]');
+    const faces = ['przanowska', 'kapinos', 'kucharski', 'rossudowska', 'bresinska-krawiec', 'zdunczyk', 'czernicka', 'piekarski', 'olszewska', 'oskroba-bunko', 'limanowska', 'ciapczynska'];
+    const slotImages = [...(slot?.querySelectorAll('img') ?? [])];
+    let slotIndex = 0;
+    const nextFace = () => {
+        if (!running() || !slotImages.length) return;
+        const shown = slotImages.map((image) => image.getAttribute('src'));
+        const free = faces.map((face) => `/img/hcds-portret-${face}-128.jpg`).filter((src) => !shown.includes(src));
+        const src = free[Math.floor(Math.random() * free.length)];
+        const image = slotImages[slotIndex];
+        slotIndex = (slotIndex + 1) % slotImages.length;
+        const loader = new Image();
+        loader.onload = () => {
+            image.classList.add('is-out');
+            window.setTimeout(() => {
+                image.src = src;
+                image.classList.remove('is-out');
+            }, 260);
+        };
+        loader.src = src;
+    };
+
+    const pause = document.createElement('button');
+    pause.type = 'button';
+    pause.className = 'hc-pause';
+    pause.setAttribute('aria-label', 'Zatrzymaj film');
+    const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+    pause.innerHTML = pauseIcon;
+    pause.addEventListener('click', () => {
+        userPaused = !userPaused;
+        pause.setAttribute('aria-label', userPaused ? 'Odtwórz film' : 'Zatrzymaj film');
+        pause.innerHTML = userPaused ? playIcon : pauseIcon;
+        if (userPaused) drift.pause();
+        else if (drift.playState !== 'finished') drift.play();
+    });
+    hero.append(pause);
+
+    new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+    }).observe(hero);
+
+    // Kolejne ujęcia ładują się dopiero po wczytaniu strony: pierwsze zdjęcie zostaje najszybszym elementem.
+    const loadShots = () => {
+        [['hcds-h04-przewodnik', [960, 1280], '60% 22%'], ['hcds-h08-akademia', [960, 1200], '30% 40%']].forEach(([name, widths, position]) => {
+            const image = new Image();
+            image.alt = '';
+            image.sizes = '(max-width: 640px) 100vw, 62vw';
+            image.srcset = set(name, widths);
+            image.style.objectPosition = position;
+            image.decode().then(() => shots.push(image)).catch(() => {});
+        });
+    };
+    if (document.readyState === 'complete') window.setTimeout(loadShots, 1200);
+    else window.addEventListener('load', () => window.setTimeout(loadShots, 1200), { once: true });
+    window.setInterval(nextShot, 6500);
+    window.setInterval(nextFace, 2200);
+}
+
+// Opinie: każda karta dostaje tyle rzędów siatki, ile ma wysokości, więc kolumny nie zostawiają dziur.
+const masonry = document.querySelector('[data-masonry]');
+if (masonry) {
+    const layout = () => {
+        const columns = window.getComputedStyle(masonry).gridTemplateColumns.split(' ').length;
+        masonry.classList.toggle('is-masonry', columns > 1);
+        [...masonry.children].forEach((card) => {
+            card.style.gridRowEnd = columns > 1 ? `span ${Math.ceil((card.offsetHeight + 24) / 4)}` : '';
+        });
+    };
+    new ResizeObserver(layout).observe(masonry);
+    document.fonts?.ready.then(layout);
+}
 
 // Kafle wideo: nagranie ładuje się dopiero po kliknięciu, start jednego zatrzymuje pozostałe.
 const row = document.querySelector('[data-video-row]');

@@ -1,0 +1,304 @@
+/* Warstwa wyrazu: kierunek "zdanie jest układem". Teksty, kolejność sekcji, paleta i kroje bez zmian.
+   Tu są świadome odejścia od [STYL] wytycznych (rozmiary, układ sekcji 2 i 5, zakres ruchu); usunięcie importu tego pliku przywraca wersję bazową. */
+
+:root{--hc-ease:cubic-bezier(.22,1,.36,1);--hc-ease-io:cubic-bezier(.76,0,.24,1)}
+::selection{background:var(--hc-sage-100);color:var(--hc-green-900)}
+html{interpolate-size:allow-keywords;scroll-padding-bottom:84px}
+/* Odstęp pod nagłówkiem daje już scroll-padding-top; drugi z base.css podwajał go przy kotwicach. */
+.hc-section[id],.hc-signup-card{scroll-margin-top:0}
+#program{scroll-margin-top:-16px}
+#opinie{scroll-margin-top:calc(-2*clamp(72px,8vw,120px) - 136px)}
+
+/* Skala */
+.hc-h2{font-size:clamp(32px,4.8vw,64px);line-height:1.04;letter-spacing:-.02em}
+.hc-head{max-width:920px}
+.hc-h1 em,.hc-gap-line em{font-style:italic}
+#rejestracja .hc-h2{font-size:clamp(32px,4vw,52px)}
+
+/* Nadtytuły zwykłą wielkością liter: te same słowa, mniej szablonu */
+.hc-eyebrow,.hc-level .lv{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;line-height:1.35}
+.hc-level dt{font-size:13px}
+
+/* Odpowiedź na dotyk i wskaźnik */
+.hc-btn:active{transform:scale(.97)}
+.hc-header-links a{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:6px;text-decoration-thickness:2px;transition:text-decoration-color .18s ease,color .15s}
+.hc-header-links a:hover{text-decoration:underline;text-decoration-color:var(--hc-sage);text-decoration-thickness:2px}
+
+/* Sekcja 1: hero wypełnia ekran razem z paskiem dowodów (72 px nagłówka + 56 px paska). */
+.hc-hero .hc-h1 em{display:block;color:var(--hc-on-dark-2)}
+.hc-h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .05em .2em 0;margin:-.08em -.05em -.2em 0}
+.hc-h1 .w>span{display:inline-block}
+.hc-slot{display:inline-flex;vertical-align:-.14em;margin:0 .06em;height:.92em}
+.hc-slot img{box-sizing:content-box;width:.84em;height:.84em;border:.04em solid var(--hc-green-900);border-radius:50%;object-fit:cover;transition:opacity .25s ease,transform .3s var(--hc-ease)}
+.hc-slot img+img{margin-left:-.26em}
+.hc-slot img.is-out{opacity:0;transform:scale(.8)}
+.hc-hero .hc-checks,.hc-hero .hc-lead,.hc-hero .hc-small{max-width:560px}
+.hc-hero-media{overflow:hidden}
+.hc-hero-media .hc-shot,.hc-hero-media>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hc-pause{z-index:3;width:44px;height:44px;padding:0;cursor:pointer;transition:background-color .18s ease}
+.hc-pause:hover{background:var(--hc-green-900)}
+.hc-pause:focus-visible{outline-color:var(--hc-on-dark)}
+@media (min-width:1181px){
+  .hc-hero{min-height:clamp(640px,calc(100svh - 128px),1000px)}
+}
+@media (min-width:1181px) and (min-height:840px){
+  .hc-hero-text{max-width:680px;gap:20px}
+  .hc-hero .hc-h1{font-size:clamp(52px,min(4.8vw,7.8vh),76px);line-height:1.04}
+  .hc-hero .hc-quote{bottom:48px}
+}
+@media (min-width:1600px){
+  .hc-hero-media--portrait{left:46%}
+}
+
+/* Sekcja 2: tytuł przypięty, karty układają się w talię */
+.hc-h2--poster{font-size:clamp(64px,11.8vw,176px);line-height:.9;letter-spacing:-.03em}
+#znasz-to .hc-head{gap:24px}
+.hc-card[data-pick]{position:relative;transition:transform .15s,background-color .3s,color .3s,opacity .4s ease;transition-delay:0s,0s,0s,var(--hc-delay,0ms)}
+.hc-card[data-pick] .hc-h3{padding-right:28px;transition:color .3s}
+.hc-card.is-pickable{cursor:pointer}
+.hc-card[data-pick]:focus-within{z-index:1}
+.hc-card.is-picked{background:var(--hc-green-900);color:var(--hc-on-dark)}
+.hc-card.is-picked .hc-h3,.hc-card.is-picked .hc-body{color:var(--hc-on-dark)}
+.hc-tick{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer}
+.hc-tick span{display:grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--hc-green-700);border-radius:50%;transition:background-color .2s,border-color .2s,transform .2s}
+.hc-tick svg{width:16px;height:16px;fill:none;stroke:var(--hc-green-900);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.5);transition:opacity .2s,transform .25s}
+.hc-tick[aria-pressed="true"] span{background:var(--hc-on-dark);border-color:var(--hc-on-dark)}
+.hc-tick[aria-pressed="true"] svg{opacity:1;transform:none}
+.hc-card.is-picked .hc-tick:focus-visible{outline-color:var(--hc-on-dark)}
+@media (hover:hover){
+  .hc-card.is-pickable:not(.is-picked):hover .hc-tick span{transform:scale(1.1)}
+}
+@media (min-width:900px){
+  .hc-deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+  #znasz-to .hc-head{position:sticky;top:112px;margin-bottom:0;max-width:none}
+  #znasz-to .hc-grid-3{display:block}
+  #znasz-to .hc-card{position:sticky;top:calc(104px + var(--n)*14px);margin-bottom:24px}
+  #znasz-to .hc-card:nth-child(1){--n:0}
+  #znasz-to .hc-card:nth-child(2){--n:1}
+  #znasz-to .hc-card:nth-child(3){--n:2}
+  #znasz-to .hc-card:nth-child(4){--n:3}
+  #znasz-to .hc-card:nth-child(5){--n:4}
+  #znasz-to .hc-card:nth-child(6){--n:5;margin-bottom:0}
+}
+
+.hc-gap-line{max-width:none;margin:120px auto;font-weight:400;font-size:clamp(38px,8vw,118px);line-height:1.02;letter-spacing:-.025em}
+.hc-gap-line>span{display:block}
+.hc-gap-line em{display:block}
+.hc-gap-line em::after{content:"";display:block;width:72%;height:.05em;margin:.14em auto 0;border-radius:var(--hc-radius-pill);background:var(--hc-sage);transform:scaleX(0);transition:transform 1s var(--hc-ease)}
+.hc-gap-line.is-lit em::after{transform:none}
+
+.hc-stats-band{padding-block:88px}
+.hc-stats{gap:0 40px}
+.hc-stat .n{font-size:clamp(56px,7vw,100px);letter-spacing:-.03em}
+.hc-meter{display:block;height:10px;margin-top:20px;border-radius:var(--hc-radius-pill);background:var(--hc-sage);overflow:hidden}
+.hc-meter::before{content:"";display:block;height:100%;width:100%;border-radius:inherit;background:var(--hc-green-900);transform-origin:left;transform:scaleX(var(--v));transition:transform 1.4s var(--hc-ease)}
+.hc-stat:nth-child(2) .hc-meter::before{transition-delay:.12s}
+.hc-stat:nth-child(3) .hc-meter::before{transition-delay:.24s}
+.hc-stat:nth-child(4) .hc-meter::before{transition-delay:.36s}
+.hc-stat .t{margin-top:16px}
+
+/* Sekcja 3: okładki rozkładają się w rytm przewijania */
+.hc-covers{padding:34px 0 26px}
+.hc-covers span{width:34%;max-width:230px;transition:translate .25s var(--hc-ease)}
+@media (hover:hover){
+  .hc-covers span:hover{translate:0 -10px}
+}
+
+/* Sekcja 4: zdjęcie dochodzi do lewej krawędzi okna */
+.hc-guide-photo picture{display:block;overflow:hidden}
+@media (min-width:901px){
+  .hc-guide{gap:64px}
+  .hc-guide-photo{margin-left:calc(-1*(max(0px,(100vw - 1200px)/2) + 32px))}
+  .hc-guide-photo picture{border-radius:0 var(--hc-radius-photo) var(--hc-radius-photo) 0}
+  .hc-guide-photo img{height:min(820px,90vh);aspect-ratio:auto;border-radius:0;object-position:50% 12%}
+}
+
+/* Sekcja 5: trzy pełnoekranowe arkusze wjeżdżają na siebie */
+#jak-zaczac{padding-bottom:96px}
+#jak-zaczac .hc-head{margin-bottom:24px}
+.hc-steps{display:block;color:var(--hc-on-dark)}
+.hc-step{position:relative;border-top:0;padding:0}
+.hc-step-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;width:100%}
+.hc-step-txt{display:grid;gap:18px}
+.hc-step h3{margin:0;font-size:clamp(34px,5.2vw,76px);line-height:1.02;letter-spacing:-.02em;font-weight:400}
+.hc-step p{font-size:clamp(17px,1.5vw,20px);line-height:1.55;max-width:46ch}
+.hc-step .n{font-weight:400;font-size:min(68svh,36vw);line-height:.86;letter-spacing:-.04em;color:var(--hc-on-dark-2)}
+.hc-step:nth-child(2){background:var(--hc-green-950)}
+.hc-step:nth-child(1),.hc-step:nth-child(3){background:var(--hc-green-900)}
+.hc-steps+.hc-container .hc-center{margin-top:64px}
+@media (min-width:641px){
+  .hc-step{position:sticky;top:72px;min-height:calc(100svh - 72px);display:flex;align-items:center;border-radius:36px 36px 0 0;overflow:hidden}
+}
+@media (max-width:640px){
+  .hc-step{padding-block:40px}
+  .hc-step-in{grid-template-columns:minmax(0,1fr);gap:12px}
+  .hc-step .n{order:-1;font-size:44vw}
+  #jak-zaczac{padding-bottom:56px}
+}
+
+/* Sekcja 6 */
+.hc-path::before{transform-origin:left;transition:transform 1.5s var(--hc-ease-io)}
+.hc-level::before{transition:transform .4s var(--hc-ease),opacity .25s ease}
+.hc-level:nth-child(2)::before{transition-delay:.42s}
+.hc-level:nth-child(3)::before{transition-delay:.84s}
+.hc-level:nth-child(4)::before{transition-delay:1.26s}
+@media (min-width:901px){
+  .hc-example{max-width:none;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px;padding:40px;align-items:start}
+  .hc-example table{margin-top:0}
+  .hc-example h3{font-size:36px;line-height:1.1;font-weight:400}
+}
+
+/* Sekcja 8 */
+#akademia .hc-soon:not(:has(.hc-soon-photo)) .hc-h3{font-size:clamp(28px,3.4vw,44px);line-height:1.08;font-weight:400;margin-top:8px}
+.hc-soon-photo{overflow:hidden;border-radius:16px}
+
+/* Sekcja 9: ściana twarzy, którą przesuwa wyłącznie przewijanie */
+#opinie{overflow-x:clip;padding-top:72px}
+.hc-faces{display:grid;gap:14px;margin-bottom:72px}
+.hc-faces-row{display:flex;gap:14px;width:max-content;margin-left:-6vw}
+.hc-faces-row:nth-child(2){margin-left:-22vw}
+.hc-faces img{flex:none;width:clamp(72px,8vw,120px);height:clamp(72px,8vw,120px);border-radius:50%;object-fit:cover}
+#opinie .hc-opinions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px;align-items:start}
+/* Skrypt ustawia wysokość w rzędach po 4 px; kolejność w dokumencie zostaje 1-10, także dla klawiatury. Bez skryptu zwykła siatka. */
+#opinie .hc-opinions.is-masonry{grid-auto-flow:row dense;grid-auto-rows:4px;row-gap:0}
+#opinie .hc-opinions.is-masonry>:nth-child(3n+1){grid-column:1}
+#opinie .hc-opinions.is-masonry>:nth-child(3n+2){grid-column:2}
+#opinie .hc-opinions.is-masonry>:nth-child(3n){grid-column:3}
+.hc-video-cover{transition:transform .5s var(--hc-ease)}
+@media (hover:hover){
+  .hc-video:hover .hc-video-cover{transform:scale(1.03)}
+}
+
+#dla-kogo{overflow-x:clip}
+
+/* Sekcja 11: płynne otwieranie */
+.hc-faq::details-content{block-size:0;overflow:hidden;transition:block-size .32s var(--hc-ease),content-visibility .32s allow-discrete}
+.hc-faq[open]::details-content{block-size:auto}
+
+/* Stopka: nazwa wraca na całą szerokość */
+.hc-footer{overflow:hidden}
+.hc-footer-giant{display:flex;justify-content:center;margin:24px 0 0;font-family:var(--hc-font-display);font-weight:500;font-size:min(31vw,540px);line-height:.78;letter-spacing:-.03em;color:var(--hc-on-dark-2);user-select:none}
+.hc-footer-giant span{display:block}
+@media (min-width:641px){
+  .hc-footer{padding-bottom:0}
+  .hc-footer-giant{margin-bottom:-.06em}
+}
+
+@media (max-width:899.98px){
+  .hc-stats{gap:32px 24px}
+  .hc-covers span{width:29%}
+  #opinie .hc-opinions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #opinie .hc-opinions.is-masonry>:nth-child(n){grid-column:auto}
+  #opinie .hc-opinions.is-masonry>:nth-child(odd){grid-column:1}
+  #opinie .hc-opinions.is-masonry>:nth-child(even){grid-column:2}
+}
+@media (max-width:640px){
+  .hc-hero .hc-h1{font-size:clamp(36px,10.4vw,44px)}
+  .hc-gap-line{margin-block:64px;font-size:clamp(42px,12.2vw,56px)}
+  .hc-stats-band{padding-block:48px}
+  #opinie .hc-opinions,#opinie .hc-opinions.is-masonry{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;row-gap:16px;gap:16px}
+  #opinie .hc-opinions.is-masonry>:nth-child(n){grid-column:1}
+  #opinie{padding-top:40px;scroll-margin-top:calc(-2*clamp(72px,8vw,120px) - 82px)}
+  html{scroll-padding-bottom:190px}
+  .hc-faces{margin-bottom:40px;gap:10px}
+  .hc-faces-row{gap:10px}
+}
+
+/* Ruch. Nic nie przewija się samo; przy prefers-reduced-motion zostaje stan końcowy. */
+@keyframes hc-up{from{transform:translateY(112%)}to{transform:none}}
+@keyframes hc-rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes hc-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes hc-dim{from,to{opacity:.18}}
+@keyframes hc-lit{from{opacity:.18}to{opacity:1}}
+@keyframes hc-fan-l{from{transform:translateX(100%)}to{transform:rotate(-8deg) translateX(-6px)}}
+@keyframes hc-fan-c{from{transform:none}to{transform:translateY(-14px)}}
+@keyframes hc-fan-r{from{transform:translateX(-100%)}to{transform:rotate(8deg) translateX(6px)}}
+@keyframes hc-drift-img{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes hc-slide-l{from{transform:translateX(0)}to{transform:translateX(-9%)}}
+@keyframes hc-slide-r{from{transform:translateX(-9%)}to{transform:translateX(0)}}
+@keyframes hc-num{from{transform:translateY(34%) scale(.82);opacity:.2}to{transform:none;opacity:1}}
+@keyframes hc-txt{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes hc-recede{from{transform:none;opacity:1}to{transform:scale(.9) translateY(-3%);opacity:.3}}
+@keyframes hc-rail{to{transform:translateX(calc(-100% + min(1136px,100vw - 64px)))}}
+@keyframes hc-letter{from{transform:translateY(62%)}to{transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .hc-faq::details-content,.hc-gap-line em::after,.hc-meter::before,.hc-path::before,.hc-level::before{transition:none}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Wejścia przy przewijaniu: dłuższa droga niż w bazie, a każda sekcja ma własny sposób. */
+  .js [data-reveal]{transform:translateY(24px);transition:opacity .7s var(--hc-ease),transform .9s var(--hc-ease);transition-delay:var(--hc-delay,0ms)}
+  .js #dla-kogo .hc-card[data-reveal]:nth-child(1){transform:translateX(-48px)}
+  .js #dla-kogo .hc-card[data-reveal]:nth-child(2){transform:translateX(48px)}
+  .js #dla-kogo .hc-card[data-reveal].is-in{transform:none}
+
+  /* Hero: słowa wychodzą spod linii, twarze wskakują do zdania jako ostatnie. */
+  .hc-hero-text>*{animation:hc-rise .7s var(--hc-ease) both;animation-delay:.62s}
+  .hc-hero-text>.hc-eyebrow{animation-delay:.05s}
+  .hc-hero-text>.hc-h1{animation:none}
+  .hc-h1 .w>span{animation:hc-up .85s var(--hc-ease) both;animation-delay:calc(90ms + var(--i)*34ms)}
+  .hc-slot img{animation:hc-pop .5s var(--hc-ease) both;animation-delay:.95s}
+  .hc-slot img:nth-child(2){animation-delay:1.03s}
+  .hc-slot img:nth-child(3){animation-delay:1.11s}
+  .hc-slot img:nth-child(4){animation-delay:1.19s}
+  .hc-hero-text>.hc-btns{animation-delay:.74s}
+  .hc-hero-text>.hc-small{animation-delay:.82s}
+  .hc-hero .hc-quote{animation:hc-rise .7s var(--hc-ease) 1.05s both}
+  .hc-strip div{animation:hc-rise .6s var(--hc-ease) both;animation-delay:.9s}
+  .hc-strip div:nth-child(2){animation-delay:.97s}
+  .hc-strip div:nth-child(3){animation-delay:1.04s}
+  .hc-strip div:nth-child(4){animation-delay:1.11s}
+
+  /* Stan początkowy tylko przy działającym skrypcie: bez niego wszystko jest od razu na miejscu. */
+  .js .hc-stats:not(.is-drawn) .hc-meter::before{transform:scaleX(0)}
+  .js .hc-path:not(.is-drawn)::before{transform:scaleX(0)}
+  .js .hc-path:not(.is-drawn) .hc-level::before{transform:scale(.6);opacity:0}
+  [data-wipe] picture{transition:clip-path 1.2s var(--hc-ease-io)}
+  .js [data-wipe]:not(.is-drawn) picture{clip-path:inset(0 100% 0 0)}
+
+  /* Ruch związany z przewijaniem. Przeglądarka bez tej funkcji pokazuje stan końcowy. */
+  @supports (animation-timeline:view()){
+    /* Zdanie przypięte na ekranie zapala się słowo po słowie. */
+    .hc-gap-pin{height:clamp(150svh,12vw + 140svh,190svh);view-timeline:--hc-gap block}
+    .hc-gap-line{position:sticky;top:96px;min-height:calc(100svh - 160px);margin-block:0;display:flex;align-items:center;justify-content:center}
+    .hc-gap-line .w{animation:hc-dim linear,hc-lit linear;animation-timeline:--hc-gap,--hc-gap;animation-range:cover 0% contain calc(var(--i)*8%),contain calc(var(--i)*8%) contain calc(var(--i)*8% + 14%)}
+
+    .hc-covers span:nth-child(1){animation:hc-fan-l linear both}
+    .hc-covers span:nth-child(2){animation:hc-fan-c linear both}
+    .hc-covers span:nth-child(3){animation:hc-fan-r linear both}
+    .hc-covers span{animation-timeline:view();animation-range:entry 30% cover 55%}
+
+    .hc-guide-photo img,.hc-soon-photo img{animation:hc-drift-img linear both;animation-timeline:view()}
+
+    .hc-faces-row{animation:hc-slide-l linear both;animation-timeline:view()}
+    .hc-faces-row:nth-child(2){animation-name:hc-slide-r}
+
+    /* Sekcja 3: trzy karty na taśmie, którą przesuwa przewijanie strony. */
+    @media (min-width:1024px) and (min-height:740px){
+      #program{overflow-x:clip;padding-top:0}
+      .hc-rail{height:280svh;view-timeline:--hc-rail block}
+      .hc-rail-stage{position:sticky;top:72px;height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:center;width:100%}
+      .hc-rail-stage .hc-head{margin-bottom:28px}
+      .hc-rail-track{display:flex;gap:24px;width:max-content;animation:hc-rail linear both;animation-timeline:--hc-rail;animation-range:contain 4% contain 96%}
+      .hc-rail-track .hc-card{width:min(66vw,820px);padding:32px 36px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-content:start}
+      .hc-rail-track .hc-ico{grid-row:span 2}
+      .hc-rail-track .hc-h3{font-size:clamp(30px,3vw,42px);line-height:1.08;font-weight:400;letter-spacing:-.015em}
+      .hc-rail-track .hc-dots{grid-column:1/-1;margin-top:18px;columns:2;column-gap:32px;display:block}
+      .hc-rail-track .hc-dots li{break-inside:avoid;margin-bottom:10px}
+      .hc-rail-track .hc-card-note{grid-column:1/-1}
+    }
+
+    .hc-footer-giant span{animation:hc-letter linear both;animation-timeline:view();animation-range:entry calc(var(--i)*14%) entry calc(46% + var(--i)*14%)}
+
+    @media (min-width:641px){
+      .hc-steps{timeline-scope:--hc-s2,--hc-s3}
+      .hc-step:nth-child(2){view-timeline:--hc-s2 block}
+      .hc-step:nth-child(3){view-timeline:--hc-s3 block}
+      .hc-step:nth-child(1) .hc-step-in{animation:hc-recede linear both;animation-timeline:--hc-s2;animation-range:entry 0% entry 100%}
+      .hc-step:nth-child(2) .hc-step-in{animation:hc-recede linear both;animation-timeline:--hc-s3;animation-range:entry 0% entry 100%}
+      .hc-step .n{animation:hc-num linear both;animation-timeline:view();animation-range:entry 10% entry 90%}
+      .hc-step-txt{animation:hc-txt linear both;animation-timeline:view();animation-range:entry 30% entry 100%}
+    }
+  }
+}

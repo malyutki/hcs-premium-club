@@ -2,8 +2,8 @@
 <section id="przewodnik" class="hc-section">
     <div class="hc-container">
         <div class="hc-guide">
-            <div class="hc-guide-photo" data-reveal>
-                @include('website::partials.picture', ['name' => 'hcds-h04-przewodnik', 'widths' => [480, 960, 1280], 'sizes' => '(max-width: 900px) 100vw, 460px', 'alt' => 'Dr Piotr Kaczka siedzi wśród dietetyków podczas zjazdu', 'w' => 1280, 'h' => 1600])
+            <div class="hc-guide-photo" data-draw data-wipe>
+                @include('website::partials.picture', ['name' => 'hcds-h04-przewodnik', 'widths' => [480, 960, 1280], 'sizes' => '(max-width: 900px) 100vw, (max-width: 1200px) 44vw, calc(50vw - 140px)', 'alt' => 'Dr Piotr Kaczka siedzi wśród dietetyków podczas zjazdu', 'w' => 1280, 'h' => 1600])
             </div>
             <div class="hc-guide-text" data-reveal>
                 <p class="hc-eyebrow">dr Piotr Kaczka, PhD, EMBA · Ekspert ds. żywienia funkcjonalnego i suplementacji klinicznej</p>

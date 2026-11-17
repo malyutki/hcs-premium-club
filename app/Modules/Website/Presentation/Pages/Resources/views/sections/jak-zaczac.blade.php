@@ -11,16 +11,22 @@
         <div class="hc-head" data-reveal>
             <h2 class="hc-h2">Trzy kroki. Pierwszy zajmuje kilka minut.</h2>
         </div>
-        <div class="hc-steps" data-reveal-group>
-            @foreach ($steps as $index => [$title, $text])
-                <div class="hc-step" data-reveal>
-                    <span class="sr-only">KROK {{ $index + 1 }}</span>
+    </div>
+    <div class="hc-steps">
+        @foreach ($steps as $index => [$title, $text])
+            <div class="hc-step">
+                <div class="hc-container hc-step-in">
+                    <div class="hc-step-txt">
+                        <span class="sr-only">KROK {{ $index + 1 }}</span>
+                        <h3>{{ $title }}</h3>
+                        <p>{{ $text }}</p>
+                    </div>
                     <span class="n" aria-hidden="true">{{ $index + 1 }}</span>
-                    <h3>{{ $title }}</h3>
-                    <p>{{ $text }}</p>
                 </div>
-            @endforeach
-        </div>
+            </div>
+        @endforeach
+    </div>
+    <div class="hc-container">
         <div class="hc-center" data-reveal>
             <a class="hc-btn primary" href="#rejestracja">Zakładam konto</a>
         </div>

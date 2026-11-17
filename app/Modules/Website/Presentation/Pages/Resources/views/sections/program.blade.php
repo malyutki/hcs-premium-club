@@ -11,13 +11,14 @@
     ];
 @endphp
 <section id="program" class="hc-section hc-bg-mint">
-    <div class="hc-container">
+    <div class="hc-rail">
+    <div class="hc-container hc-rail-stage">
         <div class="hc-head" data-reveal>
             <h2 class="hc-h2">Trzy rzeczy w jednym miejscu.</h2>
             <p class="hc-lead">HCDS to współpraca merytoryczna i współpraca przy suplementach diety. Dostajesz wiedzę, opiekę i narzędzia. Każdą z tych części możesz brać w swoim tempie.</p>
         </div>
-        <div class="hc-grid-3" data-reveal-group>
-            <article class="hc-card" data-reveal>
+        <div class="hc-grid-3 hc-rail-track">
+            <article class="hc-card">
                 <span class="hc-ico">@icon('message-circle')</span>
                 <p class="hc-eyebrow">Wiedza i opieka merytoryczna</p>
                 <h3 class="hc-h3">Ktoś, kogo możesz zapytać</h3>
@@ -28,7 +29,7 @@
                     <li>Newsletter merytoryczny.</li>
                 </ul>
             </article>
-            <article class="hc-card" data-reveal>
+            <article class="hc-card">
                 <span class="hc-ico">@icon('file-text')</span>
                 <p class="hc-eyebrow">Suplementacja kliniczna PNB</p>
                 <h3 class="hc-h3">Rekomendacja z uzasadnieniem</h3>
@@ -39,7 +40,7 @@
                 </ul>
                 <p class="hc-small hc-card-note">@copy('PRO-NOO-BIOTICS to suplementy diety.')</p>
             </article>
-            <article class="hc-card" data-reveal>
+            <article class="hc-card">
                 <span class="hc-ico">@icon('monitor')</span>
                 <p class="hc-eyebrow">Narzędzia do pracy z pacjentem</p>
                 <h3 class="hc-h3">Mniej papieru, więcej porządku</h3>
@@ -51,7 +52,9 @@
                 </ul>
             </article>
         </div>
-
+    </div>
+    </div>
+    <div class="hc-container">
         <h3 class="hc-subhead" data-reveal>Tak wyglądają materiały, z których korzystasz.</h3>
         <div class="hc-split-40">
             <article class="hc-card" data-reveal>

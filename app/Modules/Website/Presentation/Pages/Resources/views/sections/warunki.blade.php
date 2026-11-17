@@ -25,7 +25,7 @@
             <h2 class="hc-h2">Warunki współpracy. Jawne, zanim założysz konto.</h2>
             <p class="hc-lead">Zaczynasz jako Registered Partner, bez wymagań. Poziom na dany miesiąc wynika z Twojej pracy w miesiącu poprzednim.</p>
         </div>
-        <div class="hc-path" data-bar-hide data-reveal-group>
+        <div class="hc-path" data-bar-hide data-reveal-group data-reveal-step="130" data-draw>
             @foreach ($levels as $index => [$level, $name, $values, $benefits])
                 <article class="hc-level" data-reveal>
                     <p class="lv">{{ $level }}</p>

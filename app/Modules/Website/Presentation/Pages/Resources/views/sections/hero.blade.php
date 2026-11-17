@@ -2,14 +2,14 @@
 <section id="hero">
     <div class="hc-hero">
         {{-- Modyfikator --portrait: plik jest pionowy, więc zdjęcie zajmuje prawą część hero. Po dostarczeniu oryginału poziomego (min. 2400 px) usuń modyfikator. --}}
-        <div class="hc-hero-media hc-hero-media--portrait">
-            @include('website::partials.picture', ['name' => 'hcds-h01-hero', 'widths' => [480, 960, 1440], 'sizes' => '(max-width: 640px) 100vw, 62vw', 'alt' => 'Dr Piotr Kaczka przy stole z dietetyczką, nad notatkami', 'w' => 1440, 'h' => 1151, 'eager' => true])
+        <div class="hc-hero-media hc-hero-media--portrait" data-hero-media>
+            @include('website::partials.picture', ['name' => 'hcds-h01-hero', 'widths' => [480, 960, 1440], 'sizes' => '(max-width: 640px) 100vw, 62vw', 'alt' => 'Dr Piotr Kaczka przy stole z dietetyczką, nad notatkami', 'w' => 1440, 'h' => 1247, 'eager' => true])
         </div>
         <div class="hc-hero-shade"></div>
         <div class="hc-container hc-hero-inner">
             <div class="hc-hero-text">
                 <p class="hc-eyebrow">HCDS · Holistic Clinical Dietetics Society · dla dietetyków i specjalistów zdrowia</p>
-                <h1 class="hc-h1">Jutro w gabinecie wiesz, co zrobić. I nie zostajesz z tym w pojedynkę.</h1>
+                <h1 class="hc-h1">@words('Jutro w gabinecie wiesz, co zrobić.') <em>@words('I nie zostajesz z tym', 6) <span class="hc-slot" aria-hidden="true" data-faces>@foreach (['przanowska', 'kapinos', 'kucharski', 'rossudowska'] as $twarz)<img src="/img/hcds-portret-{{ $twarz }}-128.jpg" width="128" height="128" alt="">@endforeach</span> @words('w pojedynkę.', 11)</em></h1>
                 <p class="hc-lead">HCDS to program dr. Piotra Kaczki. Dostajesz:</p>
                 <ul class="hc-checks">
                     <li>{!! $tick !!}<span>Wiedzę podaną jako gotowe decyzje</span></li>

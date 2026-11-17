@@ -16,27 +16,32 @@
 @endphp
 <section id="znasz-to" class="hc-section hc-section--flush">
     <div class="hc-container">
+        <div class="hc-deck">
         <div class="hc-head" data-reveal>
-            <h2 class="hc-h2">Znasz to?</h2>
+            <h2 class="hc-h2 hc-h2--poster">Znasz to?</h2>
             <p class="hc-lead">Sześć sytuacji, o których dietetycy mówią najczęściej. Jeśli rozpoznajesz choć dwie, czytaj dalej.</p>
         </div>
         <div class="hc-grid-3" data-reveal-group>
             @foreach ($cards as [$icon, $title, $text])
-                <article class="hc-card" data-reveal>
+                <article class="hc-card" data-reveal data-pick>
                     <span class="hc-ico">@icon($icon)</span>
                     <h3 class="hc-h3">{{ $title }}</h3>
                     <p class="hc-body">{{ $text }}</p>
                 </article>
             @endforeach
         </div>
-        <p class="hc-gap-line" data-reveal>To nie Twoja wada. To luka w systemie kształcenia.</p>
+        </div>
+        <div class="hc-gap-pin">
+            <p class="hc-gap-line" data-gap-line><span>@words('To nie Twoja wada.') <em>@words('To luka w systemie kształcenia.', 4)</em></span></p>
+        </div>
     </div>
     <div class="hc-stats-band">
         <div class="hc-container">
-            <div class="hc-stats" data-reveal-group>
+            <div class="hc-stats" data-reveal-group data-draw>
                 @foreach ($stats as [$number, $text, $source])
                     <div class="hc-stat" data-reveal>
                         <p class="n">{{ $number }}</p>
+                        <span class="hc-meter" aria-hidden="true" style="--v:{{ (float) str_replace(',', '.', $number) / 100 }}"></span>
                         <p class="t">{{ $text }}</p>
                         <p class="hc-small">{{ $source }}</p>
                     </div>

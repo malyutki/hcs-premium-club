@@ -1,5 +1,6 @@
 @php
     $opinie = (require resource_path('content/opinie.php'))['specjalisci'];
+    $twarze = ['przanowska', 'kapinos', 'kucharski', 'bresinska-krawiec', 'rossudowska', 'zdunczyk', 'czernicka', 'piekarski', 'olszewska', 'oskroba-bunko', 'limanowska', 'ciapczynska'];
     // Plik nagrania wpisz w 'src' po przekodowaniu; pusty 'src' zostawia nieaktywny przycisk.
     $nagrania = [
         ['kapinos', 'Olga Kapinos', 'Olga Kapinos, dietetyk', ''],
@@ -11,6 +12,15 @@
     ];
 @endphp
 <section id="opinie" class="hc-section hc-bg-mint">
+    <div class="hc-faces" aria-hidden="true">
+        @foreach ([$twarze, array_reverse($twarze)] as $rzad)
+            <div class="hc-faces-row">
+                @foreach ([...$rzad, ...$rzad, ...$rzad] as $twarz)
+                    <img src="/img/hcds-portret-{{ $twarz }}-128.jpg" width="128" height="128" alt="" loading="lazy">
+                @endforeach
+            </div>
+        @endforeach
+    </div>
     <div class="hc-container">
         <div class="hc-head" data-reveal>
             <h2 class="hc-h2">Mówią specjaliści, którzy pracują z dr. Kaczką.</h2>
@@ -35,7 +45,7 @@
                 <button type="button" aria-label="Następne nagrania" data-video-next>@icon('arrow-right')</button>
             </div>
         </div>
-        <div class="hc-grid-3 hc-opinions" data-reveal-group>
+        <div class="hc-opinions" data-reveal-group data-masonry>
             @foreach ($opinie as $opinia)
                 @include('website::partials.opinion', ['opinia' => $opinia])
             @endforeach

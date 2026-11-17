@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true });
 // Po dostarczeniu oryginałów od Zbyszka podmień plik w resources/images/src i popraw kadr tutaj.
 const portraits = ['przanowska', 'bresinska-krawiec', 'czernicka', 'oskroba-bunko', 'kapinos', 'rossudowska', 'kucharski', 'olszewska', 'limanowska', 'zdunczyk', 'piekarski', 'ciapczynska'];
 const images = [
-    { name: 'hcds-h01-hero', crop: { left: 0, top: 300, width: 1501, height: 1200 }, widths: [480, 960, 1440], q: 74 },
+    { name: 'hcds-h01-hero', crop: { left: 0, top: 260, width: 1501, height: 1300 }, widths: [480, 960, 1440], q: 74 },
     { name: 'hcds-h04-przewodnik', crop: { left: 0, top: 180, width: 1280, height: 1600 }, widths: [480, 960, 1280] },
     { name: 'hcds-h08-akademia', crop: { left: 140, top: 340, width: 1200, height: 750 }, widths: [480, 960, 1200] },
     { name: 'hcds-h03a-okladka-katalog-produktow', widths: [240, 480] },

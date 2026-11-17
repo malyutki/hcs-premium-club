@@ -51,4 +51,5 @@
         </div>
         <p class="hc-footer-legal">© 2026 <span class="nb">PRO-NOO-BIOTICS</span> Sp. z o.o.</p>
     </div>
+    <p class="hc-footer-giant" aria-hidden="true"><span style="--i:0">H</span><span style="--i:1">C</span><span style="--i:2">D</span><span style="--i:3">S</span></p>
 </footer>

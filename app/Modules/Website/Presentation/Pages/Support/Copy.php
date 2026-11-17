@@ -15,6 +15,18 @@ final class Copy
         return str_replace('PRO-NOO-BIOTICS', '<span class="nb">PRO-NOO-BIOTICS</span>', $bold);
     }
 
+    /** Każde słowo w osobnym znaczniku, do animacji. Słowa i odstępy zostają bez zmian. */
+    public static function words(string $text, int $start = 0): string
+    {
+        $words = [];
+
+        foreach (preg_split('/\s+/u', trim($text)) ?: [] as $offset => $word) {
+            $words[] = sprintf('<span class="w" style="--i:%d"><span>%s</span></span>', $start + $offset, self::html($word));
+        }
+
+        return implode(' ', $words);
+    }
+
     public static function plain(string $text): string
     {
         return str_replace('**', '', $text);

@@ -1,0 +1,27 @@
+name: hcds-production
+
+# Preview on the shared PNB Hetzner host. Isolated from PNB and PK Vertex:
+# own project, image, env file and a private loopback port. Public HTTPS comes
+# from a Cloudflare quick tunnel (random trycloudflare.com URL, see its logs).
+services:
+  app:
+    image: ${HCDS_APP_IMAGE:?HCDS_APP_IMAGE must be set}
+    restart: unless-stopped
+    environment:
+      APP_KEY: ${APP_KEY:?APP_KEY must be set}
+      APP_URL: ${APP_URL:-http://127.0.0.1:18090}
+      HCDS_NOINDEX: ${HCDS_NOINDEX:-true}
+      HCDS_REJESTRACJA_ENDPOINT: ${HCDS_REJESTRACJA_ENDPOINT:-}
+      HCDS_LISTA_ENDPOINT: ${HCDS_LISTA_ENDPOINT:-}
+    ports:
+      - "127.0.0.1:18090:8080"
+    mem_limit: 384m
+
+  tunnel:
+    image: cloudflare/cloudflared:2025.11.1
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--url", "http://app:8080"]
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 128m
