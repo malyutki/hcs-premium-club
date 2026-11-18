@@ -1,0 +1,86 @@
+/* Biuro HCDS (/biuro). Te same tokeny i komponenty co Panel Partnera (panel.css); tabele i listy do pracy Biura. */
+
+.hc-office .hc-panel-inner{gap:20px}
+.hc-office-nav ul{gap:0 14px;font-size:14.5px}
+.hc-office-nav a{min-height:40px}
+
+/* Przyciski i formularze */
+.hc-office .hc-btn{min-height:44px;padding:0 20px;font-size:15px}
+.hc-office .hc-btn-block{min-height:52px}
+.hc-office .hc-btn[disabled]{opacity:.5;cursor:not-allowed}
+.hc-office .hc-btn[disabled]:hover{background:transparent;color:var(--hc-green-900)}
+.hc-office-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.hc-office-actions form{margin:0}
+.hc-office-linkbtn{min-height:44px;padding:0;background:transparent;border:0;font:inherit;font-size:15px;font-weight:700;color:var(--hc-green-700);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hc-office-linkbtn:hover{color:var(--hc-green-900)}
+.hc-office-actions-block{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--hc-line)}
+.hc-office-actions-block .hc-panel-details{padding-top:4px;border-top:0}
+.hc-office-actions-block .hc-form{gap:14px;padding-bottom:8px}
+.hc-office .hc-form>.hc-btn,.hc-office .hc-form>.hc-office-actions{justify-self:start}
+.hc-office-inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0}
+.hc-office-inline p{margin:0;max-width:60ch}
+.hc-office-filters{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
+.hc-office-filters .hc-field{flex:1 1 200px}
+.hc-office-filters .hc-btn{flex:none}
+.hc-office .hc-field input[type="file"]{height:auto;padding:12px 16px}
+.hc-office-settings{display:grid;gap:20px}
+.hc-office-settings .hc-panel-card{gap:18px}
+.hc-office-settings>.hc-btn{justify-self:start}
+.hc-office-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
+/* Liczby na ekranie startowym */
+.hc-office-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.hc-office-stats .hc-card{padding:0}
+.hc-office-stat{display:grid;gap:6px;padding:22px;color:var(--hc-green-900);text-decoration:none;border-radius:var(--hc-radius-card)}
+.hc-office-stat:hover .hc-office-stat-label{text-decoration:underline}
+.hc-office-stat-label{font-size:15px;font-weight:700;line-height:1.35}
+
+/* Dane profilu */
+.hc-office-data{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px;line-height:1.5}
+.hc-office-data dt{font-weight:700;color:var(--hc-green-900)}
+.hc-office-data dd{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;overflow-wrap:anywhere}
+.hc-office-url{overflow-wrap:anywhere;font-weight:600}
+.hc-office-utm{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--hc-cream);font-size:13.5px}
+.hc-office-code{font-family:var(--hc-font-text);font-weight:700;letter-spacing:.04em;color:var(--hc-green-900)}
+.hc-badge.is-warning{background:var(--hc-sand);color:var(--hc-ink);box-shadow:inset 0 0 0 1px var(--hc-ink-2)}
+.hc-office-pre{white-space:pre-line}
+.hc-office-code-row{display:grid;gap:6px;padding-block:10px;border-top:1px solid var(--hc-line)}
+.hc-office-code-row:first-of-type{border-top:0;padding-top:0}
+.hc-office-code-row p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.hc-office-list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:15px}
+.hc-office-columns{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+.hc-office-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.hc-office-group{display:grid;gap:12px}
+.hc-office-group>.hc-h3{display:flex;align-items:center;gap:10px}
+.hc-office-task{gap:14px}
+
+/* Tabele */
+.hc-office-scroll{overflow-x:auto;border-radius:var(--hc-radius-card);background:var(--hc-white);box-shadow:var(--hc-shadow)}
+.hc-office-table{width:100%;min-width:720px;border-collapse:collapse;font-size:14.5px;line-height:1.45}
+.hc-office-table th{position:sticky;top:0;background:var(--hc-mint);color:var(--hc-green-900);font-weight:700;text-align:left;white-space:nowrap}
+.hc-office-table th,.hc-office-table td{padding:10px 14px;border-bottom:1px solid var(--hc-line);vertical-align:top}
+.hc-office-table tbody tr:last-child td{border-bottom:0}
+.hc-office-table td{overflow-wrap:break-word;hyphens:manual}
+.hc-office-nowrap{white-space:nowrap}
+.hc-office-json{display:block;max-width:44ch;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--hc-ink-2)}
+.hc-office-pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.hc-office-pager .hc-link{display:inline-flex;align-items:center;min-height:44px}
+
+/* Podgląd e-maila */
+.hc-office-preview-subject{margin:0;font-size:15px}
+.hc-office-preview{margin:0;padding:16px 18px;border-radius:16px;background:var(--hc-cream);font-family:var(--hc-font-text);font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media (max-width:1099.98px){
+  .hc-office-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:899.98px){
+  .hc-office-columns,.hc-office-cards{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .hc-office-nav ul{gap:0 12px;font-size:14px}
+  .hc-office-stats{grid-template-columns:minmax(0,1fr)}
+  .hc-office-data{grid-template-columns:minmax(0,1fr);gap:2px 0}
+  .hc-office-data dd{margin-bottom:8px}
+  .hc-office-pair{grid-template-columns:minmax(0,1fr)}
+  .hc-office-filters .hc-btn,.hc-office-inline .hc-btn{width:100%}
+}

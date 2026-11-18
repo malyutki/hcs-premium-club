@@ -35,6 +35,13 @@ const clubInCode = ['app', 'resources', 'routes', 'config'].flatMap(sources).fil
     .filter(([f, , line]) => /klub/i.test(line) && !(f.endsWith('Routes/web.php') && /Route::permanentRedirect\('\/klub', '\/panel'\)/.test(line)))
     .map(([f, n]) => `${f}:${n}`);
 report('słowo klub w kodzie', clubInCode.length === 0, clubInCode.join(', '));
+// Etap B: teksty Panelu, Biura, e-maili i zgód (plan etapu B, §6) bez długich myślników, w całości.
+const stageBTexts = ['resources/content/panel.php', 'resources/content/biuro.php', 'resources/content/emaile.php', 'resources/content/zgody.php'];
+const missingTexts = stageBTexts.filter((f) => !existsSync(f));
+const dashInTexts = stageBTexts.filter((f) => existsSync(f))
+    .flatMap((f) => readFileSync(f, 'utf8').split('\n').map((line, i) => [f, i + 1, line]))
+    .filter(([, , line]) => /[\u2013\u2014]/.test(line)).map(([f, n]) => `${f}:${n}`);
+report('długie myślniki w tekstach Panelu, Biura, e-maili i zgód', missingTexts.length === 0 && dashInTexts.length === 0, [...missingTexts.map((f) => `brak pliku ${f}`), ...dashInTexts].join(', '));
 report('prosty cudzysłów w widocznym tekście', !pages.some((p) => visible(html[p]).includes('"')));
 const phones = [...all.matchAll(/(?:\+48[\s-]?)?\b\d{3}[\s-]\d{3}[\s-]\d{3}\b/g)].map((m) => m[0]).filter((v) => !v.includes('531 198 828'));
 report('jedyny numer telefonu', phones.length === 0, phones.join(', '));

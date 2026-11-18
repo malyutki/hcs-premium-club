@@ -1,0 +1,238 @@
+<?php
+
+declare(strict_types=1);
+
+// Teksty Panelu Partnera (plan etapu B, §6): logowanie, odzyskiwanie hasła, ekran startowy, kod dla pacjentów,
+// dane do rozliczeń, ustawienia konta i Dokumenty programu.
+// WERSJE ROBOCZE: czekają na akceptację Piotra. Tylko zwykły łącznik "-", bez długich myślników.
+// Znaczniki w {nawiasach} uzupełnia aplikacja.
+return [
+    'tytul' => 'Panel Partnera HCDS',
+    'marka' => 'Panel Partnera',
+
+    'nawigacja' => [
+        'etykieta' => 'Menu Panelu Partnera',
+        'start' => 'Start',
+        'rozliczenia' => 'Dane do rozliczeń',
+        'dokumenty' => 'Dokumenty programu',
+        'ustawienia' => 'Ustawienia konta',
+        'wyloguj' => 'Wyloguj się',
+    ],
+
+    'stopka' => [
+        'pytania' => 'Pytania do Biura HCDS:',
+        'telefon' => '+48 531 198 828',
+        'email' => 'sekretariat@pro-noo-biotics.com',
+        'strona' => 'Strona HCDS',
+    ],
+
+    'bledy' => [
+        'required' => 'Uzupełnij to pole.',
+        'email' => 'Wpisz poprawny adres e-mail.',
+        'password' => 'Hasło ma mieć co najmniej 8 znaków.',
+        'password_max' => 'Hasło może mieć najwyżej 72 znaki (bez polskich znaków).',
+        'url' => 'Wklej pełny adres profilu, np. https://instagram.com/twojprofil.',
+        'za_dlugie' => 'Ten wpis jest za długi.',
+        'obecne_haslo' => 'Obecne hasło jest nieprawidłowe.',
+        'nip' => 'Wpisz poprawny NIP: 10 cyfr.',
+        'potwierdzenie' => 'Zaznacz to pole, żeby wysłać prośbę.',
+        'sesja' => 'Sesja wygasła. Zaloguj się ponownie.',
+        'limit' => 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.',
+    ],
+
+    'logowanie' => [
+        'tytul' => 'Zaloguj się do Panelu Partnera',
+        'wstep' => 'Wpisz adres e-mail i hasło podane przy zakładaniu konta.',
+        'email' => 'E-mail',
+        'haslo' => 'Hasło',
+        'pokaz_haslo' => 'Pokaż hasło',
+        'ukryj_haslo' => 'Ukryj hasło',
+        'przycisk' => 'Zaloguj się',
+        'nie_pamietasz' => 'Nie pamiętasz hasła?',
+        'bez_konta' => 'Nie masz jeszcze konta?',
+        'zaloz' => 'Załóż konto',
+        'blad' => 'Nieprawidłowy e-mail lub hasło.',
+        'blokada' => 'Za dużo nieudanych prób logowania. Spróbuj ponownie za 15 minut albo ustaw nowe hasło.',
+        'wylogowano' => 'Wylogowano z Panelu Partnera.',
+    ],
+
+    'haslo' => [
+        'tytul' => 'Nie pamiętasz hasła?',
+        'wstep' => 'Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.',
+        'przycisk' => 'Wyślij link',
+        'wyslano' => 'Jeśli konto z tym adresem istnieje, wysłaliśmy na niego link do ustawienia nowego hasła. Link jest ważny 60 minut i działa jeden raz.',
+        'powrot' => 'Wróć do logowania',
+        'nowe_tytul' => 'Ustaw nowe hasło',
+        'nowe_wstep' => 'Wpisz nowe hasło do Panelu Partnera. Po zapisaniu wylogujemy Cię na pozostałych urządzeniach.',
+        'nowe' => 'Nowe hasło',
+        'nowe_podpowiedz' => 'Co najmniej 8 znaków.',
+        'nowe_przycisk' => 'Zapisz nowe hasło',
+        'link_niewazny' => 'Link do ustawienia hasła wygasł albo został już użyty. Wyślij nowy.',
+        'zmienione' => 'Nowe hasło zapisane. Na pozostałych urządzeniach trzeba zalogować się ponownie.',
+    ],
+
+    'weryfikacja' => [
+        'baner' => 'Potwierdź adres e-mail. Link wysłaliśmy na {email}. Bez potwierdzenia nie zaproponujesz kodu dla pacjentów.',
+        'wyslij' => 'Wyślij link ponownie',
+        'wyslano' => 'Wysłaliśmy nowy link. Sprawdź skrzynkę, także folder spam.',
+        'limit' => 'Link wysłaliśmy niedawno. Kolejny możesz wysłać za 15 minut, najwyżej 3 razy na dobę.',
+        'wymagana' => 'Najpierw potwierdź adres e-mail.',
+    ],
+
+    'start' => [
+        'tytul' => 'Panel Partnera',
+        'powitanie' => 'Dzień dobry, {imie}.',
+        'rozliczenia_brak' => 'Twój kod działa. Uzupełnij dane do rozliczeń: NIP, dane do faktury i adres wysyłki.',
+        'rozliczenia_link' => 'Uzupełnij dane do rozliczeń',
+        'wkrotce' => 'Wkrótce w Panelu Partnera',
+        'w_przygotowaniu' => 'W przygotowaniu',
+        'od_poziomu_1' => 'Dostępne od poziomu Active Specialist.',
+    ],
+
+    'kod' => [
+        'tytul' => 'Mój kod zniżkowy',
+        'brak' => 'Nie masz jeszcze kodu dla pacjentów.',
+        'wymaga_weryfikacji' => 'Kod dla pacjentów zaproponujesz po potwierdzeniu adresu e-mail.',
+        'formularz_tytul' => 'Wpisz kod dla pacjentów',
+        'formularz_wstep' => 'Pacjent wpisuje ten kod w sklepie PRO-NOO-BIOTICS: dostaje 5% zniżki, a zamówienie zapisuje się na Twoim koncie. Kod zatwierdza Biuro HCDS.',
+        'zasady' => 'Od {min} do {max} znaków: wielkie litery i cyfry, bez spacji i polskich znaków.',
+        'pole' => 'Kod dla pacjentów',
+        'przycisk' => 'Wyślij kod do zatwierdzenia',
+        'popraw' => 'Popraw kod',
+        'popraw_przycisk' => 'Zapisz poprawiony kod',
+        'sprawdzam' => 'Sprawdzam, czy kod jest wolny...',
+        'wolny' => 'Ten kod jest wolny.',
+        'powody' => [
+            'pusty' => 'Wpisz kod.',
+            'dlugosc' => 'Kod ma mieć od {min} do {max} znaków.',
+            'znaki' => 'Kod może mieć tylko wielkie litery i cyfry, bez spacji i polskich znaków.',
+            'identyfikator' => 'Kod nie może wyglądać jak Identyfikator Partnera. Wpisz inny.',
+            'zajety' => 'Ten kod jest już zajęty. Wpisz inny.',
+            'sklep' => 'Ten kod jest już zajęty. Wpisz inny.',
+            'bez_zmian' => 'To jest Twoja obecna propozycja kodu.',
+            'zakladany' => 'Biuro HCDS zatwierdziło już Twój kod i zakłada go w sklepie. Poczekaj na e-mail o uruchomieniu kodu.',
+            'weryfikacja' => 'Najpierw potwierdź adres e-mail.',
+            'blad' => 'Nie udało się sprawdzić kodu. Spróbuj jeszcze raz.',
+        ],
+        'stan' => [
+            'proponowany' => 'Czeka na zatwierdzenie',
+            'do_poprawy' => 'Do poprawy',
+            'aktywny' => 'Działa',
+            'zakladany' => 'Zakładany w sklepie',
+        ],
+        // Biuro zatwierdziło kod i zakłada go w sklepie: Partner już go nie poprawia.
+        'zakladany' => 'Biuro HCDS zatwierdziło Twój kod i zakłada go w sklepie PRO-NOO-BIOTICS. Gdy kod zacznie działać, dostaniesz e-mail.',
+        'zmiana_zakladana' => 'Biuro HCDS zatwierdziło nowy kod {kod} i zakłada go w sklepie PRO-NOO-BIOTICS. Do tego czasu działa obecny kod.',
+        'czeka' => 'Twój kod czeka na zatwierdzenie przez Biuro HCDS. Do tego czasu możesz go poprawić.',
+        'do_poprawy' => 'Biuro HCDS prosi o inny kod.',
+        'powod_biura' => 'Powód:',
+        'kopiuj' => 'Kopiuj kod',
+        'skopiowano' => 'Skopiowano kod.',
+        'instrukcja_tytul' => 'Instrukcja dla pacjenta',
+        'instrukcja' => 'Wpisz ten kod przy zamówieniu w sklepie PRO-NOO-BIOTICS. Dostajesz 5% zniżki na wszystkie produkty i zestawy. Kod nie łączy się z innymi kodami ani z promocjami.',
+        'zmiana_tytul' => 'Zmiana kodu',
+        'zmiana_wstep' => 'Nowy kod zacznie działać po zatwierdzeniu przez Biuro HCDS. Do tego czasu działa obecny kod.',
+        'zmiana_pole' => 'Nowy kod dla pacjentów',
+        'zmiana_przycisk' => 'Poproś o zmianę kodu',
+        'zmiana_czeka' => 'Prośba o zmianę kodu na {kod} czeka na zatwierdzenie przez Biuro HCDS.',
+        'zmiana_do_poprawy' => 'Biuro HCDS prosi o inny nowy kod niż {kod}.',
+        'zapisano' => 'Kod wysłany do zatwierdzenia przez Biuro HCDS.',
+        'poprawiono' => 'Poprawiony kod wysłany do zatwierdzenia przez Biuro HCDS.',
+        'zmiana_zapisana' => 'Prośba o zmianę kodu wysłana do Biura HCDS.',
+    ],
+
+    'identyfikator' => [
+        'tytul' => 'Mój Identyfikator Partnera',
+        'dopisek' => 'Pod tym identyfikatorem jesteś w rankingu.',
+        'brak' => 'Biuro HCDS nada Ci identyfikator po zatwierdzeniu profilu.',
+    ],
+
+    'poziom' => [
+        'tytul' => 'Mój poziom',
+        'nazwy' => [
+            'registered_partner' => 'Registered Partner',
+        ],
+    ],
+
+    // Karty etapu C: na razie tylko informacja "w przygotowaniu" (plik 02, rozdział 8 i 11).
+    'karty' => [
+        'punkty' => ['tytul' => 'Moje punkty', 'opis' => 'Punkty w bieżącym miesiącu, ile brakuje do kolejnego poziomu i punkty od początku roku.'],
+        'prognoza' => ['tytul' => 'Prognoza', 'opis' => 'Twój poziom w przyszłym miesiącu, gdyby miesiąc skończył się dziś.'],
+        'prowizja' => ['tytul' => 'Moja prowizja', 'opis' => 'Prowizja naliczona w bieżącym miesiącu, z podziałem na grupę A i B.'],
+        'miejsce' => ['tytul' => 'Moje miejsce', 'opis' => 'Miejsce w rankingu i liczba uczestników.'],
+        'biblioteka' => ['tytul' => 'Biblioteka Wiedzy i Przypadków', 'opis' => 'Karty produktów, karty kliniczne i materiały dla pacjentów.'],
+        'klinika' => ['tytul' => 'Piątkowa Klinika PNB', 'opis' => 'Najbliższe spotkanie w piątek o 10:00 i archiwum nagrań.'],
+        'trudne' => ['tytul' => 'Trudne Przypadki', 'opis' => 'Baza odpowiedzi dr. Kaczki na pytania dietetyków.', 'od_poziomu_1' => true],
+        'konsultacje' => ['tytul' => 'E-mail konsultacyjny', 'opis' => 'Opis przypadku do dr. Kaczki i odpowiedź e-mailem.'],
+    ],
+
+    // Dokumenty programu (plik 03; plik 02, rozdział 9): pliki PDF tylko po zalogowaniu, bez publicznych adresów.
+    'dokumenty' => [
+        'tytul' => 'Dokumenty programu',
+        'karta_opis' => 'Regulamin, Zasady współpracy, Zasady finansowe, Symulacja zysku i Tabela Punktów PNB.',
+        'karta_link' => 'Zobacz dokumenty',
+        'wstep' => 'Dokumenty Programu Partnerskiego HCDS do pobrania w PDF. Pliki są dostępne tylko po zalogowaniu.',
+        'nazwy' => [
+            'regulamin' => 'Regulamin Programu Partnerskiego HCDS 2026',
+            'zasady_wspolpracy' => 'Załącznik 1. Zasady współpracy',
+            'zasady_finansowe' => 'Załącznik 2. Zasady finansowe i tabela prowizji',
+            'symulacja_zysku' => 'Załącznik 4. Symulacja zysku',
+            'tabela_punktow' => 'Załącznik 5. Tabela Punktów PNB',
+        ],
+        'pobierz' => 'Pobierz PDF',
+        'rozmiar' => 'PDF, {rozmiar}',
+        'na_stronie' => 'Przeczytaj na stronie',
+        'brak' => 'Nowa wersja dokumentu jest w przygotowaniu.',
+    ],
+
+    'zablokowany' => [
+        'tytul' => 'Panel Partnera jest niedostępny',
+        'tekst' => 'Twoje konto nie ma teraz dostępu do Panelu Partnera. Jeśli masz pytania, skontaktuj się z Biurem HCDS.',
+        'telefon' => 'Telefon:',
+        'email' => 'E-mail:',
+    ],
+
+    'rozliczenia' => [
+        'tytul' => 'Dane do rozliczeń',
+        'wstep' => 'Potrzebujemy ich do rozliczenia prowizji i wysyłki. Zmienisz je tutaj w każdej chwili.',
+        'nip' => 'NIP',
+        'nip_podpowiedz' => '10 cyfr, bez prefiksu PL.',
+        'nazwa_firmy' => 'Nazwa firmy',
+        'adres_faktury' => 'Adres do faktury',
+        'adres_wysylki' => 'Adres do wysyłki',
+        'adres_wysylki_podpowiedz' => 'Na ten adres wyślemy produkty.',
+        'przycisk' => 'Zapisz dane do rozliczeń',
+        'zapisano' => 'Dane do rozliczeń zapisane.',
+        'niedostepne' => 'Dane do rozliczeń uzupełnisz, gdy Twój kod zacznie działać.',
+    ],
+
+    'ustawienia' => [
+        'tytul' => 'Ustawienia konta',
+        'dane_tytul' => 'Moje dane',
+        'imie_nazwisko' => 'Imię i nazwisko',
+        'telefon' => 'Telefon (opcjonalnie)',
+        'profil_url' => 'Link do profilu zawodowego',
+        'profil_url_podpowiedz' => 'strona, Instagram, Facebook, LinkedIn',
+        'email' => 'E-mail',
+        'email_zmiana' => 'Adres e-mail zmienisz, pisząc do Biura HCDS: sekretariat@pro-noo-biotics.com.',
+        'dane_przycisk' => 'Zapisz dane',
+        'dane_zapisano' => 'Dane zapisane.',
+        'haslo_tytul' => 'Hasło',
+        'obecne_haslo' => 'Obecne hasło',
+        'nowe_haslo' => 'Nowe hasło',
+        'nowe_haslo_podpowiedz' => 'Co najmniej 8 znaków. Po zmianie wylogujemy Cię na pozostałych urządzeniach.',
+        'haslo_przycisk' => 'Zmień hasło',
+        'haslo_zapisano' => 'Hasło zmienione.',
+        'newsletter_tytul' => 'Newsletter',
+        'newsletter_pole' => 'Chcę dostawać newsletter merytoryczny.',
+        'newsletter_przycisk' => 'Zapisz wybór',
+        'newsletter_wlaczony' => 'Zapisano: będziesz dostawać newsletter.',
+        'newsletter_wylaczony' => 'Zapisano: nie będziesz dostawać newslettera.',
+        'usuniecie_tytul' => 'Usunięcie konta',
+        'usuniecie_tekst' => 'Prośba trafi do Biura HCDS. Usuniemy konto i dane osobowe, a kod dla pacjentów przestanie działać.',
+        'usuniecie_pole' => 'Chcę usunąć konto Partnera HCDS.',
+        'usuniecie_przycisk' => 'Wyślij prośbę o usunięcie konta',
+        'usuniecie_wyslano' => 'Prośba o usunięcie konta wysłana do Biura HCDS.',
+        'usuniecie_czeka' => 'Prośba o usunięcie konta wysłana {data}. Zajmie się nią Biuro HCDS.',
+    ],
+];

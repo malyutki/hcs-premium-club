@@ -14,3 +14,32 @@ services:
       HCDS_LISTA_ENDPOINT: ${HCDS_LISTA_ENDPOINT:-}
     ports:
       - "127.0.0.1:18090:8080"
+
+  # Opcjonalnie lokalnie: docker compose up -d postgres mailpit (domyślnie aplikacja używa SQLite i MAIL_MAILER=log).
+  postgres:
+    image: postgres:18
+    profiles: ["db"]
+    environment:
+      POSTGRES_DB: hcds
+      POSTGRES_USER: hcds
+      POSTGRES_PASSWORD: hcds
+    ports:
+      - "127.0.0.1:54320:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hcds -d hcds"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Podgląd poczty: SMTP na 127.0.0.1:1025, skrzynka w przeglądarce na http://127.0.0.1:8025.
+  mailpit:
+    image: axllent/mailpit
+    profiles: ["mail"]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres-data:

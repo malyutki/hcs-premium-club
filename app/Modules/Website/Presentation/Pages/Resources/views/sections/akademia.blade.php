@@ -29,7 +29,7 @@
                         <div class="hc-waitlist-row">
                             <div class="hc-field" data-field>
                                 <label for="lista-email">Twój e-mail</label>
-                                <input id="lista-email" name="email" type="email" required autocomplete="email">
+                                <input id="lista-email" name="email" type="email" required maxlength="255" autocomplete="email">
                                 <p class="hc-error" id="lista-email-blad" hidden></p>
                             </div>
                             <div class="hc-field">

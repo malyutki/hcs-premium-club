@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Office\Presentation\Http\Controllers\AuditLogController;
+use App\Modules\Office\Presentation\Http\Controllers\DashboardController;
+use App\Modules\Office\Presentation\Http\Controllers\DiscountCodeController;
+use App\Modules\Office\Presentation\Http\Controllers\DocumentController;
+use App\Modules\Office\Presentation\Http\Controllers\LoginController;
+use App\Modules\Office\Presentation\Http\Controllers\PartnerController;
+use App\Modules\Office\Presentation\Http\Controllers\PersonDataController;
+use App\Modules\Office\Presentation\Http\Controllers\ProfileController;
+use App\Modules\Office\Presentation\Http\Controllers\SettingsController;
+use App\Modules\Office\Presentation\Http\Controllers\TaskController;
+use App\Modules\Office\Presentation\Http\Controllers\TemplateController;
+use App\Modules\Office\Presentation\Http\Controllers\WaitlistController;
+use App\Modules\Office\Presentation\Http\Middleware\OfficeIdleTimeout;
+use App\Modules\SharedKernel\Infrastructure\Http\Middleware\PrivateAreaHeaders;
+use App\Modules\SharedKernel\Infrastructure\Http\Middleware\RequireHttps;
+use Illuminate\Support\Facades\Route;
+
+// Biuro HCDS: sesja i CSRF (grupa web), strażnik "office", wylogowanie po 30 minutach bezczynności.
+// Eksporty to POST (bez pobierania z linku i bez wstępnego ładowania przez przeglądarkę); adresy nie kończą się na .csv.
+Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', OfficeIdleTimeout::class])
+    ->prefix('biuro')
+    ->name('biuro.')
+    ->group(static function (): void {
+        Route::get('/', DashboardController::class)->name('start');
+        Route::post('/logowanie', [LoginController::class, 'password'])->middleware('throttle:biuro-logowanie')->name('logowanie');
+        Route::post('/kod', [LoginController::class, 'code'])->middleware('throttle:biuro-logowanie')->name('kod');
+        Route::post('/kod/wyslij', [LoginController::class, 'resend'])->middleware('throttle:biuro-logowanie')->name('kod.wyslij');
+        Route::post('/wyloguj', [LoginController::class, 'logout'])->name('wyloguj');
+
+        Route::middleware('auth:office')->group(static function (): void {
+            Route::get('/profile', [ProfileController::class, 'queue'])->name('profile');
+            Route::post('/partnerzy/{partner}/zatwierdz', [ProfileController::class, 'approve'])->whereNumber('partner')->name('profil.zatwierdz');
+            Route::post('/partnerzy/{partner}/odrzuc', [ProfileController::class, 'reject'])->whereNumber('partner')->name('profil.odrzuc');
+            Route::post('/partnerzy/{partner}/dopytaj', [ProfileController::class, 'ask'])->whereNumber('partner')->name('profil.dopytaj');
+            Route::post('/partnerzy/{partner}/notatka', [ProfileController::class, 'note'])->whereNumber('partner')->name('profil.notatka');
+            Route::post('/partnerzy/{partner}/wykluczenie', [ProfileController::class, 'exclusion'])->whereNumber('partner')->name('profil.wykluczenie');
+            Route::post('/partnerzy/{partner}/zamknij', [ProfileController::class, 'close'])->whereNumber('partner')->name('profil.zamknij');
+
+            Route::get('/kody', [DiscountCodeController::class, 'index'])->name('kody');
+            Route::post('/kody/{code}/zatwierdz', [DiscountCodeController::class, 'approve'])->whereNumber('code')->name('kody.zatwierdz');
+            Route::post('/kody/{code}/popraw', [DiscountCodeController::class, 'sendBack'])->whereNumber('code')->name('kody.popraw');
+
+            Route::get('/zadania', [TaskController::class, 'index'])->name('zadania');
+            Route::post('/zadania/{task}/wykonane', [TaskController::class, 'complete'])->whereNumber('task')->name('zadania.wykonane');
+
+            Route::get('/partnerzy', [PartnerController::class, 'index'])->name('partnerzy');
+            Route::post('/partnerzy/eksport', [PartnerController::class, 'export'])->name('partnerzy.eksport');
+            Route::get('/partnerzy/{partner}', [PartnerController::class, 'show'])->whereNumber('partner')->name('partnerzy.karta');
+            Route::post('/partnerzy/{partner}/dane', [PersonDataController::class, 'export'])->whereNumber('partner')->name('dane.eksport');
+            Route::post('/partnerzy/{partner}/usun', [PersonDataController::class, 'destroy'])->whereNumber('partner')->name('dane.usun');
+
+            Route::get('/lista-akademii', [WaitlistController::class, 'index'])->name('lista');
+            Route::post('/lista-akademii/eksport', [WaitlistController::class, 'export'])->name('lista.eksport');
+
+            Route::get('/szablony', [TemplateController::class, 'index'])->name('szablony');
+            Route::get('/szablony/{key}', [TemplateController::class, 'edit'])->where('key', '[a-z_]+')->name('szablony.edycja');
+            Route::post('/szablony/{key}', [TemplateController::class, 'update'])->where('key', '[a-z_]+')->name('szablony.zapisz');
+            Route::post('/szablony/{key}/domyslny', [TemplateController::class, 'reset'])->where('key', '[a-z_]+')->name('szablony.domyslny');
+
+            Route::get('/ustawienia', [SettingsController::class, 'edit'])->name('ustawienia');
+            Route::post('/ustawienia', [SettingsController::class, 'update'])->name('ustawienia.zapisz');
+
+            Route::get('/dziennik', AuditLogController::class)->name('dziennik');
+
+            Route::get('/dokumenty', [DocumentController::class, 'index'])->name('dokumenty');
+            Route::post('/dokumenty/{slot}', [DocumentController::class, 'store'])->name('dokumenty.zapisz');
+            Route::get('/dokumenty/{slot}/plik', [DocumentController::class, 'download'])->name('dokumenty.plik');
+        });
+    });

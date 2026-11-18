@@ -41,9 +41,9 @@ final class PagesTest extends TestCase
         $this->get('/klub')->assertStatus(301)->assertRedirect('/panel');
     }
 
-    public function test_partner_panel_and_privacy_policy_are_not_built_yet(): void
+    public function test_partner_panel_shows_the_login_screen_and_privacy_policy_is_not_built_yet(): void
     {
-        $this->get('/panel')->assertNotFound();
+        $this->get('/panel')->assertOk()->assertSee('Zaloguj się do Panelu Partnera');
         $this->get('/polityka-prywatnosci')->assertNotFound();
     }
 

@@ -30,11 +30,22 @@ return [
 
     'disks' => [
 
+        // Bez trasy /storage/{path}: storage/app/private (także dokumenty programu) nie ma żadnego adresu w sieci (T24).
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false,
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Dokumenty programu (PDF z Biura HCDS): poza public/, bez adresu URL i bez podawania przez serwer plików.
+        'dokumenty' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/dokumenty'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
             'report' => false,
         ],
 

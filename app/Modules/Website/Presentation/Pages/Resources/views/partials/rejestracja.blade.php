@@ -1,5 +1,7 @@
 {{-- $stronaRejestracji: na podstronie blok ma h1, a tytuł karty h2. Na landingu h2 i h3. --}}
 @php
+    $zgody = (require resource_path('content/zgody.php'))['teksty'];
+    $doRegulaminu = static fn (string $tekst): string => preg_replace('/\{([^}]+)\}/u', '<a href="/regulamin" target="_blank" rel="noopener">$1</a>', e($tekst));
     $naglowek = ($stronaRejestracji ?? false) ? 'h1' : 'h2';
     $tytulKarty = ($stronaRejestracji ?? false) ? 'h2' : 'h3';
 @endphp
@@ -27,12 +29,12 @@
             <form class="hc-form" method="post" action="#rejestracja" data-signup-form data-endpoint="{{ config('hcds.rejestracja_endpoint') }}">
                 <div class="hc-field" data-field>
                     <label for="rej-imie">Imię i nazwisko</label>
-                    <input id="rej-imie" name="imie_nazwisko" type="text" required autocomplete="name">
+                    <input id="rej-imie" name="imie_nazwisko" type="text" required maxlength="255" autocomplete="name">
                     <p class="hc-error" id="rej-imie-blad" hidden></p>
                 </div>
                 <div class="hc-field" data-field>
                     <label for="rej-email">E-mail</label>
-                    <input id="rej-email" name="email" type="email" required autocomplete="email">
+                    <input id="rej-email" name="email" type="email" required maxlength="255" autocomplete="email">
                     <p class="hc-error" id="rej-email-blad" hidden></p>
                 </div>
                 <div class="hc-field" data-field>
@@ -59,28 +61,28 @@
                 <div class="hc-field" data-field>
                     <label for="rej-profil">Link do profilu zawodowego</label>
                     <p class="hc-small" id="rej-profil-podpowiedz">strona, Instagram, Facebook, LinkedIn</p>
-                    <input id="rej-profil" name="profil_url" type="url" required inputmode="url" aria-describedby="rej-profil-podpowiedz">
+                    <input id="rej-profil" name="profil_url" type="url" required maxlength="2048" inputmode="url" aria-describedby="rej-profil-podpowiedz">
                     <p class="hc-error" id="rej-profil-blad" hidden></p>
                 </div>
                 <div class="hc-field" data-field>
                     <label for="rej-telefon">Telefon (opcjonalnie)</label>
-                    <input id="rej-telefon" name="telefon" type="tel" autocomplete="tel">
+                    <input id="rej-telefon" name="telefon" type="tel" maxlength="32" autocomplete="tel">
                 </div>
                 <div class="hc-consents">
                     <div data-field>
-                        <label class="hc-check"><input id="rej-regulamin" name="zgoda_regulamin" type="checkbox" required><span>Akceptuję <a href="/regulamin" target="_blank" rel="noopener">regulamin programu</a>. (wymagane)</span></label>
+                        <label class="hc-check"><input id="rej-regulamin" name="zgoda_regulamin" type="checkbox" required><span>{!! $doRegulaminu($zgody['zgoda_regulamin']) !!}</span></label>
                         <p class="hc-error" id="rej-regulamin-blad" hidden></p>
                     </div>
                     <div data-field>
-                        <label class="hc-check"><input id="rej-apz" name="oswiadczenie_apz" type="checkbox" required><span>Oświadczam, że nie współpracuję z siecią APZ i nie uczestniczę w programie Liga Ekspertów PNB. (wymagane)</span></label>
+                        <label class="hc-check"><input id="rej-apz" name="oswiadczenie_apz" type="checkbox" required><span>{{ $zgody['oswiadczenie_apz'] }}</span></label>
                         <p class="hc-error" id="rej-apz-blad" hidden></p>
                     </div>
                     <div data-field>
-                        <label class="hc-check"><input id="rej-dane" name="zgoda_dane" type="checkbox" required><span>Zgoda na przetwarzanie danych w celu prowadzenia konta. (wymagane)</span></label>
+                        <label class="hc-check"><input id="rej-dane" name="zgoda_dane" type="checkbox" required><span>{{ $zgody['zgoda_dane'] }}</span></label>
                         <p class="hc-error" id="rej-dane-blad" hidden></p>
                     </div>
                     <div>
-                        <label class="hc-check"><input id="rej-newsletter" name="newsletter" type="checkbox"><span>Chcę dostawać newsletter merytoryczny. (opcjonalnie)</span></label>
+                        <label class="hc-check"><input id="rej-newsletter" name="newsletter" type="checkbox"><span>{{ $zgody['newsletter'] }}</span></label>
                     </div>
                 </div>
                 @include('website::partials.honeypot')

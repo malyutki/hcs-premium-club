@@ -352,7 +352,8 @@ img.hc-av{object-fit:cover}
 .hc-btn-block{width:100%}
 .hc-btn[aria-busy="true"]{opacity:.7;cursor:progress}
 .hc-signin{text-align:center}
-.hc-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* Pułapka na boty: visibility:hidden, żeby autouzupełnianie przeglądarki (np. pole firmy) jej nie wypełniło. */
+.hc-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;visibility:hidden}
 .hc-form-done{display:grid;gap:10px}
 .hc-form-done:focus{outline:none}
 .hc-form-done p{margin:0}

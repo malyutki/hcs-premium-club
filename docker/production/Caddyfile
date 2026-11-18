@@ -21,5 +21,10 @@
     header @images Cache-Control "public, max-age=2592000"
     @video path /video/*
     header @video Cache-Control "public, max-age=2592000"
+    # Formularze (rejestracja, lista Akademii): ciało zapytania najwyżej 16 KB.
+    @api path /api/*
+    request_body @api {
+        max_size 16KB
+    }
     php_server
 }

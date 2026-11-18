@@ -308,12 +308,16 @@ const MESSAGES = {
     required: 'Uzupełnij to pole.',
     email: 'Wpisz poprawny adres e-mail.',
     password: 'Hasło ma mieć co najmniej 8 znaków.',
+    password_max: 'Hasło może mieć najwyżej 72 znaki (bez polskich znaków).',
     select: 'Wybierz zawód z listy.',
     url: 'Wklej pełny adres profilu, np. https://instagram.com/twojprofil.',
     consent: 'Zaznacz to pole, żeby założyć konto.',
     server: 'Nie udało się założyć konta. Spróbuj jeszcze raz albo zadzwoń: +48 531 198 828.',
     serverList: 'Nie udało się zapisać. Spróbuj jeszcze raz albo zadzwoń: +48 531 198 828.',
+    limit: 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.',
 };
+// Kody błędów pól z serwera (odpowiedź 422: {"errors": {"pole": "kod"}}).
+const FIELD_CODES = ['required', 'email', 'password', 'password_max', 'select', 'url', 'consent'];
 const ALERT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
 
 const isUrl = (value) => {
@@ -333,6 +337,7 @@ const problem = (input) => {
     if (!value) return '';
     if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return MESSAGES.email;
     if (input.name === 'haslo' && input.value.length < 8) return MESSAGES.password;
+    if (input.name === 'haslo' && new TextEncoder().encode(input.value).length > 72) return MESSAGES.password_max;
     if (input.type === 'url' && !isUrl(value)) return MESSAGES.url;
     return '';
 };
@@ -358,15 +363,33 @@ const showProblem = (input, message) => {
 
 const fieldsOf = (form) => [...form.querySelectorAll('input[id], select[id]')];
 
+// Pułapka firma jedzie razem z danymi: serwer odrzuca takie zgłoszenie po cichu.
 const send = async (form, endpoint) => {
     const payload = { ...Object.fromEntries(new FormData(form)), ...visitUtm() };
-    delete payload.firma;
     const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload),
     });
-    if (!response.ok) throw new Error('rejected');
+    if (response.ok) return;
+    const failure = new Error('rejected');
+    if (response.status === 429) failure.limit = true;
+    if (response.status === 422) failure.fields = (await response.json().catch(() => null))?.errors;
+    throw failure;
+};
+
+// Błędy pól z serwera przy polach, z komunikatami z v1. Zwraca false, gdy któregoś błędu nie da się pokazać przy polu.
+const showServerProblems = (form, fields) => {
+    if (!fields || typeof fields !== 'object') return false;
+    const names = Object.keys(fields);
+    const shown = fieldsOf(form).filter((input) => {
+        const code = fields[input.name];
+        if (!FIELD_CODES.includes(code) || !document.getElementById(`${input.id}-blad`)) return false;
+        showProblem(input, MESSAGES[code]);
+        return true;
+    });
+    shown[0]?.focus();
+    return names.length > 0 && shown.length === names.length;
 };
 
 const showFormError = (element, message) => {
@@ -396,20 +419,20 @@ const wireForm = (form, { failure, success }) => {
             invalid[0].focus();
             return;
         }
-        const trapped = form.elements.firma?.value;
         const endpoint = form.dataset.endpoint;
         const submit = form.querySelector('[type="submit"]');
         // Bez atrybutu disabled: fokus zostaje na przycisku, także po błędzie serwera.
         sending = true;
         submit.setAttribute('aria-busy', 'true');
         try {
-            // Pułapka na boty: zgłoszenie odrzucamy po cichu. Pusty adres: wersja robocza bez zapisu danych.
-            if (!trapped && endpoint) await send(form, endpoint);
+            // Pusty adres: wersja robocza bez zapisu danych.
+            if (endpoint) await send(form, endpoint);
             success();
-        } catch {
+        } catch (error) {
             sending = false;
             submit.removeAttribute('aria-busy');
-            showFormError(formError, failure);
+            if (error.fields && showServerProblems(form, error.fields)) return;
+            showFormError(formError, error.limit ? MESSAGES.limit : failure);
         }
     });
 };
