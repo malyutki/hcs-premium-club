@@ -302,3 +302,25 @@ html{interpolate-size:allow-keywords;scroll-padding-bottom:84px}
     }
   }
 }
+
+/* Bloki z poprawek z 13.11.2026: ten sam język ruchu co reszta strony. Bez skryptu i przy prefers-reduced-motion wszystko stoi na miejscu. */
+.hc-film picture img{transition:transform .5s var(--hc-ease)}
+.hc-film .play{padding:0;border:0;cursor:pointer;transition:transform .15s}
+.hc-film .play:disabled{cursor:default}
+.hc-film .play:not(:disabled):active,.hc-video .play:active{transform:scale(.95)}
+@media (hover:hover){
+  .hc-film:hover picture img{transform:scale(1.03)}
+  .hc-film .play:not(:disabled):hover{transform:scale(1.05)}
+}
+@media (prefers-reduced-motion:no-preference){
+  /* Nagrania opinii: kafle wjeżdżają jeden po drugim, strzałki na końcu. */
+  .hc-video-row .hc-video,.hc-video-arrows{transition:opacity .6s var(--hc-ease),transform .8s var(--hc-ease)}
+  .hc-video-row .hc-video:nth-child(2){transition-delay:80ms}
+  .hc-video-row .hc-video:nth-child(3){transition-delay:160ms}
+  .hc-video-row .hc-video:nth-child(4){transition-delay:240ms}
+  .hc-video-row .hc-video:nth-child(5){transition-delay:320ms}
+  .hc-video-row .hc-video:nth-child(6){transition-delay:400ms}
+  .hc-video-arrows{transition-delay:420ms}
+  .js .hc-videos:not(.is-drawn) .hc-video{opacity:0;transform:translateY(32px)}
+  .js .hc-videos:not(.is-drawn) .hc-video-arrows{opacity:0}
+}

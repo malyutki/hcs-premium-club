@@ -27,7 +27,7 @@
             <h2 class="hc-h2">Mówią specjaliści, którzy pracują z dr. Kaczką.</h2>
             <p class="hc-lead">@copy('Dietetycy i fizjoterapeuta o współpracy z dr. Piotrem Kaczką i o pracy z PRO-NOO-BIOTICS. Imię, nazwisko i twarz przy każdej opinii.')</p>
         </div>
-        <div class="hc-videos" data-reveal>
+        <div class="hc-videos" data-draw>
             <div class="hc-video-row" data-video-row>
                 @foreach ($nagrania as [$slug, $youtube, $osoba, $podpis])
                     <div class="hc-video" data-youtube="{{ $youtube }}" data-youtube-title="Opinia wideo: {{ $osoba }}">
