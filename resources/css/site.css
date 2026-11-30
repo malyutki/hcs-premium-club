@@ -133,6 +133,14 @@ img.hc-av{object-fit:cover}
 
 /* Sekcja 3 */
 #program{padding-top:40px}
+/* Sekcja programu po Z13 (26.11.2026): wstęp nad szyną, karty z krótkim opisem, zdanie pod kartami. */
+.hc-program-head .hc-h2{max-width:760px}
+/* Z13e: akapity wstępu do 72 znaków w wierszu. Samo 72ch w tym kroju daje około 100 znaków (ch to szerokość cyfry 0), stąd drugi limit w em. */
+.hc-program-head p{max-width:min(72ch,34em);text-align:left}
+.hc-program-note{font-size:16px;line-height:1.6;color:var(--hc-ink-2);margin:0}
+.hc-card-desc{font-size:16px;line-height:1.6;color:var(--hc-ink-2);margin:-2px 0 2px}
+#program .hc-rail-track{grid-template-columns:minmax(0,1fr);max-width:820px;margin-inline:auto}
+.hc-program-line{margin:56px auto;max-width:900px;text-align:center;font-family:var(--hc-font-display);font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.2;color:var(--hc-green-900);text-wrap:balance}
 .hc-dots{display:grid;gap:10px;font-size:16px;line-height:1.6}
 .hc-dots li{position:relative;padding-left:18px}
 .hc-dots li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--hc-sage)}
@@ -255,11 +263,9 @@ img.hc-av{object-fit:cover}
 /* Etykiety różnej długości: pola i komunikaty błędów zostają w jednej linii. */
 .hc-waitlist-row .hc-field{grid-row:span 3;grid-template-rows:subgrid;row-gap:6px}
 .hc-waitlist>.hc-btn{justify-self:start;padding:0 18px;font-size:15px}
-.hc-academy-steps{list-style:none;margin:6px 0;padding:0;display:grid;gap:14px}
-.hc-academy-steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
-.hc-academy-steps .n{font-family:var(--hc-font-display);font-weight:400;font-size:40px;line-height:1;color:var(--hc-green-700)}
-.hc-academy-steps b{display:block;color:var(--hc-green-900)}
-.hc-academy-steps p{margin:2px 0 0}
+.hc-academy-workshop{margin:6px 0}
+.hc-academy-workshop b{display:block;color:var(--hc-green-900)}
+.hc-academy-workshop p{margin:2px 0 0}
 .hc-admin-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 /* Film dr. Kaczki w sekcji 4: ten sam mechanizm co kafle opinii, osobna klasa. */
 .hc-film-block{display:grid;justify-items:center;gap:12px;margin:56px auto 0;text-align:center}
@@ -273,11 +279,10 @@ img.hc-av{object-fit:cover}
 .hc-film .play:disabled{cursor:default}
 .hc-film-block .hc-small{margin:0;max-width:60ch}
 .hc-soon-action{padding-top:10px}
-/* Karta Nurivo: tak wysoka jak jej treść, przycisk zaraz pod opisem; na komputerze idzie obok długiej karty Akademii. */
-#akademia .hc-soon:not(:has(.hc-soon-photo)){align-self:start}
-@media (min-width:900px){
-  #akademia .hc-soon:not(:has(.hc-soon-photo)){position:sticky;top:96px}
-}
+/* Prawa kolumna: Nurivo Diet i Narzędzia AI HCDS jedna pod drugą, bez przypinania (Z15: razem są wyższe niż okno laptopa). */
+.hc-soon-col{display:grid;gap:24px;align-content:start}
+.hc-soon-col .hc-soon{align-self:start}
+@media (max-width:640px){.hc-soon-col{gap:16px}}
 .hc-success{font-family:var(--hc-font-display);font-size:20px;line-height:1.3;color:var(--hc-green-900);margin:0}
 
 /* Sekcja 9 */

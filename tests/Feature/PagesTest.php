@@ -81,6 +81,25 @@ final class PagesTest extends TestCase
         preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
 
         self::assertCount(2, $matches[1]);
-        self::assertCount(11, json_decode($matches[1][1], true, flags: JSON_THROW_ON_ERROR)['mainEntity']);
+        $faq = json_decode($matches[1][1], true, flags: JSON_THROW_ON_ERROR)['mainEntity'];
+        self::assertCount(12, $faq);
+        self::assertSame('Czy narzędzia AI mają mnie zastąpić?', $faq[11]['name']);
+    }
+
+    public function test_program_intro_shows_the_consultation_count_from_one_place(): void
+    {
+        $count = (require resource_path('content/program.php'))['konsultacje'];
+        $html = $this->get('/')->assertOk()->getContent();
+
+        self::assertIsInt($count);
+        self::assertStringContainsString('było ich ' . number_format($count, 0, ',', "\u{00A0}") . ').', $html);
+    }
+
+    public function test_program_intro_sits_above_the_pinned_card_rail(): void
+    {
+        $section = explode('id="przewodnik"', explode('id="program"', $this->get('/')->getContent())[1])[0];
+
+        self::assertLessThan(strpos($section, 'hc-rail"'), strpos($section, 'Nie musisz wiedzieć wszystkiego.'));
+        self::assertGreaterThan(strpos($section, 'hc-rail-track'), strpos($section, 'Pacjent wychodzi z planem.'));
     }
 }

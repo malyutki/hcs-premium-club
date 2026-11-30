@@ -275,16 +275,19 @@ html{interpolate-size:allow-keywords;scroll-padding-bottom:84px}
     .hc-faces-row:nth-child(2){animation-name:hc-slide-r}
 
     /* Sekcja 3: trzy karty na taśmie, którą przesuwa przewijanie strony. */
-    @media (min-width:1024px) and (min-height:740px){
-      #program{overflow-x:clip;padding-top:0}
+    /* Od Z13 (26.11.2026) w przypiętej scenie zostaje sam rząd kart; nagłówek i wstęp przewijają się nad nią.
+       Najwyższa karta (narzędzia AI) ma około 640 px przy szerokości 820 px i około 680 px przy 1024 px, a potrzebuje jeszcze 24 px nad i pod oraz 72 px na nagłówek strony.
+       Przy 1366 x 768 to się nie mieści, więc niższe okna dostają wariant zapasowy z Z13e: karty jedna pod drugą, bez przypinania (reguła #program .hc-rail-track w site.css). */
+    @media (min-width:1180px) and (min-height:800px),(min-width:1024px) and (min-height:860px){
+      #program{overflow-x:clip}
       .hc-rail{height:280svh;view-timeline:--hc-rail block}
       .hc-rail-stage{position:sticky;top:72px;height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:center;width:100%}
-      .hc-rail-stage .hc-head{margin-bottom:28px}
-      .hc-rail-track{display:flex;gap:24px;width:max-content;animation:hc-rail linear both;animation-timeline:--hc-rail;animation-range:contain 4% contain 96%}
+      #program .hc-rail-track{display:flex;gap:24px;width:max-content;max-width:none;margin-inline:0;animation:hc-rail linear both;animation-timeline:--hc-rail;animation-range:contain 4% contain 96%}
       .hc-rail-track .hc-card{width:min(66vw,820px);padding:32px 36px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-content:start}
       .hc-rail-track .hc-ico{grid-row:span 2}
       .hc-rail-track .hc-h3{font-size:clamp(30px,3vw,42px);line-height:1.08;font-weight:400;letter-spacing:-.015em}
-      .hc-rail-track .hc-dots{grid-column:1/-1;margin-top:18px;columns:2;column-gap:32px;display:block}
+      .hc-rail-track .hc-card-desc{grid-column:1/-1}
+      .hc-rail-track .hc-dots{grid-column:1/-1;columns:2;column-gap:32px;display:block}
       .hc-rail-track .hc-dots li{break-inside:avoid;margin-bottom:10px}
       .hc-rail-track .hc-card-note{grid-column:1/-1}
     }
