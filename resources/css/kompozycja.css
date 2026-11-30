@@ -277,7 +277,7 @@ html{interpolate-size:allow-keywords;scroll-padding-bottom:84px}
     /* Sekcja 3: trzy karty na taśmie, którą przesuwa przewijanie strony. */
     /* Od Z13 (26.11.2026) w przypiętej scenie zostaje sam rząd kart; nagłówek i wstęp przewijają się nad nią.
        Najwyższa karta (narzędzia AI) ma około 640 px przy szerokości 820 px i około 680 px przy 1024 px, a potrzebuje jeszcze 24 px nad i pod oraz 72 px na nagłówek strony.
-       Przy 1366 x 768 to się nie mieści, więc niższe okna dostają wariant zapasowy z Z13e: karty jedna pod drugą, bez przypinania (reguła #program .hc-rail-track w site.css). */
+       Przy 1366 x 768 mieści się tylko z 8 px zapasu (jeden wiersz więcej i karta jest ucięta), więc niższe okna dostają wariant zapasowy z Z13e: karty jedna pod drugą, bez przypinania (reguła #program .hc-rail-track w site.css). */
     @media (min-width:1180px) and (min-height:800px),(min-width:1024px) and (min-height:860px){
       #program{overflow-x:clip}
       .hc-rail{height:280svh;view-timeline:--hc-rail block}
