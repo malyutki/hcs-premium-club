@@ -8,5 +8,6 @@ return [
     App\Modules\Office\Infrastructure\Laravel\OfficeServiceProvider::class,
     App\Modules\Academy\Infrastructure\Laravel\AcademyServiceProvider::class,
     App\Modules\Knowledge\Infrastructure\Laravel\KnowledgeServiceProvider::class,
+    App\Modules\Programme\Infrastructure\Laravel\ProgrammeServiceProvider::class,
     App\Modules\Website\Infrastructure\Laravel\WebsiteServiceProvider::class,
 ];

@@ -9,4 +9,6 @@ enum OfficeTaskType: string
     case ZalozKodWSklepie = 'zaloz_kod_w_sklepie';
     case WylaczKodWSklepie = 'wylacz_kod_w_sklepie';
     case ProsbaOUsuniecie = 'prosba_o_usuniecie';
+    // Pozycja zamówienia ze sklepu, której katalog HCDS nie zna: bez punktów, dopóki Biuro nie uzupełni katalogu.
+    case NieznanaPozycja = 'nieznana_pozycja';
 }

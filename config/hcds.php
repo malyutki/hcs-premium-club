@@ -9,6 +9,11 @@ return [
     // Adresy formularzy: domyślnie endpointy modułów Partners i Academy. Zmienna środowiska nadpisuje adres, pusta zostawia domyślny.
     'rejestracja_endpoint' => env('HCDS_REJESTRACJA_ENDPOINT') ?: '/api/rejestracja',
     'lista_endpoint' => env('HCDS_LISTA_ENDPOINT') ?: '/api/lista-akademii',
+    // API sklepu PNB z zamówieniami na kody Partnerów (GET /api/hcds/orders), bez danych klienta.
+    'shop_api_url' => env('HCDS_SHOP_API_URL', ''),
+    'shop_api_token' => env('HCDS_SHOP_API_TOKEN', ''),
+    // Kody HCDS działają w sklepie od 01.12.2026; wcześniejszych zamówień nie pobieramy.
+    'program_start' => '2026-12-01T00:00:00+01:00',
     // Adres Biura dla powiadomień o nowych profilach.
     'biuro_email' => env('HCDS_BIURO_EMAIL', ''),
 
@@ -32,5 +37,7 @@ return [
         'klinika_data' => null,
         'klinika_temat' => '',
         'klinika_link' => '',
+        // Ostatnia udana synchronizacja zamówień ze sklepu (ISO 8601).
+        'zamowienia_kursor' => null,
     ],
 ];

@@ -51,12 +51,13 @@ final class LibraryTest extends TestCase
     }
 
     #[Test]
-    public function catalog_has_the_twenty_two_products_from_file_05_without_points(): void
+    public function catalog_has_the_twenty_two_products_from_file_05_and_no_points_until_import(): void
     {
         self::assertSame(22, CatalogProduct::query()->count());
         self::assertSame(11, CatalogProduct::query()->where('is_shot', true)->count());
         self::assertSame('APETITE BLOCK BIOTIC', CatalogProduct::query()->orderBy('position')->value('name'));
-        self::assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('catalog_products', 'points_tenths'));
+        // Punkty i stawki przychodzą tylko z importu spoza repozytorium (hcds:katalog-import), migracje ich nie wpisują.
+        self::assertSame(22, CatalogProduct::query()->whereNull('points_tenths')->whereNull('rate_bp_elite')->count());
     }
 
     /** @return iterable<string, array{LibraryFileKind}> */

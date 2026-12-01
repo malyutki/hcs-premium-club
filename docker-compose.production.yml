@@ -12,6 +12,8 @@ x-app-env: &app-env
   HCDS_REJESTRACJA_ENDPOINT: ${HCDS_REJESTRACJA_ENDPOINT:-}
   HCDS_LISTA_ENDPOINT: ${HCDS_LISTA_ENDPOINT:-}
   HCDS_BIURO_EMAIL: ${HCDS_BIURO_EMAIL:-}
+  HCDS_SHOP_API_URL: ${HCDS_SHOP_API_URL:-}
+  HCDS_SHOP_API_TOKEN: ${HCDS_SHOP_API_TOKEN:-}
   DB_CONNECTION: pgsql
   DB_HOST: postgres
   DB_PORT: "5432"
@@ -77,6 +79,19 @@ services:
       postgres:
         condition: service_healthy
     mem_limit: 192m
+
+  # Harmonogram (plan etapu C): synchronizacja zamówień ze sklepu co 15 minut, gdy API sklepu jest skonfigurowane.
+  scheduler:
+    image: ${HCDS_APP_IMAGE:?HCDS_APP_IMAGE must be set}
+    restart: unless-stopped
+    environment: *app-env
+    command: ["php", "artisan", "schedule:work", "--no-ansi"]
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 160m
 
   tunnel:
     image: cloudflare/cloudflared:2025.11.1

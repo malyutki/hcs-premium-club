@@ -71,7 +71,7 @@ Poza etapem C: Trudne Przypadki (tylko karta), automatyczne zakładanie kodów w
 
 Kody: `discount_codes` dostaje stan `sklep_bez_konta` i `partner_id = null` dla kodów, które Biuro założyło w sklepie przed kontem HCDS (MIRELLA, ZDROWOMYSLE, PODSTAWYPODSTAW). Takie kody od razu idą do synchronizacji. Akcja Biura „powiąż istniejący kod z Partnerem” pomija sprawdzenie zajętości (T28) i przenosi zamówienia na konto.
 
-**Tabela punktów nie trafia do repozytorium** (repozytorium jest publiczne, a Piotr zastrzegł, że tabela jest tylko w Panelu). Dane startowe katalogu ładuje polecenie `php artisan hcds:katalog-import` z pliku CSV poza gitem (`docs/sources/`, bez nowej zależności do xlsx), a potem Biuro zmienia je w ustawieniach. Stawki prowizji są publiczne (Regulamin v4, § 3). Testy logiki na wartościach fikcyjnych. Testy T5-T7, T26, T33 i T36 na prawdziwych wartościach czytają z pliku spoza gitu i dane wejściowe, i oczekiwane wyniki; bez pliku są pomijane. `check-hcds` blokuje wartości punktów w śledzonych plikach. W tym planie nie ma wartości punktów.
+**Tabela punktów nie trafia do repozytorium** (repozytorium jest publiczne, a Piotr zastrzegł, że tabela jest tylko w Panelu). Dane startowe katalogu ładuje polecenie `php artisan hcds:katalog-import` z pliku CSV poza gitem (`docs/sources/`, bez nowej zależności do xlsx), a potem Biuro zmienia je w ustawieniach. Stawki prowizji są publiczne (Regulamin v4, § 3). Testy logiki na wartościach fikcyjnych. Testy T5-T7, T26, T33 i T36 na prawdziwych wartościach czytają z pliku spoza gitu i dane wejściowe, i oczekiwane wyniki; bez pliku są pomijane. Test `CatalogSecrecyTest` porównuje pliki repozytorium z katalogiem spoza gitu i blokuje prawdziwe wartości punktów. W tym planie nie ma wartości punktów.
 
 Usunięcie konta (RODO) nie kasuje księgi, zamówień ani faktur: klucze obce bez kaskady, dane osobowe usunięte, wpisy księgowe pod pseudonimem przez okres wymagany dla rozliczeń.
 
@@ -94,15 +94,16 @@ Założenia z rozmowy z użytkownikiem (01.12): osobne bazy, HCDS czyta tylko pr
 **Zmiana w sklepie (osobny PR w `pronoobiotics`):**
 
 1. Dokładny rabat na pozycji: kolumna `order_items.discount_minor` zapisywana dla kodów `per_unit` (poprawka z przeglądu Codex 01.12, w toku). Bez niej netto pozycji trzeba by odtwarzać z bieżących kwot kodu.
-2. Endpoint `GET /api/hcds/orders?since=…&codes[]=…`:
-   - Uwierzytelnienie: nagłówek `Authorization: Bearer` z sekretem z `HCDS_API_TOKEN` (porównanie w stałym czasie), limit zapytań, wyłączony, gdy sekret pusty. Po HTTPS przez publiczny adres sklepu.
-   - Zakres: tylko kody typu `per_unit` z listy `codes[]`, tylko `is_test = false`.
-   - Zwraca zamówienia, które od `since` zostały opłacone, anulowane albo zwrócone: identyfikator zamówienia, kod, `paid_at`, `cancelled_at`, `refunded_at`, pozycje (`reference`, `type`, `quantity`, `line_total_minor`, `discount_minor`). Bez danych klienta, adresu, dostawy i płatności.
+2. Endpoint `GET /api/hcds/orders?since=…&codes[]=…` (zrobione 01.12, branch `claude/hcds-partner-orders-api`):
+   - Uwierzytelnienie: nagłówek `Authorization: Bearer` z sekretem z `HCDS_API_TOKEN` (co najmniej 32 znaki, porównanie w stałym czasie). Bez sekretu adres nie istnieje (404). Limit 60 zapytań na minutę także dla błędnych tokenów.
+   - Zakres z zapisu w zamówieniu, nie z edytowalnego kodu: kod zamówienia z listy `codes[]` i rabat zapisany na pozycjach (kody `per_unit`); tylko `is_test = false` i opłacone.
+   - Zwraca zamówienia opłacone, anulowane albo zwrócone w oknie `[since, until]`: identyfikator, kod, `code_id`, rabat zamówienia, `placed_at`, `paid_at`, `cancelled_at`, `refunded_at`, pozycje (`reference`, `type`, `quantity`, `line_total_minor`, `discount_minor`). Bez danych klienta, adresu, dostawy i płatności.
+   - Kompletność: odpowiedź ma `as_of` (czas sklepu). Kolejne strony tej samej synchronizacji idą z `until = as_of` i `after = next_after` (stronicowanie po niezmiennym id zamówienia). Następna synchronizacja zaczyna od `as_of` minus 24 godziny.
 3. Testy: uwierzytelnienie, zakres kodów, brak danych osobowych w odpowiedzi (lista dozwolonych pól), zamówienia testowe pominięte, anulowanie i zwrot.
 
 **Synchronizacja w HCDS:**
 
-- Zadanie w harmonogramie co 15 minut (`hcds:zamowienia-synchronizuj`, `withoutOverlapping` i blokada) od kursora ostatniej udanej synchronizacji, z zakładką 1 dnia; zapis idempotentny po identyfikatorze zamówienia i pozycji. Przed zamknięciem miesiąca pełne uzgodnienie miesiąca ze sklepem.
+- Zadanie w harmonogramie co 15 minut (`hcds:zamowienia-synchronizuj`, kontener `scheduler`, `withoutOverlapping`) od kursora `as_of` ostatniej udanej synchronizacji, z zakładką 24 godzin; zapis idempotentny po identyfikatorze zamówienia i pozycji. Przed zamknięciem miesiąca pełne uzgodnienie miesiąca ze sklepem.
 - Kody: aktywne, wyłączone i `sklep_bez_konta` z `discount_codes` (wyłączony kod też, bo zamówienie mogło przyjść przed wyłączeniem). Zamówienie przypisuje się do Partnera, który miał kod w chwili złożenia zamówienia (`placed_at`; przy pobraniu kod był użyty przed zapłatą). Konto zamknięte albo wykluczone: zamówienie zapisane, bez naliczeń (do potwierdzenia przez Piotra).
 - Zamówienie opłacone: `paid_at` ustawione. Za pobraniem: liczy się dopiero, gdy sklep oznaczy je jako opłacone. `payment_returned_review` to nie jest zwrot.
 - Zawsze dwa wpisy: plus w miesiącu opłacenia i minus w miesiącu anulowania albo zwrotu (plik 02, rozdział 5), także gdy synchronizacja zobaczy oba zdarzenia naraz. Wpis do miesiąca, który jest już zamknięty, trafia do bieżącego miesiąca z powodem `late` (do potwierdzenia przez Piotra).

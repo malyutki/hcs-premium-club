@@ -41,7 +41,7 @@ if [ "$(compose exec -T postgres psql -U hcds -d hcds -tAc "select count(*) from
 fi
 # Skrypt przychodzi przez stdin, więc polecenia kontenerów nie mogą go czytać.
 compose run --rm --no-deps -T app php artisan migrate --force --no-ansi </dev/null
-compose up -d --wait app worker
+compose up -d --wait app worker scheduler
 compose up -d tunnel
 curl --fail --silent --show-error --max-time 10 -o /dev/null http://127.0.0.1:18090/
 [ -f "$root/current-release" ] && cp "$root/current-release" "$root/previous-release"

@@ -34,17 +34,23 @@
                 <article class="hc-card hc-panel-card hc-office-task">
                     <dl class="hc-office-data">
                         @isset($task->payload['code'])
-                            <dt>{{ $z['kod'] }}</dt>
+                            <dt>{{ $type === 'nieznana_pozycja' ? $z['pozycja'] : $z['kod'] }}</dt>
                             <dd><strong class="hc-office-code">{{ $task->payload['code'] }}</strong></dd>
                         @endisset
-                        <dt>{{ $z['partner'] }}</dt>
-                        <dd>
-                            @if ($partner !== null)
-                                <a class="hc-link" href="/biuro/partnerzy/{{ $partner->getKey() }}">{{ $partner->imie_nazwisko }}</a> ({{ $partner->identifier ?? $t['profil']['brak'] }})
-                            @else
-                                {{ $z['partner_usuniety'] }}
-                            @endif
-                        </dd>
+                        @if ($type === 'nieznana_pozycja')
+                            {{-- Pozycja sklepu, nie osoba: zamiast Partnera instrukcja uzupełnienia katalogu. --}}
+                            <dt>{{ $z['co_zrobic'] }}</dt>
+                            <dd>{{ $z['nieznana_pozycja_tekst'] }}</dd>
+                        @else
+                            <dt>{{ $z['partner'] }}</dt>
+                            <dd>
+                                @if ($partner !== null)
+                                    <a class="hc-link" href="/biuro/partnerzy/{{ $partner->getKey() }}">{{ $partner->imie_nazwisko }}</a> ({{ $partner->identifier ?? $t['profil']['brak'] }})
+                                @else
+                                    {{ $z['partner_usuniety'] }}
+                                @endif
+                            </dd>
+                        @endif
                         <dt>{{ $t['dziennik']['kolumny']['kiedy'] }}</dt>
                         <dd>{{ strtr($z['utworzono'], ['{data}' => $date($task->created_at)]) }}</dd>
                     </dl>
