@@ -65,7 +65,7 @@
                     <li>Biblioteka Wiedzy i Przypadków: karty produktów, ulotki i karty kliniczne. Materiały, z których uczysz się we własnym tempie, od pierwszego dnia.</li>
                     <li>Materiały dla pacjenta do wydania w gabinecie.</li>
                     <li>@copy('Komplet gabinetowy „Suplementacja kliniczna PRO-NOO-BIOTICS”: Katalog produktów, Procedury suplementacyjne, Suplementacja jako element dietoterapii. Imienny egzemplarz po trzech kolejnych miesiącach powyżej poziomu Registered Partner.')</li>
-                    <li>Program partnerski: prowizja 10-20%, cashback w produktach, niższa cena dla Twojego pacjenta.</li>
+                    <li>Program partnerski: prowizja do 21%, cashback w produktach, niższa cena dla Twojego pacjenta.</li>
                     <li>Panel Partnera: konto, w którym widzisz punkty, poziom, prowizję i ranking.</li>
                 </ul>
                 <p class="hc-small hc-card-note">@copy('PRO-NOO-BIOTICS to suplementy diety.')</p>

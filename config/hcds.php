@@ -21,7 +21,7 @@ return [
         'code_min' => 4,
         'code_max' => 16,
         'code_pattern' => '^[A-Z0-9]+$',
-        'regulamin_version' => '3 z 07.10.2026',
+        'regulamin_version' => '4 z 01.12.2026',
         // Wersja tekstów zgód z resources/content/zgody.php.
         'consents_version' => (require __DIR__ . '/../resources/content/zgody.php')['wersja'],
         'biuro_email' => env('HCDS_BIURO_EMAIL', ''),

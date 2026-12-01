@@ -1,23 +1,23 @@
 @php
     $levels = [
-        ['Poziom 0', 'Registered Partner', ['brak', '10%', '7,5%', '0%', 'bez limitu'], ['Panel Partnera z kodem dla pacjentów', 'Biblioteka Wiedzy i Przypadków: karty produktów, ulotki, karty kliniczne', 'Piątkowa Klinika PNB i nagrania archiwalne', 'Materiały dla pacjenta', 'Newsletter']],
-        ['Poziom 1', 'Active Specialist', ['100 pkt', '12%', '10%', '5%', 'bez limitu'], ['Wszystko z poziomu 0', 'Certyfikat HCDS do gabinetu', 'Baza „Trudne Przypadki”: wyszukiwarka odpowiedzi', '1 e-mail konsultacyjny w miesiącu']],
-        ['Poziom 2', 'Clinical Expert', ['400 pkt i 3 500 zł netto', '15%', '12%', '20%', '25 w Polsce'], ['Wszystko z poziomu 1', '4 e-maile konsultacyjne w miesiącu', 'Zaproszenia na wyjazdy integracyjne połączone ze szkoleniami', 'Udział w nagrodach dla liderów rankingu', 'Miesiąc Ochronny']],
-        ['Poziom 3', 'Elite Authority', ['1 000 pkt i 10 000 zł netto', '20%', '15%', '50%', '5 w Polsce'], ['Wszystko z poziomu 2', '12 e-maili konsultacyjnych w miesiącu', 'Mastermind z dr. Kaczką', '„Czerwona linia”: telefon i priorytet na WhatsApp', 'Strefa VIP na wyjazdach', 'Promocje Flash i testowanie nowości przed premierą', 'Wsparcie marki osobistej', 'Cashback wysyłany na koszt PNB']],
+        ['Poziom 0', 'Registered Partner', ['brak', '10,5%', '9%', '0%', 'bez limitu'], ['Panel Partnera z kodem dla pacjentów', 'Biblioteka Wiedzy i Przypadków: karty produktów, ulotki, karty kliniczne', 'Piątkowa Klinika PNB i nagrania archiwalne', 'Materiały dla pacjenta', 'Newsletter']],
+        ['Poziom 1', 'Active Specialist', ['100 pkt', '13,65%', '11,7%', '5%', 'bez limitu'], ['Wszystko z poziomu 0', 'Certyfikat HCDS do gabinetu', 'Baza „Trudne Przypadki”: wyszukiwarka odpowiedzi', '1 e-mail konsultacyjny w miesiącu']],
+        ['Poziom 2', 'Clinical Expert', ['400 pkt i 3 500 zł netto', '16,8%', '14,4%', '20%', '25 w Polsce'], ['Wszystko z poziomu 1', '4 e-maile konsultacyjne w miesiącu', 'Zaproszenia na wyjazdy integracyjne połączone ze szkoleniami', 'Udział w nagrodach dla liderów rankingu', 'Miesiąc Ochronny']],
+        ['Poziom 3', 'Elite Authority', ['1 000 pkt i 10 000 zł netto', '21%', '18%', '50%', '5 w Polsce'], ['Wszystko z poziomu 2', '12 e-maili konsultacyjnych w miesiącu', 'Mastermind z dr. Kaczką', '„Czerwona linia”: telefon i priorytet na WhatsApp', 'Strefa VIP na wyjazdach', 'Promocje Flash i testowanie nowości przed premierą', 'Wsparcie marki osobistej', 'Cashback wysyłany na koszt PNB']],
     ];
-    $labels = ['Wymóg miesięczny', 'Prowizja, grupa A', 'Prowizja, grupa B', 'Cashback', 'Liczba miejsc'];
+    $labels = ['Wymóg miesięczny', 'Prowizja, większość produktów', 'Prowizja, shoty', 'Cashback', 'Liczba miejsc'];
     $how = [
         ['Prowizja', 'Liczona od wartości netto zamówień złożonych z Twoim kodem. Rozliczenie raz w miesiącu, na podstawie Twojej faktury.'],
         ['Cashback', 'Produkty PNB o wartości równej procentowi Twojej faktury prowizyjnej netto. Sam wybierasz, co przychodzi w paczce. Pojedyncze shoty nie wchodzą do podstawy, liczą się kuracje po 30 sztuk. Koszt wysyłki paczki pokrywa partner, a na poziomie Elite Authority pokrywa go PNB.'],
-        ['Niższa cena dla pacjenta', 'Z Twoim kodem pacjent płaci w sklepie PNB 5% mniej za wszystkie produkty. Ma powód, żeby zamówić u Ciebie.'],
+        ['Niższa cena dla pacjenta', 'Z Twoim kodem pacjent kupuje w sklepie PNB taniej. Ma powód, żeby zamówić u Ciebie.'],
     ];
     $example = [
         ['Cena w sklepie PNB', '134,00 zł'],
-        ['Cena dla pacjenta z Twoim kodem', '127,30 zł'],
-        ['Twoja prowizja jako Registered Partner (10%)', '10,35 zł'],
-        ['Twoja prowizja jako Elite Authority (20%)', '20,70 zł'],
-        ['Cashback Elite Authority w produktach (50%)', '10,35 zł'],
+        ['Cena dla pacjenta z Twoim kodem', '133,10 zł'],
+        ['Twoja prowizja jako Elite Authority (21%)', '22,72 zł'],
+        ['Cashback Elite Authority w produktach (50%)', '11,36 zł'],
     ];
+    $exampleTotal = ['Razem dla Ciebie: prowizja i cashback', '34,08 zł'];
 @endphp
 <section id="warunki" class="hc-section">
     <div class="hc-container">
@@ -47,7 +47,7 @@
                 </article>
             @endforeach
         </div>
-        <p class="hc-small hc-path-note" data-reveal>Grupa B: wszystkie shoty, D3+K2 CHAGA, MyKEFIR Starter. Grupa A: pozostałe produkty. Suplementy diety. Gdy wymogi poziomu spełni więcej osób, niż jest miejsc, decyduje ranking punktowy. Terminy wyjazdów, spotkań Mastermind i nagród podajemy uczestnikom na bieżąco.</p>
+        <p class="hc-small hc-path-note" data-reveal>Większość produktów: D3+K2 CHAGA FORTE, HASH STOP, LIPID CARE, LIVER CARE, PROBIO CARE, DIABETIC CARE DAILY, APETITE BLOCK. Własne stawki mają D3+K2 CHAGA, PURE OMEGA-3 CARE, MAGNESIUM CARE i MyKEFIR Starter. Pełna tabela jest w Regulaminie (§ 3). Suplementy diety. Gdy wymogi poziomu spełni więcej osób, niż jest miejsc, decyduje ranking punktowy. Terminy wyjazdów, spotkań Mastermind i nagród podajemy uczestnikom na bieżąco.</p>
         <div class="hc-grid-3 hc-how" data-reveal-group>
             @foreach ($how as [$title, $text])
                 <article class="hc-card" data-reveal>
@@ -66,6 +66,7 @@
                     @foreach ($example as [$what, $amount])
                         <tr><td>{{ $what }}</td><td>{{ $amount }}</td></tr>
                     @endforeach
+                    <tr class="hc-example-total"><td><strong>{{ $exampleTotal[0] }}</strong></td><td><strong>{{ $exampleTotal[1] }}</strong></td></tr>
                 </tbody>
             </table>
         </div>

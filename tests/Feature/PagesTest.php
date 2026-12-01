@@ -82,8 +82,8 @@ final class PagesTest extends TestCase
 
         self::assertCount(2, $matches[1]);
         $faq = json_decode($matches[1][1], true, flags: JSON_THROW_ON_ERROR)['mainEntity'];
-        self::assertCount(12, $faq);
-        self::assertSame('Czy narzędzia AI mają mnie zastąpić?', $faq[11]['name']);
+        self::assertCount(11, $faq);
+        self::assertSame('Czy narzędzia AI mają mnie zastąpić?', $faq[10]['name']);
     }
 
     public function test_program_intro_shows_the_consultation_count_from_one_place(): void

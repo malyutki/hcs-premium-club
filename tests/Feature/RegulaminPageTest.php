@@ -26,17 +26,17 @@ final class RegulaminPageTest extends TestCase
         $response = $this->get('/regulamin')->assertOk();
         $html = (string) $response->getContent();
 
-        self::assertSame(1, substr_count($html, 'Wersja 3 z 07.10.2026'));
-        self::assertMatchesRegularExpression('#\(HCDS\) 2026</h1>\s*<p class="hc-small hc-legal-version">Wersja 3 z 07\.10\.2026</p>\s*<h2 class="hc-h3">§1\. Cel i Misja Programu</h2>#u', $html);
+        self::assertSame(1, substr_count($html, 'Wersja 4 z 01.12.2026'));
+        self::assertMatchesRegularExpression('#\(HCDS\) 2026</h1>\s*<p class="hc-small hc-legal-version">Wersja 4 z 01\.12\.2026</p>\s*<h2 class="hc-h3">§1\. Cel i Misja Programu</h2>#u', $html);
         self::assertNoCookies($response);
     }
 
     public function test_version_comes_from_the_office_setting(): void
     {
-        app(Settings::class)->set('regulamin_version', '4 z 01.12.2026');
+        app(Settings::class)->set('regulamin_version', '5 z 15.01.2027');
         $this->app->forgetScopedInstances();
 
-        $response = $this->get('/regulamin')->assertOk()->assertSee('Wersja 4 z 01.12.2026')->assertDontSee('Wersja 3 z 07.10.2026');
+        $response = $this->get('/regulamin')->assertOk()->assertSee('Wersja 5 z 15.01.2027')->assertDontSee('Wersja 4 z 01.12.2026');
         self::assertNoCookies($response);
     }
 
@@ -44,7 +44,7 @@ final class RegulaminPageTest extends TestCase
     {
         Schema::drop('settings');
 
-        $response = $this->get('/regulamin')->assertOk()->assertSee('Wersja 3 z 07.10.2026');
+        $response = $this->get('/regulamin')->assertOk()->assertSee('Wersja 4 z 01.12.2026');
         self::assertNoCookies($response);
     }
 }

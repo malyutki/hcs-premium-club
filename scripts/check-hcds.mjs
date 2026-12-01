@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Kontrola z wytycznych, sekcja 20, punkty 1-5, na zbudowanej stronie, uzupełniona o poprawki z 13.11.2026 (plik 01, Z12)
-// i z 26.11.2026 (plik 06, rozdział „Kontrola”).
-// Użycie: node scripts/check-hcds.mjs [adres] [plik wytycznych] [plik poprawek] [plik poprawek 06]
+// z 26.11.2026 (plik 06, rozdział „Kontrola”) i z maila z 01.12.2026 (plik 07, zmiany warunków handlowych).
+// Użycie: node scripts/check-hcds.mjs [adres] [plik wytycznych] [plik poprawek] [plik poprawek 06] [plik zmian 07]
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8123';
 const guide = process.argv[3] ?? 'docs/sources/LANDING_HCDS/HCDS_wytyczne_Claude_Code_landing_v1.md';
 const changes = process.argv[4] ?? 'docs/sources/HCDS_POPRAWKI_2026-11-13/PACZKA_DLA_MAURYCEGO_HCDS_FINAL/01_ZMIANY_NA_STRONIE.md';
 const changes06 = process.argv[5] ?? 'docs/sources/HCDS_POPRAWKI_2026-11-26/PACZKA_DLA_MAURYCEGO_HCDS_Z13-Z17_FINAL/06_ZMIANY_NA_STRONIE_Z13-Z17.md';
+const changes07 = process.argv[6] ?? 'docs/sources/HCDS_KODY_2026-12-01/07_ZMIANY_NA_STRONIE_2026-12-01.md';
 const pages = ['/', '/rejestracja', '/regulamin'];
 const results = [];
 const report = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -79,7 +80,8 @@ const requiredChanges = ['Panel Partnera', 'Warsztaty stacjonarne', 'Ustalasz sw
     'Tego nie zrobi za Ciebie żadne narzędzie.', 'Czy narzędzia AI mają mnie zastąpić?', 'Narzędzia do pracy z pacjentem'];
 const missingChanges = requiredChanges.filter((text) => !page.includes(text));
 report('wymagane ciągi z poprawek', missingChanges.length === 0, missingChanges.join(' | '));
-report('5% mniej za wszystkie produkty dwa razy', (page.match(/5% mniej za wszystkie produkty/g) ?? []).length === 2);
+// Plik 07 (01.12.2026): pacjent ma stałą zniżkę kwotową, „5%” zniżki i grupy A/B znikają ze strony.
+report('bez 5% zniżki dla pacjenta', !/5% mniej|5% zniżki|grup[aąy] [AB]\b/.test(page), page.match(/5% mniej|5% zniżki|grup[aąy] [AB]\b/)?.[0] ?? '');
 const times = (text) => page.split(text).length - 1;
 report('W przygotowaniu co najmniej 4 razy', times('W przygotowaniu') >= 4, `${times('W przygotowaniu')}`);
 report('Wkrótce dokładnie raz', times('Wkrótce') === 1, `${times('Wkrótce')}`);
@@ -120,7 +122,11 @@ if (existsSync(changes06)) parsed06 = parseChanges(changes06, true);
 else report('plik poprawek 06', false, `brak pliku ${changes06}`);
 // Z13c: karta „Narzędzia do pracy z pacjentem” znika w całości (jej punkty przechodzą do innych kart, nadtytuł zostaje w hero).
 parsed06.old.push('Mniej papieru, więcej porządku');
-const old06 = new Set(parsed06.old.map(cleanLine));
+let parsed07 = { old: [], fresh: [] };
+if (existsSync(changes07)) parsed07 = parseChanges(changes07, false);
+else report('plik zmian 07', false, `brak pliku ${changes07}`);
+const old07 = new Set(parsed07.old.map(cleanLine));
+const old06 = new Set([...parsed06.old, ...parsed07.old].map(cleanLine));
 if (existsSync(changes)) {
     const parsed = parseChanges(changes, false);
     parsed.old.forEach((line) => superseded.add(line));
@@ -130,7 +136,9 @@ if (existsSync(changes)) {
     report('plik poprawek', false, `brak pliku ${changes}`);
 }
 parsed06.old.forEach((line) => superseded.add(line));
-parsed06.fresh.forEach((line) => replacements.push(line));
+parsed06.fresh.filter((line) => !old07.has(cleanLine(line))).forEach((line) => replacements.push(line));
+parsed07.old.forEach((line) => superseded.add(line));
+parsed07.fresh.forEach((line) => replacements.push(line));
 
 if (existsSync(guide)) {
     const lines = readFileSync(guide, 'utf8').split('\n');
@@ -176,13 +184,13 @@ const main = html['/'].split('<main')[1].split('</main>')[0];
 const count = (source, pattern) => (source.match(pattern) ?? []).length;
 const counts = [
     ['<h1>', count(html['/'], /<h1[\s>]/g), 1], ['<h2> w main', count(main, /<h2[\s>]/g), 11], ['.hc-level', count(main, /class="hc-level"/g), 4],
-    ['<details>', count(main, /<details/g), 12], ['.hc-opinion', count(main, /class="hc-opinion"/g), 13], ['kafle wideo', count(main, /class="hc-video"/g), 6],
+    ['<details>', count(main, /<details/g), 11], ['.hc-opinion', count(main, /class="hc-opinion"/g), 13], ['kafle wideo', count(main, /class="hc-video"/g), 6],
     ['karty w sekcji 2', count(main.split('id="znasz-to"')[1].split('id="program"')[0], /class="hc-card"/g), 6],
 ];
 // Plik 06, kontrola, punkt 3.
 const faq = JSON.parse(html['/'].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).map((m) => m.replace(/<\/?script[^>]*>/g, '')).find((j) => j.includes('FAQPage')) ?? '{}');
 const faqPage = (faq['@graph'] ?? [faq]).find((n) => n['@type'] === 'FAQPage');
-counts.push(['pozycje FAQPage', faqPage?.mainEntity?.length ?? 0, 12]);
+counts.push(['pozycje FAQPage', faqPage?.mainEntity?.length ?? 0, 11]);
 const akademia = main.split('id="akademia"')[1].split('id="opinie"')[0];
 counts.push(['.hc-card.hc-soon w #akademia', count(akademia, /class="hc-card hc-soon"/g), 3]);
 counts.forEach(([name, actual, expected]) => report(`liczba: ${name}`, actual === expected, `${actual}/${expected}`));

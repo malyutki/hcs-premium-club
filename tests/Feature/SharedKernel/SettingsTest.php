@@ -24,7 +24,7 @@ final class SettingsTest extends TestCase
         self::assertSame(4, $settings->get('code_min'));
         self::assertSame(16, $settings->get('code_max'));
         self::assertSame('^[A-Z0-9]+$', $settings->get('code_pattern'));
-        self::assertSame('3 z 07.10.2026', $settings->get('regulamin_version'));
+        self::assertSame('4 z 01.12.2026', $settings->get('regulamin_version'));
         self::assertSame(1, $settings->get('consents_version'));
         self::assertSame([], $settings->get('shop_codes'));
         self::assertNull($settings->get('shop_codes_updated_at'));

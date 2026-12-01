@@ -1,4 +1,4 @@
-<!-- Treść strony /regulamin. Źródło: „03- Załącznik 3- Dietetycy w HCDS- REGULAMIN 2026 - v3 (07.10.2026).docx”. Wersja publiczna, bez tabeli punktów. Tekstu nie zmieniaj; litery a-d w par. 7 pkt 3 to lista zagnieżdżona. -->
+<!-- Treść strony /regulamin. Źródło: „03- Załącznik 3- Dietetycy w HCDS- REGULAMIN 2026 - v4 (01.12.2026).docx”. Wersja publiczna, bez tabeli punktów. Tekstu nie zmieniaj; litery a-d w par. 7 pkt 3 to lista zagnieżdżona. -->
 
 # Regulamin Programu Partnerskiego „Holistic Clinical Dietetics Society” (HCDS) 2026
 
@@ -31,16 +31,20 @@ Status Uczestnika w Programie nie jest stały. Jest weryfikowany w cyklach miesi
 
 ## §3. Zasady finansowe i tabela prowizji
 
-W HCDS promujemy podejście kliniczne, dlatego stawki prowizyjne są zróżnicowane w zależności od kategorii produktu, aby premiować terapie celowane.
+W HCDS promujemy podejście kliniczne, dlatego stawki prowizyjne są zróżnicowane w zależności od produktu i poziomu Partnera, aby premiować terapie celowane.
 
-**Tabela 1. Stawki prowizyjne** (liczone od ceny netto)
+**Tabela 1. Stawki prowizyjne** (liczone od ceny netto zapłaconej przez pacjenta)
 
-| POZIOM | Produkty grupy A (wszystkie poza grupą B) | Produkty grupy B (wszystkie shoty, D3+K2 CHAGA, MyKEFIR Starter) |
-|---|---|---|
-| Registered Partner | 10% | 7,5% |
-| Active Specialist | 12% | 10% |
-| Clinical Expert | 15% | 12% |
-| Elite Authority | 20% | 15% |
+| PRODUKT | Registered Partner | Active Specialist | Clinical Expert | Elite Authority |
+|---|---|---|---|---|
+| D3+K2 CHAGA FORTE, HASH STOP, LIPID CARE, LIVER CARE, PROBIO CARE, DIABETIC CARE DAILY, APETITE BLOCK | 10,5% | 13,65% | 16,8% | 21% |
+| Shoty (wszystkie) | 9% | 11,7% | 14,4% | 18% |
+| D3+K2 CHAGA | 7,5% | 9,75% | 12% | 15% |
+| PURE OMEGA-3 CARE | 6,7% | 8,71% | 10,72% | 13,4% |
+| MAGNESIUM CARE | 6% | 7,8% | 9,6% | 12% |
+| MyKEFIR Starter | 5% | 6,5% | 8% | 10% |
+
+Stawki dotyczą pojedynczych produktów. W zestawach prowizja liczona jest od każdego składnika osobno, według stawki tego składnika. Gratis w zestawie nie daje prowizji ani Punktów PNB.
 
 ## §4. Bonus Produktowy (mechanizm Cashback)
 

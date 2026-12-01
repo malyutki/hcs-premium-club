@@ -75,7 +75,7 @@ final class RegistrationTest extends TestCase
         self::assertNotNull($partner->regulamin_accepted_at);
         self::assertNotNull($partner->apz_declared_at);
         self::assertNotNull($partner->data_consent_at);
-        self::assertSame('3 z 07.10.2026', $partner->regulamin_version);
+        self::assertSame('4 z 01.12.2026', $partner->regulamin_version);
         self::assertSame((require resource_path('content/zgody.php'))['wersja'], $partner->consents_version);
         self::assertTrue(Hash::check('bezpieczne-haslo', $partner->password));
         self::assertTrue(AuditLogEntry::query()->where('action', 'partner.registered')->where('actor_type', 'partner')->where('actor_id', $partner->id)->exists());
