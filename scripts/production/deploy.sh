@@ -35,11 +35,12 @@ compose() {
 # Plan etapu B, rozdział 8: baza, kopia przed migracją, migracje poza entrypointem, potem app i worker.
 compose up -d --wait postgres
 mkdir -p "$root/backups"; chmod 700 "$root/backups"
-if [ "$(compose exec -T postgres psql -U hcds -d hcds -tAc "select count(*) from information_schema.tables where table_schema='public'")" != 0 ]; then
-  (umask 077; compose exec -T postgres pg_dump -U hcds -d hcds --format=custom > "$root/backups/$(date -u +%Y%m%dT%H%M%SZ)-before-$id.dump")
+if [ "$(compose exec -T postgres psql -U hcds -d hcds -tAc "select count(*) from information_schema.tables where table_schema='public'" </dev/null)" != 0 ]; then
+  (umask 077; compose exec -T postgres pg_dump -U hcds -d hcds --format=custom </dev/null > "$root/backups/$(date -u +%Y%m%dT%H%M%SZ)-before-$id.dump")
   ls -1t "$root/backups"/*.dump | tail -n +15 | xargs -r rm -f
 fi
-compose run --rm --no-deps app php artisan migrate --force --no-ansi
+# Skrypt przychodzi przez stdin, więc polecenia kontenerów nie mogą go czytać.
+compose run --rm --no-deps -T app php artisan migrate --force --no-ansi </dev/null
 compose up -d --wait app worker
 compose up -d tunnel
 curl --fail --silent --show-error --max-time 10 -o /dev/null http://127.0.0.1:18090/
