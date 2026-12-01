@@ -24,7 +24,7 @@ final class OfficeCodesTest extends TestCase
     use BrowsesOffice;
     use RefreshDatabase;
 
-    private const string SHOP_SETTING = '„5% na wszystkie produkty i zestawy, bez produktów w promocji, nie łączy się z innymi kodami”';
+    private const string SHOP_SETTING = '„Kwota za sztukę: 0,39 zł na każdym shocie i 0,90 zł na każdym z pozostałych produktów, zestawy bez zniżki, nie łączy się z innymi kodami”';
 
     private OfficeUser $user;
 

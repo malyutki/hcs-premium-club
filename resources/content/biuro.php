@@ -204,7 +204,7 @@ return [
             'prosba_o_usuniecie' => 'Prośby o usunięcie konta',
         ],
         'ustawienie' => 'Ustawienie kodu w sklepie:',
-        'ustawienie_tekst' => '„5% na wszystkie produkty i zestawy, bez produktów w promocji, nie łączy się z innymi kodami”',
+        'ustawienie_tekst' => '„Kwota za sztukę: 0,39 zł na każdym shocie i 0,90 zł na każdym z pozostałych produktów, zestawy bez zniżki, nie łączy się z innymi kodami”',
         'kod' => 'Kod:',
         'partner' => 'Partner:',
         'partner_usuniety' => 'dane osoby usunięte',
