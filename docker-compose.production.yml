@@ -1,21 +1,78 @@
 name: hcds-production
 
 # Preview on the shared PNB Hetzner host. Isolated from PNB and PK Vertex:
-# own project, image, env file and a private loopback port. Public HTTPS comes
+# own project, image, env file, database and a private loopback port. Public HTTPS comes
 # from a Cloudflare quick tunnel (random trycloudflare.com URL, see its logs).
+# Plan etapu B, rozdział 8: PostgreSQL, worker kolejki, sesje/cache/kolejka w bazie.
+
+x-app-env: &app-env
+  APP_KEY: ${APP_KEY:?APP_KEY must be set}
+  APP_URL: ${APP_URL:-http://127.0.0.1:18090}
+  HCDS_NOINDEX: ${HCDS_NOINDEX:-true}
+  HCDS_REJESTRACJA_ENDPOINT: ${HCDS_REJESTRACJA_ENDPOINT:-}
+  HCDS_LISTA_ENDPOINT: ${HCDS_LISTA_ENDPOINT:-}
+  HCDS_BIURO_EMAIL: ${HCDS_BIURO_EMAIL:-}
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: hcds
+  DB_USERNAME: hcds
+  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+  SESSION_DRIVER: database
+  SESSION_COOKIE: ${SESSION_COOKIE:-__Host-hcds-session}
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-HCDS}
+  MAIL_REPLY_TO_ADDRESS: ${MAIL_REPLY_TO_ADDRESS:-sekretariat@pro-noo-biotics.com}
+
 services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20"]
+    environment:
+      POSTGRES_DB: hcds
+      POSTGRES_USER: hcds
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hcds -d hcds"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+
   app:
     image: ${HCDS_APP_IMAGE:?HCDS_APP_IMAGE must be set}
     restart: unless-stopped
-    environment:
-      APP_KEY: ${APP_KEY:?APP_KEY must be set}
-      APP_URL: ${APP_URL:-http://127.0.0.1:18090}
-      HCDS_NOINDEX: ${HCDS_NOINDEX:-true}
-      HCDS_REJESTRACJA_ENDPOINT: ${HCDS_REJESTRACJA_ENDPOINT:-}
-      HCDS_LISTA_ENDPOINT: ${HCDS_LISTA_ENDPOINT:-}
+    environment: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "127.0.0.1:18090:8080"
     mem_limit: 384m
+
+  worker:
+    image: ${HCDS_APP_IMAGE:?HCDS_APP_IMAGE must be set}
+    restart: unless-stopped
+    environment: *app-env
+    command: ["php", "artisan", "queue:work", "--max-jobs=200", "--max-time=3600", "--memory=96", "--tries=3", "--no-ansi"]
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 192m
 
   tunnel:
     image: cloudflare/cloudflared:2025.11.1
@@ -25,3 +82,6 @@ services:
       app:
         condition: service_healthy
     mem_limit: 128m
+
+volumes:
+  postgres-data:

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Simple preview deploy of the current checkout (including uncommitted files)
-# to /opt/hcds on the shared PNB host. Usage: scripts/production/deploy.sh
+# to /opt/hcds on the shared PNB host, with its own PostgreSQL and queue worker.
+# Usage: scripts/production/deploy.sh (needs DB_PASSWORD in /opt/hcds/.env.production)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -31,7 +32,15 @@ compose() {
   docker compose --project-name hcds-production --env-file "$root/.env.production" \
     -f "$root/releases/$id/docker-compose.production.yml" "$@"
 }
-compose up -d --wait app
+# Plan etapu B, rozdział 8: baza, kopia przed migracją, migracje poza entrypointem, potem app i worker.
+compose up -d --wait postgres
+mkdir -p "$root/backups"; chmod 700 "$root/backups"
+if [ "$(compose exec -T postgres psql -U hcds -d hcds -tAc "select count(*) from information_schema.tables where table_schema='public'")" != 0 ]; then
+  (umask 077; compose exec -T postgres pg_dump -U hcds -d hcds --format=custom > "$root/backups/$(date -u +%Y%m%dT%H%M%SZ)-before-$id.dump")
+  ls -1t "$root/backups"/*.dump | tail -n +15 | xargs -r rm -f
+fi
+compose run --rm --no-deps app php artisan migrate --force --no-ansi
+compose up -d --wait app worker
 compose up -d tunnel
 curl --fail --silent --show-error --max-time 10 -o /dev/null http://127.0.0.1:18090/
 [ -f "$root/current-release" ] && cp "$root/current-release" "$root/previous-release"
