@@ -149,7 +149,11 @@
             <li class="hc-card hc-soon" data-card="{{ $key }}">
                 <h3 class="hc-h3">{{ $card['tytul'] }}</h3>
                 <p class="hc-small">{{ $card['opis'] }}</p>
-                <span class="hc-badge">{{ $t['start']['w_przygotowaniu'] }}</span>
+                @isset($card['href'])
+                    <a class="hc-link" href="{{ $card['href'] }}">{{ $card['link'] }}</a>
+                @else
+                    <span class="hc-badge">{{ $t['start']['w_przygotowaniu'] }}</span>
+                @endisset
                 @if (($card['od_poziomu_1'] ?? false) && $levelZero)
                     <p class="hc-small">{{ $t['start']['od_poziomu_1'] }}</p>
                 @endif

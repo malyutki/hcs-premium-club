@@ -49,7 +49,7 @@ COPY --from=readable-source /app/routes ./routes
 COPY --from=readable-source /app/artisan /app/composer.json /app/composer.lock ./
 COPY --chmod=644 docker/production/Caddyfile /etc/caddy/Caddyfile
 COPY --chmod=755 docker/production/entrypoint.sh /usr/local/bin/hcds-entrypoint
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /data/caddy /config/caddy \
+RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /data/caddy /config/caddy \
     && chown -R www-data:www-data storage bootstrap/cache /data /config
 USER www-data
 EXPOSE 8080

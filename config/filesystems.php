@@ -49,6 +49,16 @@ return [
             'report' => false,
         ],
 
+        // Biblioteka Wiedzy i Przypadków (plik 02, rozdział 9): PDF z Biura, tylko przez kontroler po zalogowaniu (T24).
+        'biblioteka' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/biblioteka'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

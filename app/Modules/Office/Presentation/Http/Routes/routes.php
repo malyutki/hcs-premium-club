@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Modules\Office\Presentation\Http\Controllers\AuditLogController;
+use App\Modules\Office\Presentation\Http\Controllers\ClinicController;
 use App\Modules\Office\Presentation\Http\Controllers\DashboardController;
 use App\Modules\Office\Presentation\Http\Controllers\DiscountCodeController;
 use App\Modules\Office\Presentation\Http\Controllers\DocumentController;
+use App\Modules\Office\Presentation\Http\Controllers\LibraryController;
 use App\Modules\Office\Presentation\Http\Controllers\LoginController;
 use App\Modules\Office\Presentation\Http\Controllers\PartnerController;
 use App\Modules\Office\Presentation\Http\Controllers\PersonDataController;
@@ -65,6 +67,18 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
             Route::post('/ustawienia', [SettingsController::class, 'update'])->name('ustawienia.zapisz');
 
             Route::get('/dziennik', AuditLogController::class)->name('dziennik');
+
+            Route::get('/biblioteka', [LibraryController::class, 'index'])->name('biblioteka');
+            Route::get('/biblioteka/{product}', [LibraryController::class, 'show'])->where('product', '[a-z0-9-]+')->name('biblioteka.produkt');
+            Route::post('/biblioteka/{product}/tagi', [LibraryController::class, 'tags'])->where('product', '[a-z0-9-]+')->name('biblioteka.tagi');
+            Route::post('/biblioteka/{product}/{kind}', [LibraryController::class, 'store'])->where('product', '[a-z0-9-]+')->name('biblioteka.zapisz');
+            Route::post('/biblioteka/{product}/{kind}/usun', [LibraryController::class, 'destroy'])->where('product', '[a-z0-9-]+')->name('biblioteka.usun');
+            Route::get('/biblioteka/{product}/{kind}/plik', [LibraryController::class, 'download'])->where('product', '[a-z0-9-]+')->name('biblioteka.plik');
+
+            Route::get('/klinika', [ClinicController::class, 'index'])->name('klinika');
+            Route::post('/klinika/spotkanie', [ClinicController::class, 'saveMeeting'])->name('klinika.spotkanie');
+            Route::post('/klinika/odcinki', [ClinicController::class, 'storeEpisode'])->name('klinika.odcinek.nowy');
+            Route::post('/klinika/odcinki/{episode}', [ClinicController::class, 'updateEpisode'])->whereNumber('episode')->name('klinika.odcinek');
 
             Route::get('/dokumenty', [DocumentController::class, 'index'])->name('dokumenty');
             Route::post('/dokumenty/{slot}', [DocumentController::class, 'store'])->name('dokumenty.zapisz');

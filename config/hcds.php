@@ -28,5 +28,9 @@ return [
         // Lista kodów założonych w sklepie, wklejana przez Biuro (eksport z admina sklepu), do czasu API sklepu.
         'shop_codes' => [],
         'shop_codes_updated_at' => null,
+        // Piątkowa Klinika PNB (plik 02, rozdział 10): najbliższe spotkanie wpisuje Biuro (plik 00, "Co jeszcze jest otwarte").
+        'klinika_data' => null,
+        'klinika_temat' => '',
+        'klinika_link' => '',
     ],
 ];

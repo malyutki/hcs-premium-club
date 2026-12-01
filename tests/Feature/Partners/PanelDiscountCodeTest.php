@@ -320,7 +320,10 @@ final class PanelDiscountCodeTest extends TestCase
         foreach (['Moje punkty', 'Prognoza', 'Moja prowizja', 'Moje miejsce', 'Biblioteka Wiedzy i Przypadków', 'Piątkowa Klinika PNB', 'Trudne Przypadki', 'E-mail konsultacyjny'] as $title) {
             self::assertStringContainsString('<h3 class="hc-h3">' . $title . '</h3>', $html);
         }
-        self::assertSame(8, substr_count($html, '<span class="hc-badge">W przygotowaniu</span>'));
+        // Biblioteka i Piątkowa Klinika działają od etapu C: karty z linkiem zamiast "w przygotowaniu".
+        self::assertSame(6, substr_count($html, '<span class="hc-badge">W przygotowaniu</span>'));
+        self::assertStringContainsString('<a class="hc-link" href="/panel/klinika">', $html);
+        self::assertStringContainsString('<a class="hc-link" href="/panel/biblioteka">', $html);
         // Dokumenty programu działają od etapu B: karta z linkiem zamiast "w przygotowaniu".
         self::assertStringContainsString('<h2 id="dokumenty-tytul" class="hc-h3">Dokumenty programu</h2>', $html);
         self::assertStringNotContainsString('data-card="dokumenty"', $html);

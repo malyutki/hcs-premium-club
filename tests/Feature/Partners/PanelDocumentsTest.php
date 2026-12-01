@@ -159,7 +159,8 @@ final class PanelDocumentsTest extends TestCase
 
         $html = (string) $this->visit('GET', '/panel')->assertOk()->getContent();
 
-        self::assertMatchesRegularExpression('#<li><a href="/panel/dokumenty"\s*>Dokumenty programu</a></li>#', $html);
+        // Od etapu C "Dokumenty programu" są zakładką Biblioteki (plik 02, rozdział 9): w menu jest Biblioteka.
+        self::assertMatchesRegularExpression('#<li><a href="/panel/biblioteka"\s*>Biblioteka</a></li>#', $html);
         self::assertMatchesRegularExpression('#<section class="hc-card" aria-labelledby="dokumenty-tytul">.*?href="/panel/dokumenty".*?</section>#s', $html);
         self::assertStringNotContainsString('data-card="dokumenty"', $html);
     }

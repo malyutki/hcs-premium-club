@@ -80,3 +80,68 @@ document.querySelectorAll('[data-code-check]').forEach((input) => {
         timer = window.setTimeout(check, 400);
     });
 });
+
+// Piątkowa Klinika: odtwarzacz youtube-nocookie dopiero po kliknięciu. Bez skryptu link otwiera nagranie w nowej karcie.
+document.querySelectorAll('[data-video-src]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        // Klik z klawiszem (nowa karta) zostawiamy przeglądarce.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const box = link.closest('[data-player]');
+        // Jedno nagranie naraz: wcześniej uruchomione wraca do przycisku.
+        document.querySelectorAll('[data-player].is-playing').forEach((playing) => {
+            playing.classList.remove('is-playing');
+            playing.replaceChildren(...(playing.originalChildren || []));
+        });
+        box.originalChildren = [...box.childNodes];
+        const frame = document.createElement('iframe');
+        frame.src = link.dataset.videoSrc;
+        frame.title = link.dataset.videoTitle;
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin';
+        box.classList.add('is-playing');
+        box.replaceChildren(frame);
+        frame.focus({ preventScroll: true });
+    });
+});
+
+// Biblioteka: filtr listy produktów w trakcie pisania. Ten sam algorytm co CatalogProduct::textMatches: każde słowo
+// zapytania w nazwie albo tagach, bez polskich znaków i separatorów. Bez skryptu działa wyszukiwanie formularzem GET.
+const librarySearch = document.querySelector('[data-library-search]');
+if (librarySearch) {
+    const items = [...document.querySelectorAll('[data-search]')];
+    const count = document.querySelector('[data-library-count]');
+    const empty = document.querySelector('[data-library-empty]');
+    const clear = empty?.querySelector('a');
+    const normalize = (text) => text.toLowerCase()
+        .replace(/[ąćęłńóśźż]/g, (c) => ({ ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' })[c])
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+    const matches = (text, query) => {
+        const compact = text.replaceAll(' ', '');
+        return normalize(query).split(' ').filter(Boolean)
+            .every((token) => text.includes(token) || compact.includes(token));
+    };
+    const filter = () => {
+        let shown = 0;
+        items.forEach((item) => {
+            const match = matches(item.dataset.search, librarySearch.value);
+            item.hidden = !match;
+            if (match) shown += 1;
+        });
+        if (count) count.textContent = count.dataset.template.replace('{liczba}', String(shown));
+        if (empty) empty.hidden = shown > 0;
+        if (clear) clear.hidden = true;
+    };
+    let timer = 0;
+    librarySearch.addEventListener('input', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(filter, 200);
+    });
+    // Enter albo "Szukaj": filtr na miejscu, bez przeładowania strony.
+    document.querySelector('[data-library-form]')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        window.clearTimeout(timer);
+        filter();
+    });
+}

@@ -2,7 +2,7 @@
 @php
     $officeUser = auth('office')->user();
     $navItems = ['start' => '/biuro', 'profile' => '/biuro/profile', 'kody' => '/biuro/kody', 'zadania' => '/biuro/zadania', 'partnerzy' => '/biuro/partnerzy',
-        'lista' => '/biuro/lista-akademii', 'szablony' => '/biuro/szablony', 'ustawienia' => '/biuro/ustawienia', 'dokumenty' => '/biuro/dokumenty', 'dziennik' => '/biuro/dziennik'];
+        'lista' => '/biuro/lista-akademii', 'szablony' => '/biuro/szablony', 'ustawienia' => '/biuro/ustawienia', 'dokumenty' => '/biuro/dokumenty', 'biblioteka' => '/biuro/biblioteka', 'klinika' => '/biuro/klinika', 'dziennik' => '/biuro/dziennik'];
     $currentPath = '/' . trim(request()->path(), '/');
 @endphp
 <!doctype html>

@@ -8,6 +8,8 @@
         <p class="hc-lead">{{ $d['wstep'] }}</p>
     </div>
 
+    @include('partners::partials.library-tabs', ['active' => 'dokumenty'])
+
     <ul class="hc-panel-docs">
         @foreach ($items as $item)
             <li class="hc-card hc-panel-card" id="{{ $item['slot'] }}">

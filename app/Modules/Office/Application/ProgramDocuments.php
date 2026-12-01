@@ -81,7 +81,7 @@ final class ProgramDocuments
     }
 
     // Nazwa do pobrania: bez ścieżki i znaków sterujących, z rozszerzeniem .pdf.
-    private static function cleanName(string $name): string
+    public static function cleanName(string $name): string
     {
         $base = basename(str_replace('\\', '/', $name));
         $base = preg_replace('/[\x00-\x1F\x7F"]+/u', '', $base) ?? '';

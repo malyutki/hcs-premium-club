@@ -82,6 +82,30 @@
 .hc-panel-doc-actions .hc-btn{min-height:44px;padding:0 20px;font-size:15px}
 .hc-panel-doc-actions .hc-link{display:inline-flex;align-items:center;min-height:44px}
 
+/* Biblioteka: zakładki, wyszukiwarka i lista produktów */
+.hc-panel-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--hc-line)}
+.hc-panel-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-weight:600;color:var(--hc-ink-2);border-bottom:3px solid transparent;margin-bottom:-1px}
+.hc-panel-tabs a[aria-current="page"]{color:var(--hc-green-900);border-bottom-color:var(--hc-green-900)}
+.hc-library-search .hc-field{max-width:640px}
+.hc-library-search-row{display:flex;gap:8px}
+.hc-library-search-row input{flex:1;min-width:0}
+.hc-library-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hc-library-item{padding:22px;display:flex;flex-direction:column;gap:8px}
+.hc-library-item[hidden]{display:none}
+.hc-library-item p,.hc-library-item .hc-h3{margin:0}
+.hc-library-item .hc-h3{font-size:20px}
+.hc-library-item .hc-link{margin-top:auto;display:inline-flex;align-items:center;min-height:44px}
+
+/* Piątkowa Klinika: archiwum z odtwarzaczem ładowanym po kliknięciu */
+.hc-clinic-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hc-clinic-episode{padding:22px;display:flex;flex-direction:column;gap:14px}
+.hc-clinic-episode p,.hc-clinic-episode .hc-h3{margin:0}
+.hc-clinic-player{display:flex;align-items:center}
+.hc-clinic-player .hc-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.hc-clinic-player .hc-btn svg{width:16px;height:16px;fill:currentColor}
+.hc-clinic-player.is-playing{display:block;aspect-ratio:16/9;border-radius:var(--hc-radius-card);overflow:hidden;background:var(--hc-green-900)}
+.hc-clinic-player iframe{display:block;width:100%;height:100%;border:0}
+
 /* Stopka */
 .hc-panel-footer{padding-block:28px;border-top:1px solid var(--hc-line);font-size:15px;color:var(--hc-ink-2)}
 .hc-panel-footer .hc-container{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
@@ -92,6 +116,8 @@
   .hc-panel-grid{grid-template-columns:minmax(0,1fr)}
   .hc-panel-soon{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hc-panel-docs{grid-template-columns:minmax(0,1fr)}
+  .hc-clinic-list{grid-template-columns:minmax(0,1fr)}
+  .hc-library-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
   .hc-panel{padding-block:24px 48px}
@@ -101,6 +127,9 @@
   .hc-panel-nav{margin-left:0;width:100%;justify-content:space-between}
   .hc-panel-nav ul{gap:0 16px;font-size:14.5px}
   .hc-panel-soon{grid-template-columns:minmax(0,1fr)}
+  .hc-library-list{grid-template-columns:minmax(0,1fr)}
+  .hc-library-search-row{flex-direction:column}
+  .hc-library-search-row input{flex:none}
   .hc-panel-card{padding:22px}
   .hc-panel-code-form .hc-btn,.hc-panel-notice .hc-btn,.hc-panel-notice form{width:100%}
 }
