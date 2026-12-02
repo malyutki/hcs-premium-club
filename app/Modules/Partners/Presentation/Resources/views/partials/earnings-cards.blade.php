@@ -1,0 +1,37 @@
+{{-- Karty "Moje punkty" i "Moja prowizja" (plik 02, rozdział 8) z księgi programu. $earnings, $partner;
+     opcjonalnie $monthLabel dla minionego miesiąca: wtedy bez "w tym miesiącu" i bez podpowiedzi o progu kolejnego poziomu. --}}
+@php
+    use App\Modules\Partners\Presentation\Support\PanelFormat;
+    $z = $t['zarobki'];
+    $levels = $t['poziom']['nazwy'];
+    $next = $earnings['next'];
+    $past = isset($monthLabel);
+@endphp
+<section class="hc-card hc-panel-card hc-earnings-card" aria-labelledby="punkty-tytul">
+    <h2 id="punkty-tytul" class="hc-h3">{{ $z['punkty_tytul'] }}</h2>
+    <p class="hc-panel-value">{{ PanelFormat::points($earnings['points_tenths']) }} <span class="hc-small">{{ $past ? strtr($z['punkty_w_miesiacu'], ['{miesiac}' => $monthLabel]) : $z['punkty_miesiac'] }}</span></p>
+    {{-- Dla minionego miesiąca suma roczna kończy się na tym miesiącu, więc etykieta nazywa zakres. --}}
+    <p class="hc-small">{{ $past
+        ? strtr($z['punkty_rok_do'], ['{rok}' => $yearLabel ?? '', '{miesiac}' => $monthLabel, '{punkty}' => PanelFormat::points($earnings['year_points_tenths'])])
+        : strtr($z['punkty_rok'], ['{punkty}' => PanelFormat::points($earnings['year_points_tenths'])]) }}</p>
+    @if ($past)
+        {{-- Wynik minionego miesiąca jest już zamknięty: bez podpowiedzi, ile brakuje. --}}
+    @elseif ($next === null)
+        <p class="hc-small">{{ $partner->level === 'elite_authority' ? $z['najwyzszy'] : $z['progi_spelnione'] }}</p>
+    @elseif ($next['points_tenths'] === 0)
+        <p class="hc-small">{{ strtr($z['brakuje_tylko_netto'], ['{poziom}' => $levels[$next['level']], '{netto}' => PanelFormat::money($next['net_minor'])]) }}</p>
+    @elseif ($next['net_minor'] > 0)
+        <p class="hc-small">{{ strtr($z['brakuje_netto'], ['{poziom}' => $levels[$next['level']], '{punkty}' => PanelFormat::points($next['points_tenths']), '{netto}' => PanelFormat::money($next['net_minor'])]) }}</p>
+    @else
+        <p class="hc-small">{{ strtr($z['brakuje'], ['{poziom}' => $levels[$next['level']], '{punkty}' => PanelFormat::points($next['points_tenths'])]) }}</p>
+    @endif
+</section>
+<section class="hc-card hc-panel-card hc-earnings-card" aria-labelledby="prowizja-tytul">
+    <h2 id="prowizja-tytul" class="hc-h3">{{ $z['prowizja_tytul'] }}</h2>
+    <p class="hc-panel-value">{{ PanelFormat::money($earnings['commission_minor']) }} <span class="hc-small">{{ $past ? strtr($z['prowizja_w_miesiacu'], ['{miesiac}' => $monthLabel]) : $z['prowizja_miesiac'] }}</span></p>
+    <p class="hc-small">{{ strtr($z['netto'], ['{netto}' => PanelFormat::money($earnings['net_minor'])]) }}</p>
+    <p class="hc-small">{{ strtr($past ? $z['prowizja_poziom_miniony'] : $z['prowizja_poziom'], ['{poziom}' => $levels[$partner->level] ?? $levels['registered_partner']]) }}</p>
+    @if ($link ?? true)
+        <a class="hc-link" href="/panel/zamowienia">{{ $z['zobacz'] }}</a>
+    @endif
+</section>

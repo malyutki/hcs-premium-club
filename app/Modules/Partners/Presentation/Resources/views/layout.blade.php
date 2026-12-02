@@ -30,6 +30,7 @@
                                 @if ($partner->activeCode() !== null)
                                     <li><a href="/panel/rozliczenia" @if (request()->is('panel/rozliczenia')) aria-current="page" @endif>{{ $t['nawigacja']['rozliczenia'] }}</a></li>
                                 @endif
+                                <li><a href="/panel/zamowienia" @if (request()->is('panel/zamowienia')) aria-current="page" @endif>{{ $t['nawigacja']['zamowienia'] }}</a></li>
                                 <li><a href="/panel/biblioteka" @if (request()->is('panel/biblioteka*') || request()->is('panel/dokumenty')) aria-current="page" @endif>{{ $t['nawigacja']['biblioteka'] }}</a></li>
                                 <li><a href="/panel/klinika" @if (request()->is('panel/klinika')) aria-current="page" @endif>{{ $t['nawigacja']['klinika'] }}</a></li>
                                 <li><a href="/panel/ustawienia" @if (request()->is('panel/ustawienia')) aria-current="page" @endif>{{ $t['nawigacja']['ustawienia'] }}</a></li>

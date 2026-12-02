@@ -143,6 +143,10 @@
         </div>
     </div>
 
+    <div class="hc-earnings-grid">
+        @include('partners::partials.earnings-cards', ['earnings' => $earnings, 'partner' => $partner])
+    </div>
+
     <h2 class="hc-subhead">{{ $t['start']['wkrotce'] }}</h2>
     <ul class="hc-panel-soon">
         @foreach ($t['karty'] as $key => $card)

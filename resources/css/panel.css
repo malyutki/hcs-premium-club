@@ -82,6 +82,25 @@
 .hc-panel-doc-actions .hc-btn{min-height:44px;padding:0 20px;font-size:15px}
 .hc-panel-doc-actions .hc-link{display:inline-flex;align-items:center;min-height:44px}
 
+/* Zamówienia i prowizja */
+.hc-earnings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hc-earnings-card{display:flex;flex-direction:column;gap:6px}
+.hc-earnings-card p,.hc-earnings-card .hc-h3{margin:0}
+.hc-earnings-card .hc-panel-value .hc-small{font-family:var(--hc-font-text);font-weight:600;color:var(--hc-ink-2)}
+.hc-earnings-card .hc-link{margin-top:auto;display:inline-flex;align-items:center;min-height:44px}
+.hc-earnings-month{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.hc-earnings-month label{font-weight:600}
+.hc-earnings-month select{min-height:44px;padding:0 12px;border:1px solid var(--hc-line);border-radius:var(--hc-radius-field);background:#fff;font:inherit}
+.hc-earnings-scroll{overflow-x:auto;border-radius:var(--hc-radius-card);background:#fff;box-shadow:0 1px 0 var(--hc-line)}
+.hc-earnings-scroll:focus-visible{outline:3px solid var(--hc-green-700);outline-offset:2px}
+.hc-earnings-table{width:100%;border-collapse:collapse;font-size:15px}
+.hc-earnings-table caption{text-align:left;padding:18px 20px 8px;font-weight:700;color:var(--hc-green-900)}
+.hc-earnings-table th,.hc-earnings-table td{padding:10px 20px;text-align:left;vertical-align:top;border-top:1px solid var(--hc-line)}
+.hc-earnings-table thead th{font-size:13px;text-transform:none;color:var(--hc-ink-2);border-top:0}
+.hc-earnings-table .is-number{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hc-earnings-table tbody.is-reversal td{color:var(--hc-ink-2);background:var(--hc-sand)}
+.hc-earnings-table tfoot th,.hc-earnings-table tfoot td{font-weight:700;color:var(--hc-green-900);border-top:2px solid var(--hc-green-900)}
+
 /* Biblioteka: zakładki, wyszukiwarka i lista produktów */
 .hc-panel-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--hc-line)}
 .hc-panel-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-weight:600;color:var(--hc-ink-2);border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -129,6 +148,8 @@
   .hc-panel-soon{grid-template-columns:minmax(0,1fr)}
   .hc-library-list{grid-template-columns:minmax(0,1fr)}
   .hc-library-search-row{flex-direction:column}
+  .hc-earnings-grid{grid-template-columns:minmax(0,1fr)}
+  .hc-earnings-table th,.hc-earnings-table td{padding:10px 12px}
   .hc-library-search-row input{flex:none}
   .hc-panel-card{padding:22px}
   .hc-panel-code-form .hc-btn,.hc-panel-notice .hc-btn,.hc-panel-notice form{width:100%}

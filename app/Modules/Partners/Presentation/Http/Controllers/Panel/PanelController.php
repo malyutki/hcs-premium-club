@@ -8,13 +8,14 @@ use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Partners\Application\CodeAvailability;
 use App\Modules\Partners\Domain\Partner;
 use App\Modules\Partners\Presentation\Support\PanelText;
+use App\Modules\Programme\Application\PartnerEarnings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 // GET /panel: bez sesji ekran logowania, po zalogowaniu ekran startowy (plik 02, rozdział 3 i 8).
 final class PanelController
 {
-    public function __invoke(Request $request, CodeAvailability $availability): View
+    public function __invoke(Request $request, CodeAvailability $availability, PartnerEarnings $earnings): View
     {
         $partner = $request->user('partner');
         if (! $partner instanceof Partner) {
@@ -39,6 +40,7 @@ final class PanelController
             'codeRules' => PanelText::get('kod.zasady', $lengths),
             'codeMax' => $lengths['max'],
             'codeMessages' => self::codeMessages($lengths),
+            'earnings' => $earnings->summary($partner, PartnerEarnings::currentMonth()),
         ]);
     }
 

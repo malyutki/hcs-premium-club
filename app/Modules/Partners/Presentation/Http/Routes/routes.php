@@ -6,6 +6,7 @@ use App\Modules\Partners\Presentation\Http\Controllers\Panel\BillingController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\ClinicController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\DiscountCodeController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\DocumentController;
+use App\Modules\Partners\Presentation\Http\Controllers\Panel\EarningsController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\LibraryController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\LoginController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\LogoutController;
@@ -62,6 +63,7 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Authen
                 // Dokumenty programu: także dla niepotwierdzonego e-maila, nigdy dla zablokowanego profilu (EnsurePanelAccess).
                 Route::get('/dokumenty', [DocumentController::class, 'index'])->name('dokumenty');
                 Route::get('/klinika', ClinicController::class)->name('klinika');
+                Route::get('/zamowienia', EarningsController::class)->name('zamowienia');
                 Route::get('/biblioteka', [LibraryController::class, 'index'])->name('biblioteka');
                 Route::get('/biblioteka/{product}', [LibraryController::class, 'show'])->where('product', '[a-z0-9-]+')->name('biblioteka.produkt');
                 Route::get('/biblioteka/{product}/{kind}', [LibraryController::class, 'download'])->where('product', '[a-z0-9-]+')->name('biblioteka.plik');
