@@ -45,7 +45,7 @@ final class ShopCodesWithoutAccount
     // Powiązanie przenosi kod na konto (działający kod Partnera) i przypisuje mu wpisy księgi z zamówień na ten kod.
     public function link(string $code, Partner $partner, Model|string $by, ?string $ip = null): DiscountCode
     {
-        return DB::transaction(function () use ($code, $partner, $by, $ip): DiscountCode {
+        return LedgerLock::run(fn (): DiscountCode => DB::transaction(function () use ($code, $partner, $by, $ip): DiscountCode {
             $row = DiscountCode::query()->where('code', mb_strtoupper(trim($code)))->lockForUpdate()->first();
             if ($row === null || $row->status !== DiscountCodeStatus::SklepBezKonta) {
                 throw new InvalidArgumentException('To nie jest kod sklepu bez konta.');
@@ -58,10 +58,10 @@ final class ShopCodesWithoutAccount
                 throw new InvalidArgumentException('Partner ma już działający albo proponowany kod.');
             }
             $row->forceFill(['partner_id' => $locked->getKey(), 'status' => DiscountCodeStatus::Aktywny, 'approved_at' => now()])->save();
-            $entries = LedgerEntry::query()->where('discount_code_id', $row->getKey())->whereNull('partner_id')->update(['partner_id' => $locked->getKey()]);
+            $entries = SyncShopOrders::assignToPartner((int) $row->getKey(), (int) $locked->getKey());
             $this->auditLog->record($by, 'programme.shop_code_linked', $row, ['kod' => $row->code, 'partner' => $locked->identifier, 'wpisy_ksiegi' => $entries], $ip);
 
             return $row;
-        });
+        }));
     }
 }

@@ -46,7 +46,7 @@ final class CompleteOfficeTask
             $result = match ($locked->type) {
                 OfficeTaskType::ZalozKodWSklepie => $this->codeCreatedInShop($locked),
                 OfficeTaskType::WylaczKodWSklepie => $this->codeRemovedFromShop($locked),
-                OfficeTaskType::ProsbaOUsuniecie, OfficeTaskType::NieznanaPozycja => self::DONE,
+                OfficeTaskType::ProsbaOUsuniecie, OfficeTaskType::NieznanaPozycja, OfficeTaskType::KompletGabinetowy => self::DONE,
             };
             if ($result === self::STALE) {
                 return $result;

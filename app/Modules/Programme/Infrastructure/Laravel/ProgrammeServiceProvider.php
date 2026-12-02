@@ -10,6 +10,7 @@ use App\Modules\Programme\Domain\CatalogBundle;
 use App\Modules\Programme\Domain\LedgerEntry;
 use App\Modules\Programme\Domain\ShopOrder;
 use App\Modules\Programme\Infrastructure\Shop\HttpShopOrdersClient;
+use App\Modules\Programme\Presentation\Console\CloseMonthCommand;
 use App\Modules\Programme\Presentation\Console\ImportCatalogCommand;
 use App\Modules\Programme\Presentation\Console\ShopCodeCommand;
 use App\Modules\Programme\Presentation\Console\SyncShopOrdersCommand;
@@ -38,9 +39,12 @@ final class ProgrammeServiceProvider extends ServiceProvider
             'ledger_entry' => LedgerEntry::class,
         ]);
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportCatalogCommand::class, SyncShopOrdersCommand::class, ShopCodeCommand::class]);
+            $this->commands([ImportCatalogCommand::class, SyncShopOrdersCommand::class, ShopCodeCommand::class, CloseMonthCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            // Zamknięcie poprzedniego miesiąca: codziennie o 3:00, działa tylko raz na miesiąc (kolejne próby nic nie robią),
+            // a przy remisie na granicy czeka na decyzję Biura i ponawia podgląd.
+            $schedule->command('hcds:zamkniecie-miesiaca')->dailyAt('03:00')->timezone('Europe/Warsaw')->withoutOverlapping(60);
             // Tylko gdy API sklepu jest skonfigurowane; bez tego podgląd działa jak dotąd.
             if ((string) config('hcds.shop_api_url') !== '' && (string) config('hcds.shop_api_token') !== '') {
                 $schedule->command('hcds:zamowienia-synchronizuj')->everyFifteenMinutes()->withoutOverlapping(30);

@@ -1,7 +1,7 @@
 {{-- Biuro HCDS: te same tokeny i komponenty co Panel Partnera, bez baneru zgód (tylko niezbędne ciasteczka sesji), poza wyszukiwarkami. --}}
 @php
     $officeUser = auth('office')->user();
-    $navItems = ['start' => '/biuro', 'profile' => '/biuro/profile', 'kody' => '/biuro/kody', 'zadania' => '/biuro/zadania', 'partnerzy' => '/biuro/partnerzy',
+    $navItems = ['start' => '/biuro', 'profile' => '/biuro/profile', 'kody' => '/biuro/kody', 'zadania' => '/biuro/zadania', 'partnerzy' => '/biuro/partnerzy', 'zamkniecie' => '/biuro/zamkniecie',
         'lista' => '/biuro/lista-akademii', 'szablony' => '/biuro/szablony', 'ustawienia' => '/biuro/ustawienia', 'dokumenty' => '/biuro/dokumenty', 'biblioteka' => '/biuro/biblioteka', 'klinika' => '/biuro/klinika', 'dziennik' => '/biuro/dziennik'];
     $currentPath = '/' . trim(request()->path(), '/');
 @endphp

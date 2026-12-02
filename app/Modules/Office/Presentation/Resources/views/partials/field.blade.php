@@ -4,7 +4,8 @@
 --}}
 @php
     $bag = $bag ?? 'default';
-    $error = $errors->getBag($bag)->first($name);
+    // $errorKey dla pól tablicowych: pole kolejnosc[5] ma błąd pod kluczem kolejnosc.5.
+    $error = $errors->getBag($bag)->first($errorKey ?? $name);
     $type = $type ?? 'text';
     $required = $required ?? true;
     $described = trim(implode(' ', array_filter([

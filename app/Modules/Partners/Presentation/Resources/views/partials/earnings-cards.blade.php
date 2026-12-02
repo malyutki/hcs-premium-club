@@ -28,9 +28,9 @@
 </section>
 <section class="hc-card hc-panel-card hc-earnings-card" aria-labelledby="prowizja-tytul">
     <h2 id="prowizja-tytul" class="hc-h3">{{ $z['prowizja_tytul'] }}</h2>
-    <p class="hc-panel-value">{{ PanelFormat::money($earnings['commission_minor']) }} <span class="hc-small">{{ $past ? strtr($z['prowizja_w_miesiacu'], ['{miesiac}' => $monthLabel]) : $z['prowizja_miesiac'] }}</span></p>
+    <p class="hc-panel-value">{{ PanelFormat::money($earnings['commission_minor']) }} <span class="hc-small">{{ $earnings['closed'] ? strtr($z['prowizja_zamknieta'], ['{miesiac}' => $monthLabel ?? '']) : ($past ? strtr($z['prowizja_w_miesiacu'], ['{miesiac}' => $monthLabel]) : $z['prowizja_miesiac']) }}</span></p>
     <p class="hc-small">{{ strtr($z['netto'], ['{netto}' => PanelFormat::money($earnings['net_minor'])]) }}</p>
-    <p class="hc-small">{{ strtr($past ? $z['prowizja_poziom_miniony'] : $z['prowizja_poziom'], ['{poziom}' => $levels[$partner->level] ?? $levels['registered_partner']]) }}</p>
+    <p class="hc-small">{{ strtr($earnings['closed'] ? $z['prowizja_ostateczna'] : ($past ? $z['prowizja_poziom_miniony'] : $z['prowizja_poziom']), ['{poziom}' => $levels[$earnings['level']] ?? $levels['registered_partner']]) }}</p>
     @if ($link ?? true)
         <a class="hc-link" href="/panel/zamowienia">{{ $z['zobacz'] }}</a>
     @endif

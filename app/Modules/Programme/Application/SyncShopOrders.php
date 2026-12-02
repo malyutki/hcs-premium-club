@@ -42,8 +42,12 @@ final class SyncShopOrders
     ) {
     }
 
-    /** @return array{orders: int, entries: int} */
-    public function run(?CarbonImmutable $now = null): array
+    /**
+     * @param DateTimeImmutable|null $reconcileFrom pełne uzgodnienie przed zamknięciem miesiąca: kody znane pobierane
+     *                                             co najmniej od tej chwili (np. od początku zamykanego miesiąca)
+     * @return array{orders: int, entries: int}
+     */
+    public function run(?CarbonImmutable $now = null, ?DateTimeImmutable $reconcileFrom = null): array
     {
         $startedAt = $now ?? CarbonImmutable::now();
         $codes = DiscountCode::query()
@@ -56,7 +60,11 @@ final class SyncShopOrders
         $known = $codes->diffKeys($new);
 
         // Najpierw kody nowe w synchronizacji, od początku programu; ich as_of wyznacza górną granicę całej synchronizacji.
-        foreach ([[$new, $start], [$known, $this->since($start)]] as [$group, $since]) {
+        $knownSince = $this->since($start);
+        if ($reconcileFrom !== null && $reconcileFrom < $knownSince) {
+            $knownSince = $reconcileFrom < $start ? $start : $reconcileFrom;
+        }
+        foreach ([[$new, $start], [$known, $knownSince]] as [$group, $since]) {
             foreach ($group->keys()->map(static fn ($code): string => (string) $code)->chunk(self::CODES_PER_REQUEST) as $chunk) {
                 $asOf = $this->fetch($since, $chunk->values()->all(), $asOf, $codes, $startedAt, $touched);
             }
@@ -80,6 +88,12 @@ final class SyncShopOrders
      * @param list<int> $touchedIds
      */
     public function postLedger(array $touchedIds = []): int
+    {
+        return LedgerLock::run(fn (): int => $this->postLedgerLocked($touchedIds));
+    }
+
+    /** @param list<int> $touchedIds */
+    private function postLedgerLocked(array $touchedIds): int
     {
         $this->catalog->forget();
         $created = 0;
@@ -246,7 +260,8 @@ final class SyncShopOrders
         return DB::transaction(function () use ($line, $order, $facts): \Illuminate\Support\Collection {
             // Partner w chwili zapisu (nie z początku synchronizacji): kod mógł zostać powiązany w międzyczasie.
             $partnerId = DiscountCode::query()->whereKey($order->discount_code_id)->value('partner_id');
-            $month = LedgerEntry::monthOf($order->paid_at);
+            $paidMonth = LedgerEntry::monthOf($order->paid_at);
+            [$month, $note] = self::openMonth($paidMonth);
 
             return collect($facts)->map(static fn (LineFact $fact): LedgerEntry => LedgerEntry::query()->create([
                 'partner_id' => $partnerId,
@@ -259,6 +274,8 @@ final class SyncShopOrders
                 'cashback_eligible_net_minor' => $fact->cashbackEligibleNetMinor,
                 'd3_packages' => $fact->d3Packages,
                 'reason' => LedgerEntry::REASON_ORDER,
+                'note' => $note,
+                'rate_month' => $paidMonth,
             ]));
         });
     }
@@ -266,7 +283,9 @@ final class SyncShopOrders
     /** @param \Illuminate\Support\Collection<array-key, LedgerEntry> $booked */
     private function reverse(\Illuminate\Support\Collection $booked, string $month): int
     {
-        return DB::transaction(static function () use ($booked, $month): int {
+        [$month, $note] = self::openMonth($month);
+
+        return DB::transaction(static function () use ($booked, $month, $note): int {
             foreach ($booked as $entry) {
                 LedgerEntry::query()->create([
                     'partner_id' => $entry->partner_id,
@@ -279,6 +298,9 @@ final class SyncShopOrders
                     'cashback_eligible_net_minor' => -$entry->cashback_eligible_net_minor,
                     'd3_packages' => -$entry->d3_packages,
                     'reason' => LedgerEntry::REASON_REVERSAL,
+                    'note' => $note,
+                    // Zwrot cofa po stawce, z którą zamówienie zostało naliczone.
+                    'rate_month' => $entry->rateMonth(),
                 ]);
             }
 
@@ -307,8 +329,28 @@ final class SyncShopOrders
             ->whereIn('id', LedgerEntry::query()->whereNull('partner_id')->whereNotNull('discount_code_id')->select('discount_code_id'))
             ->pluck('partner_id', 'id');
         foreach ($linked as $codeId => $partnerId) {
-            LedgerEntry::query()->where('discount_code_id', $codeId)->whereNull('partner_id')->update(['partner_id' => $partnerId]);
+            self::assignToPartner((int) $codeId, (int) $partnerId);
         }
+    }
+
+    /**
+     * Przypisuje Partnerowi wpisy kodu, które powstały bez Partnera. Wpisy z miesiąca już zamkniętego (nierozliczone, bo
+     * kod nie miał wtedy konta) przechodzą do bieżącego miesiąca z dopiskiem; stawka zostaje z miesiąca opłacenia.
+     */
+    public static function assignToPartner(int $codeId, int $partnerId): int
+    {
+        $moved = 0;
+        $entries = LedgerEntry::query()->where('discount_code_id', $codeId)->whereNull('partner_id')->get();
+        foreach ($entries as $entry) {
+            $update = ['partner_id' => $partnerId];
+            if (\App\Modules\Programme\Domain\MonthClosing::isClosed($entry->month)) {
+                $update += ['rate_month' => $entry->rateMonth(), 'month' => MonthClosings::currentMonth(), 'note' => "po zamknięciu {$entry->month}"];
+            }
+            $entry->forceFill($update)->save();
+            $moved++;
+        }
+
+        return $moved;
     }
 
     private function reportUnknown(ShopOrderLine $line): void
@@ -321,6 +363,21 @@ final class SyncShopOrders
         $task = new OfficeTask(['type' => OfficeTaskType::NieznanaPozycja, 'payload' => ['code' => $line->reference]]);
         $task->save();
         $this->auditLog->record('system', 'programme.unknown_shop_item', $task, ['pozycja' => $line->reference]);
+    }
+
+    /**
+     * Miesiąc już zamknięty nie przyjmuje wpisów: trafiają do bieżącego miesiąca z dopiskiem (plan etapu C, sekcja 4).
+     *
+     * @return array{0: string, 1: string|null}
+     */
+    private static function openMonth(string $month): array
+    {
+        if (! \App\Modules\Programme\Domain\MonthClosing::isClosed($month)) {
+            return [$month, null];
+        }
+        $current = MonthClosings::currentMonth();
+
+        return [$current, "po zamknięciu {$month}"];
     }
 
     private static function utc(string $value): CarbonImmutable

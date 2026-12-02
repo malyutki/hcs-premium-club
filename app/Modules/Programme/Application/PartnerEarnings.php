@@ -40,7 +40,7 @@ final class PartnerEarnings
         return ($now ?? CarbonImmutable::now())->setTimezone(self::TIMEZONE)->format('Y-m');
     }
 
-    /** @return array{points_tenths: int, net_minor: int, commission_minor: int, year_points_tenths: int, next: array{level: string, points_tenths: int, net_minor: int}|null} */
+    /** @return array{points_tenths: int, net_minor: int, commission_minor: int, cashback_minor: int|null, year_points_tenths: int, next: array{level: string, points_tenths: int, net_minor: int}|null, level: string, protected: bool, closed: bool} */
     public function summary(Partner $partner, string $month): array
     {
         $rows = $this->rows($partner, $month);
@@ -49,13 +49,22 @@ final class PartnerEarnings
             ->where('month', '>=', $year . '-01')->where('month', '<=', $month)->sum('points_tenths');
         $points = array_sum(array_column($rows, 'points_tenths'));
         $net = array_sum(array_column($rows, 'net_minor'));
+        $level = MonthClosings::levelIn((int) $partner->getKey(), $month);
+        // Zamknięty miesiąc z rozliczeniem Partnera: kwoty zapisane przy zamknięciu (do faktury), nie liczone na nowo.
+        $settled = \App\Modules\Programme\Domain\PartnerMonth::query()->where('partner_id', $partner->getKey())
+            ->where('month', $month)->whereNotNull('closed_at')->first();
 
         return [
             'points_tenths' => $points,
             'net_minor' => $net,
-            'commission_minor' => array_sum(array_column($rows, 'commission_minor')),
+            'commission_minor' => $settled !== null ? (int) $settled->commission_minor : array_sum(array_column($rows, 'commission_minor')),
+            'cashback_minor' => $settled?->cashback_minor,
             'year_points_tenths' => $yearPoints,
-            'next' => self::nextLevel((string) $partner->level, $points, $net),
+            'next' => self::nextLevel($level['level'], $points, $net),
+            // Poziom obowiązujący w tym miesiącu (stawki prowizji) i czy miesiąc jest już zamknięty (prowizja ostateczna).
+            'level' => $level['level'],
+            'protected' => $level['protected'],
+            'closed' => $settled !== null,
         ];
     }
 
@@ -113,7 +122,8 @@ final class PartnerEarnings
     /** @return list<array{order_id: int, line_id: int, reason: string, date: CarbonImmutable, bundle: string|null, quantity: int, product: string, points_tenths: int, net_minor: int, commission_minor: int}> */
     private function rows(Partner $partner, string $month): array
     {
-        $rateColumn = self::RATE_COLUMNS[(string) $partner->level] ?? self::RATE_COLUMNS['registered_partner'];
+        // Stawka według poziomu w miesiącu opłacenia zamówienia (rate_month wpisu), jak w zamknięciu miesiąca.
+        $levels = [];
         $entries = LedgerEntry::query()
             ->where('partner_id', $partner->getKey())
             ->where('month', $month)
@@ -136,7 +146,9 @@ final class PartnerEarnings
         $rows = [];
         foreach ($entries as $entry) {
             $product = $products->get($entry->product_id);
-            $rate = (int) ($product?->getAttribute($rateColumn) ?? 0);
+            $rateMonth = $entry->rateMonth();
+            $levels[$rateMonth] ??= MonthClosings::levelIn((int) $partner->getKey(), $rateMonth)['level'];
+            $rate = (int) ($product?->getAttribute(\App\Modules\Programme\Domain\Level::RATE_COLUMNS[$levels[$rateMonth]]) ?? 0);
             $reversal = $entry->reason === LedgerEntry::REASON_REVERSAL;
             $events = array_filter([$entry->getAttribute('order_cancelled_at'), $entry->getAttribute('order_refunded_at')]);
             $date = CarbonImmutable::parse($reversal && $events !== [] ? min($events) : $entry->getAttribute('order_paid_at'))->setTimezone(self::TIMEZONE);

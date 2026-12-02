@@ -33,7 +33,7 @@ final class LedgerEntry extends Model
 
     protected $fillable = [
         'partner_id', 'discount_code_id', 'shop_order_line_id', 'product_id', 'month', 'points_tenths', 'net_minor',
-        'cashback_eligible_net_minor', 'd3_packages', 'reason', 'note',
+        'cashback_eligible_net_minor', 'd3_packages', 'reason', 'note', 'rate_month',
     ];
 
     protected function casts(): array
@@ -46,6 +46,14 @@ final class LedgerEntry extends Model
             'd3_packages' => 'integer',
             'created_at' => 'immutable_datetime',
         ];
+    }
+
+    // Miesiąc, którego poziom wyznacza stawkę prowizji tego wpisu.
+    public function rateMonth(): string
+    {
+        $rateMonth = $this->getAttribute('rate_month');
+
+        return is_string($rateMonth) && $rateMonth !== '' ? $rateMonth : $this->month;
     }
 
     public static function monthOf(\DateTimeInterface $moment): string

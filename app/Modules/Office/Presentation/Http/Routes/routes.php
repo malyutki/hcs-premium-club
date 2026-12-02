@@ -8,6 +8,7 @@ use App\Modules\Office\Presentation\Http\Controllers\DashboardController;
 use App\Modules\Office\Presentation\Http\Controllers\DiscountCodeController;
 use App\Modules\Office\Presentation\Http\Controllers\DocumentController;
 use App\Modules\Office\Presentation\Http\Controllers\LibraryController;
+use App\Modules\Office\Presentation\Http\Controllers\MonthClosingController;
 use App\Modules\Office\Presentation\Http\Controllers\LoginController;
 use App\Modules\Office\Presentation\Http\Controllers\PartnerController;
 use App\Modules\Office\Presentation\Http\Controllers\PersonDataController;
@@ -67,6 +68,11 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
             Route::post('/ustawienia', [SettingsController::class, 'update'])->name('ustawienia.zapisz');
 
             Route::get('/dziennik', AuditLogController::class)->name('dziennik');
+
+            Route::get('/zamkniecie', [MonthClosingController::class, 'index'])->name('zamkniecie');
+            Route::post('/zamkniecie/{month}/remis', [MonthClosingController::class, 'resolve'])->where('month', '\d{4}-\d{2}')->name('zamkniecie.remis');
+            Route::post('/zamkniecie/{month}/zastosuj', [MonthClosingController::class, 'apply'])->where('month', '\d{4}-\d{2}')->name('zamkniecie.zastosuj');
+            Route::post('/partnerzy/{partner}/poziom', [MonthClosingController::class, 'changeLevel'])->whereNumber('partner')->name('partnerzy.poziom');
 
             Route::get('/biblioteka', [LibraryController::class, 'index'])->name('biblioteka');
             Route::get('/biblioteka/{product}', [LibraryController::class, 'show'])->where('product', '[a-z0-9-]+')->name('biblioteka.produkt');

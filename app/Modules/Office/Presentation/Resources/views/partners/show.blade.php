@@ -63,6 +63,56 @@
                 @endif
             </section>
 
+            @php($zk = $t['zamkniecie'])
+            <section class="hc-card hc-panel-card" id="poziom" aria-labelledby="poziom-tytul">
+                <h2 id="poziom-tytul" class="hc-h3">{{ $zk['poziom_tytul'] }}</h2>
+                <p>{{ strtr($zk['poziom_teraz'], ['{poziom}' => $zk['nazwy'][$levelNow['level']]]) }}@if ($levelNow['protected']) ({{ $zk['ochronny'] }})@endif</p>
+                <h3 class="hc-panel-mini">{{ $zk['poziom_historia'] }}</h3>
+                @if ($levels->isEmpty())
+                    <p class="hc-small">{{ $zk['poziom_brak_historii'] }}</p>
+                @else
+                    <ul class="hc-office-list">
+                        @foreach ($levels as $change)
+                            <li class="hc-small">{{ strtr($zk['poziom_historia_wpis'], [
+                                '{miesiac}' => $change->month,
+                                '{z}' => $zk['nazwy'][$change->from_level] ?? $change->from_level,
+                                '{na}' => $zk['nazwy'][$change->to_level] ?? $change->to_level,
+                                '{ochronny}' => $change->protected ? ' (' . $zk['ochronny'] . ')' : '',
+                                '{powod}' => $change->reason,
+                            ]) }} ({{ $zk['zrodla'][$change->source] ?? $change->source }})</li>
+                        @endforeach
+                    </ul>
+                @endif
+                <details class="hc-panel-details" @if ($errors->getBag('poziom')->any()) open @endif>
+                    <summary>{{ $zk['poziom_zmiana'] }}</summary>
+                    <form class="hc-form" method="post" action="/biuro/partnerzy/{{ $partner->getKey() }}/poziom" novalidate>
+                        @csrf
+                        @foreach (['miesiac' => 'poziom-miesiac', 'poziom' => 'poziom-nowy'] as $fieldName => $fieldId)
+                            @php($fieldError = $errors->getBag('poziom')->first($fieldName))
+                            <div class="hc-field">
+                                <label for="{{ $fieldId }}">{{ $fieldName === 'miesiac' ? $zk['poziom_miesiac'] : $zk['poziom_nowy'] }}</label>
+                                <select id="{{ $fieldId }}" name="{{ $fieldName }}" @if ($fieldError) aria-invalid="true" aria-describedby="{{ $fieldId }}-blad" @endif>
+                                    @if ($fieldName === 'miesiac')
+                                        @foreach ($months as $i => $m)
+                                            <option value="{{ $m }}" @selected(old('miesiac') === $m)>{{ $m }} ({{ $i === 0 ? $zk['miesiac_biezacy'] : $zk['miesiac_kolejny'] }})</option>
+                                        @endforeach
+                                    @else
+                                        @foreach ($zk['nazwy'] as $value => $name)
+                                            <option value="{{ $value }}" @selected(old('poziom', $levelNow['level']) === $value)>{{ $name }}</option>
+                                        @endforeach
+                                    @endif
+                                </select>
+                                @if ($fieldError)
+                                    <p class="hc-error" id="{{ $fieldId }}-blad">@icon('circle-alert')<span>{{ $fieldError }}</span></p>
+                                @endif
+                            </div>
+                        @endforeach
+                        @include('office::partials.field', ['bag' => 'poziom', 'id' => 'poziom-powod', 'name' => 'powod', 'label' => $zk['poziom_powod'], 'hint' => $zk['poziom_powod_podpowiedz'], 'value' => old('powod', ''), 'attrs' => 'maxlength="500"'])
+                        <button class="hc-btn secondary" type="submit">{{ $zk['poziom_zapisz'] }}</button>
+                    </form>
+                </details>
+            </section>
+
             @if ($tasks->isNotEmpty())
                 <section class="hc-card hc-panel-card" aria-labelledby="zadania-tytul">
                     <h2 id="zadania-tytul" class="hc-h3">{{ $l['zadania'] }}</h2>

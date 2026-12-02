@@ -374,6 +374,44 @@ final class ShopOrderSyncTest extends TestCase
     }
 
     #[Test]
+    public function an_order_seen_after_its_month_was_closed_is_booked_in_the_open_month_with_a_note(): void
+    {
+        $partner = $this->makePartner();
+        $this->code('ANNA', DiscountCodeStatus::Aktywny, $partner->getKey());
+        \App\Modules\Programme\Domain\MonthClosing::query()->create(['month' => '2026-12', 'status' => 'zastosowane', 'result' => [], 'ties' => [], 'computed_at' => now()]);
+        $this->travelTo(CarbonImmutable::parse('2027-01-05 12:00:00'));
+        $this->shop->asOf = '2027-01-05T12:00:00+00:00';
+        $this->shop->add('00000000-0000-7000-8000-000000000901', 'ANNA', '2026-12-30T10:00:00+00:00', [[120, 'product', 'pure-omega-3-care', 1, 4400, 90]]);
+
+        $this->sync('2027-01-05 12:00:00');
+
+        $entry = LedgerEntry::query()->sole();
+        self::assertSame('2027-01', $entry->month);
+        self::assertSame('po zamknięciu 2026-12', $entry->getAttribute('note'));
+    }
+
+    #[Test]
+    public function linking_a_code_after_its_month_was_closed_moves_the_entries_to_the_open_month(): void
+    {
+        $codes = $this->app->make(\App\Modules\Programme\Application\ShopCodesWithoutAccount::class);
+        $codes->register('MIRELLA', 'system');
+        $this->shop->add('00000000-0000-7000-8000-000000000951', 'MIRELLA', '2026-12-02T10:00:00+00:00', [[130, 'product', 'pure-omega-3-care', 1, 4400, 90]]);
+        $this->sync();
+        \App\Modules\Programme\Domain\MonthClosing::query()->create(['month' => '2026-12', 'status' => 'zastosowane', 'result' => [], 'ties' => [], 'computed_at' => now()]);
+        $this->travelTo(CarbonImmutable::parse('2027-01-10 12:00:00'));
+        $partner = $this->makePartner();
+        $partner->forceFill(['profile_status' => \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS9', 'identifier_number' => 9])->save();
+
+        $codes->link('MIRELLA', $partner, 'system');
+
+        $entry = LedgerEntry::query()->sole();
+        self::assertSame($partner->id, $entry->partner_id);
+        self::assertSame('2027-01', $entry->month);
+        self::assertSame('2026-12', $entry->rateMonth());
+        self::assertSame('po zamknięciu 2026-12', $entry->getAttribute('note'));
+    }
+
+    #[Test]
     public function codes_that_never_worked_are_not_asked_about(): void
     {
         $this->code('PROPOZYCJA', DiscountCodeStatus::Proponowany);

@@ -45,6 +45,9 @@ final class PartnerController
         return view('office::partners.show', [
             'partner' => $partner,
             'history' => $personData->historyForView($partner),
+            'levels' => MonthClosingController::historyOf($partner),
+            'levelNow' => \App\Modules\Programme\Application\MonthClosings::levelIn((int) $partner->getKey(), \App\Modules\Programme\Application\MonthClosings::currentMonth()),
+            'months' => [\App\Modules\Programme\Application\MonthClosings::currentMonth(), \App\Modules\Programme\Domain\PartnerMonth::next(\App\Modules\Programme\Application\MonthClosings::currentMonth())],
             'tasks' => OfficeTask::query()
                 ->where(static fn (Builder $q): Builder => $q
                     ->where(static fn (Builder $inner): Builder => $inner->where('subject_type', $partner->getMorphClass())->where('subject_id', $partner->getKey()))

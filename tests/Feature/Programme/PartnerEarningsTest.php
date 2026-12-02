@@ -50,6 +50,8 @@ final class PartnerEarningsTest extends TestCase
     {
         $partner = $this->makePartner();
         $partner->forceFill(['level' => $level])->save();
+        // Poziom miesiąca pochodzi z zamknięcia poprzedniego miesiąca (albo decyzji Biura).
+        \App\Modules\Programme\Domain\PartnerMonth::query()->create(['partner_id' => $partner->getKey(), 'month' => '2026-12', 'level' => $level, 'protected' => false, 'level_source' => 'biuro']);
         $code = new DiscountCode(['code' => 'ANNA', 'kind' => DiscountCodeKind::Pierwszy, 'status' => DiscountCodeStatus::Aktywny]);
         $code->forceFill(['partner_id' => $partner->getKey()])->save();
         // T33: Z08 "Realna zmiana" za 549 zł; nowy T8: 10 x LIVER CARE i 30 shotów z kodem.
