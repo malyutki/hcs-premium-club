@@ -64,7 +64,11 @@ final class SafeCsv
         };
 
         // Liczby z bazy przechodzą bez zmian; tekst (także "-5" wpisane przez osobę) jest zabezpieczony.
-        if (is_string($value) || $value instanceof BackedEnum) {
+        // Liczba dziesiętna z bazy (CsvDecimal) też bez apostrofu, o ile to naprawdę tylko cyfry, minus i przecinek.
+        if ($value instanceof CsvDecimal && preg_match('/^-?\d+(,\d+)?$/', $text) === 1) {
+            return $text;
+        }
+        if (is_string($value) || $value instanceof BackedEnum || $value instanceof \Stringable) {
             return self::neutralize($text);
         }
 

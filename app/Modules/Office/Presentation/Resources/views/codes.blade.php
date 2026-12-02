@@ -44,4 +44,23 @@
     @empty
         <div class="hc-panel-notice"><p>{{ $k['pusto'] }}</p></div>
     @endforelse
+
+    <section class="hc-card hc-panel-card" id="sklep" aria-labelledby="sklep-tytul">
+        <h2 id="sklep-tytul" class="hc-h3">{{ $k['sklep_tytul'] }}</h2>
+        <p class="hc-small">{{ $k['sklep_opis'] }}</p>
+        @if ($shopCodes->isEmpty())
+            <p class="hc-small">{{ $k['sklep_pusto'] }}</p>
+        @else
+            <ul class="hc-office-list">
+                @foreach ($shopCodes as $shopCode)
+                    <li><a class="hc-link hc-office-code" href="/biuro/zamowienia?szukaj={{ rawurlencode($shopCode->code) }}">{{ $shopCode->code }}</a> <span class="hc-small">{{ strtr($k['sklep_zamowienia'], ['{liczba}' => (int) ($shopOrders[$shopCode->getKey()] ?? 0)]) }}</span></li>
+                @endforeach
+            </ul>
+        @endif
+        <form class="hc-form" method="post" action="/biuro/kody/sklep" novalidate>
+            @csrf
+            @include('office::partials.field', ['bag' => 'sklep', 'id' => 'sklep-kod', 'name' => 'kod', 'label' => $k['sklep_pole'], 'value' => old('kod'), 'attrs' => 'maxlength="32" autocapitalize="characters" spellcheck="false"'])
+            <button class="hc-btn secondary" type="submit">{{ $k['sklep_przycisk'] }}</button>
+        </form>
+    </section>
 @endsection

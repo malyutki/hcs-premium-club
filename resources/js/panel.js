@@ -145,3 +145,23 @@ if (librarySearch) {
         filter();
     });
 }
+
+// Formularze, które dopisują dane (korekta Biura, paczka cashback, faktura): drugie kliknięcie w trakcie wysyłki
+// nie wysyła ich ponownie. Po powrocie przyciskiem Wstecz formularz znów działa.
+document.querySelectorAll('form[data-submit-once]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (form.dataset.submitting === '1') {
+            event.preventDefault();
+            return;
+        }
+        form.dataset.submitting = '1';
+        form.querySelectorAll('button[type="submit"]').forEach((button) => button.setAttribute('aria-busy', 'true'));
+    });
+});
+
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-submit-once]').forEach((form) => {
+        delete form.dataset.submitting;
+        form.querySelectorAll('button[aria-busy]').forEach((button) => button.removeAttribute('aria-busy'));
+    });
+});

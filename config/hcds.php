@@ -39,5 +39,14 @@ return [
         'klinika_link' => '',
         // Ostatnia udana synchronizacja zamówień ze sklepu (ISO 8601).
         'zamowienia_kursor' => null,
+        // E-maile programu (poziom, Miesiąc Ochronny, zestawienie prowizji, komplet, ranking tygodniowy; plik 02,
+        // rozdział 16): wyłączone, dopóki Piotr nie zatwierdzi treści szablonów.
+        'emaile_programu' => false,
+        // Dzień wysyłki rankingu tygodniowego: 1 = poniedziałek ... 7 = niedziela.
+        'ranking_dzien' => 1,
+        // Data ostatniej wysyłki rankingu tygodniowego (RRRR-MM-DD), żeby nie wysłać go dwa razy tego samego dnia.
+        'ranking_wyslany' => null,
+        // Instrukcja faktury prowizyjnej w Panelu (plik 02, rozdział 7). Dane odbiorcy faktury poda Piotr.
+        'faktura_instrukcja' => "Wystaw fakturę na kwotę prowizji netto za ten miesiąc. Dane odbiorcy faktury i termin płatności przekaże Biuro HCDS. W opisie wpisz: prowizja HCDS za {miesiac}, identyfikator {identyfikator}.",
     ],
 ];

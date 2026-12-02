@@ -30,8 +30,14 @@ final class PartnerController
     {
         [$status, $search] = self::filters($request);
 
+        $partners = self::query($status, $search)->paginate(self::PER_PAGE)->withQueryString();
+
         return view('office::partners.index', [
-            'partners' => self::query($status, $search)->paginate(self::PER_PAGE)->withQueryString(),
+            'partners' => $partners,
+            // Punkty bieżącego miesiąca z księgi (plik 02, rozdział 15: lista z poziomem i punktami).
+            'points' => \App\Modules\Programme\Domain\LedgerEntry::query()->whereIn('partner_id', $partners->getCollection()->modelKeys())
+                ->where('month', \App\Modules\Programme\Application\MonthClosings::currentMonth())
+                ->groupBy('partner_id')->selectRaw('partner_id, SUM(points_tenths) AS points')->pluck('points', 'partner_id'),
             'status' => $status,
             'search' => $search,
         ]);
@@ -48,6 +54,9 @@ final class PartnerController
             'levels' => MonthClosingController::historyOf($partner),
             'levelNow' => \App\Modules\Programme\Application\MonthClosings::levelIn((int) $partner->getKey(), \App\Modules\Programme\Application\MonthClosings::currentMonth()),
             'months' => [\App\Modules\Programme\Application\MonthClosings::currentMonth(), \App\Modules\Programme\Domain\PartnerMonth::next(\App\Modules\Programme\Application\MonthClosings::currentMonth())],
+            'shopCodes' => DiscountCode::query()->where('status', DiscountCodeStatus::SklepBezKonta)->orderBy('code')->get(),
+            // Jak w ShopCodesWithoutAccount::link: zatwierdzony profil, bez wykluczenia, bez działającego i proponowanego kodu.
+            'canLinkShopCode' => $partner->profile_status === ProfileStatus::Zatwierdzony && ! $partner->excluded && $partner->activeCode() === null && $partner->pendingCode() === null,
             'tasks' => OfficeTask::query()
                 ->where(static fn (Builder $q): Builder => $q
                     ->where(static fn (Builder $inner): Builder => $inner->where('subject_type', $partner->getMorphClass())->where('subject_id', $partner->getKey()))

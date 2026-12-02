@@ -41,6 +41,21 @@
             @include('office::partials.field', $field('shop_codes') + ['hint' => $u['shop_codes_podpowiedz'], 'multiline' => true, 'rows' => 10, 'required' => false, 'attrs' => 'spellcheck="false"'])
         </section>
 
+        <section class="hc-card hc-panel-card" aria-labelledby="ust-program">
+            <h2 id="ust-program" class="hc-h3">{{ $u['program_tytul'] }}</h2>
+            <p class="hc-small" id="ust-emaile-podpowiedz">{{ $u['emaile_programu_podpowiedz'] }}</p>
+            @include('office::partials.check', ['bag' => 'ustawienia', 'id' => 'ust-emaile-programu', 'name' => 'emaile_programu', 'label' => $u['emaile_programu'], 'checked' => $errors->getBag('ustawienia')->any() ? (bool) old('emaile_programu') : (bool) $values['emaile_programu']])
+            <div class="hc-field">
+                <label for="ust-ranking-dzien">{{ $u['ranking_dzien'] }}</label>
+                <select id="ust-ranking-dzien" name="ranking_dzien">
+                    @foreach ($u['dni'] as $day => $name)
+                        <option value="{{ $day }}" @selected((string) old('ranking_dzien', $values['ranking_dzien']) === (string) $day)>{{ $name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @include('office::partials.field', $field('faktura_instrukcja') + ['hint' => $u['faktura_instrukcja_podpowiedz'], 'multiline' => true, 'rows' => 4, 'attrs' => 'maxlength="2000"'])
+        </section>
+
         <button class="hc-btn primary" type="submit">{{ $u['zapisz'] }}</button>
     </form>
 @endsection

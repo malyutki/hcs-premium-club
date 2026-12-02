@@ -10,7 +10,7 @@ use InvalidArgumentException;
 // Szablony e-maili: wiersz w email_templates (edycja w Biurze) nadpisuje tekst domyślny z resources/content/emaile.php.
 final class EmailTemplates
 {
-    public const array PLACEHOLDERS = ['imie', 'kod', 'link', 'powod', 'identyfikator'];
+    public const array PLACEHOLDERS = ['imie', 'kod', 'link', 'powod', 'identyfikator', 'poziom', 'miesiac', 'kwota', 'miejsce', 'punkty', 'punkty_rok', 'brakuje'];
 
     /** @param array<string, array{label: string, subject: string, body: string}> $defaults */
     public function __construct(private readonly array $defaults)

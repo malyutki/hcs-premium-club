@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 // GET /panel: bez sesji ekran logowania, po zalogowaniu ekran startowy (plik 02, rozdział 3 i 8).
 final class PanelController
 {
-    public function __invoke(Request $request, CodeAvailability $availability, PartnerEarnings $earnings): View
+    public function __invoke(Request $request, CodeAvailability $availability, PartnerEarnings $earnings, \App\Modules\Programme\Application\ProgrammeRanking $ranking): View
     {
         $partner = $request->user('partner');
         if (! $partner instanceof Partner) {
@@ -41,6 +41,11 @@ final class PanelController
             'codeMax' => $lengths['max'],
             'codeMessages' => self::codeMessages($lengths),
             'earnings' => $earnings->summary($partner, PartnerEarnings::currentMonth()),
+            // Miejsce w rankingu i prognoza poziomu (plik 02, rozdział 8); null poza rankingiem.
+            'standing' => $ranking->standing($partner, PartnerEarnings::currentMonth()),
+            // Komplet gabinetowy (T17): zadanie Biura istnieje, a po odhaczeniu jest wysłany.
+            'kit' => OfficeTask::query()->where('type', \App\Modules\Office\Domain\OfficeTaskType::KompletGabinetowy)
+                ->where('subject_type', $partner->getMorphClass())->where('subject_id', $partner->getKey())->latest('id')->first(),
         ]);
     }
 

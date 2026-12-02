@@ -32,6 +32,12 @@ final class EarningsController
             'months' => $months,
             'summary' => $earnings->summary($partner, $month),
             'orders' => $earnings->orders($partner, $month),
+            // Zamknięty miesiąc z prowizją: kwota do faktury, instrukcja i wgrana faktura (plik 02, rozdział 7).
+            'invoiceDue' => \App\Modules\Programme\Application\CommissionInvoices::amountDue($partner, $month),
+            'invoiceCarried' => \App\Modules\Programme\Application\CommissionInvoices::payables((int) $partner->getKey())[$month]['carried'] ?? 0,
+            'invoice' => \App\Modules\Programme\Application\CommissionInvoices::of($partner, $month),
+            'billingComplete' => \App\Modules\Programme\Application\CommissionInvoices::billingComplete($partner),
+            'instruction' => (string) app(\App\Modules\SharedKernel\Application\Settings::class)->get('faktura_instrukcja'),
         ]);
     }
 

@@ -59,6 +59,16 @@ return [
             'report' => false,
         ],
 
+        // Faktury prowizyjne Partnerów (plik 02, rozdział 7): tylko przez kontroler po zalogowaniu.
+        'rozliczenia' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/rozliczenia'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

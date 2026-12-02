@@ -54,6 +54,27 @@
                         <dt>{{ $t['dziennik']['kolumny']['kiedy'] }}</dt>
                         <dd>{{ strtr($z['utworzono'], ['{data}' => $date($task->created_at)]) }}</dd>
                     </dl>
+                    @if ($type === 'nieznana_pozycja')
+                        <p class="hc-small"><a class="hc-link" href="/biuro/katalog">{{ $z['nieznana_pozycja_link'] }}</a></p>
+                    @endif
+                    @if ($type === 'komplet_gabinetowy')
+                        <p class="hc-small">{{ $z['komplet_tekst'] }}</p>
+                    @endif
+                    @if ($type === 'paczka_cashback')
+                        @php($cashbackRequest = \App\Modules\Programme\Domain\CashbackRequest::query()->find($task->payload['cashback_request_id'] ?? 0))
+                        @if ($cashbackRequest !== null)
+                            <div class="hc-panel-instruction">
+                                <h3 class="hc-panel-mini">{{ $z['paczka'] }}</h3>
+                                <ul class="hc-office-list">
+                                    @foreach ($cashbackRequest->items as $item)
+                                        <li>{{ $item['quantity'] }} × {{ $item['name'] }}</li>
+                                    @endforeach
+                                </ul>
+                                <p class="hc-small">{{ strtr($z['paczka_wartosc'], ['{kwota}' => \App\Modules\Partners\Presentation\Support\PanelFormat::money($cashbackRequest->value_minor)]) }}</p>
+                                <p class="hc-small">{{ $z['paczka_wysylka'] }}</p>
+                            </div>
+                        @endif
+                    @endif
                     @if ($type === 'zaloz_kod_w_sklepie')
                         <div class="hc-panel-instruction">
                             <h3 class="hc-panel-mini">{{ $z['ustawienie'] }}</h3>

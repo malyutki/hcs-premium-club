@@ -69,6 +69,7 @@
                                 @endif
                             </td>
                             <td>{{ $t['poziomy'][$partner->level] ?? $partner->level }}</td>
+                            <td>{{ \App\Modules\Partners\Presentation\Support\PanelFormat::points((int) ($points[$partner->getKey()] ?? 0)) }}</td>
                             <td>{{ $partner->created_at?->timezone('Europe/Warsaw')->format('d.m.Y') }}</td>
                             <td>{{ $utm }}</td>
                         </tr>

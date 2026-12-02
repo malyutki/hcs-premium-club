@@ -47,6 +47,34 @@
                 @empty
                     <p class="hc-small">{{ $t['profil']['kod_brak'] }}</p>
                 @endforelse
+                @if ($codes->isNotEmpty())
+                    <p class="hc-small"><a class="hc-link" href="/biuro/zamowienia?szukaj={{ rawurlencode((string) $partner->identifier) }}">{{ $l['zamowienia_link'] }}</a></p>
+                @endif
+            </section>
+
+            {{-- Kod założony w sklepie przed kontem HCDS (plan etapu C, sekcja 3): powiązanie z tym Partnerem. --}}
+            <section class="hc-card hc-panel-card" id="kod-sklepu" aria-labelledby="kod-sklepu-tytul">
+                <h2 id="kod-sklepu-tytul" class="hc-h3">{{ $l['kod_sklepu'] }}</h2>
+                <p class="hc-small">{{ $l['kod_sklepu_opis'] }}</p>
+                @if ($shopCodes->isEmpty())
+                    <p class="hc-small">{{ $l['kod_sklepu_brak'] }}</p>
+                @elseif (! $canLinkShopCode)
+                    <p class="hc-small">{{ $l['kod_sklepu_niedostepny'] }}</p>
+                @else
+                    <form class="hc-form" method="post" action="/biuro/partnerzy/{{ $partner->getKey() }}/kod-sklepu" novalidate>
+                        @csrf
+                        <div class="hc-field">
+                            <label for="kod-sklepu-pole">{{ $l['kod_sklepu_pole'] }}</label>
+                            <select id="kod-sklepu-pole" name="kod">
+                                @foreach ($shopCodes as $shopCode)
+                                    <option value="{{ $shopCode->code }}" @selected(old('kod') === $shopCode->code)>{{ $shopCode->code }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @include('office::partials.check', ['bag' => 'kod_sklepu', 'id' => 'kod-sklepu-potwierdzenie', 'name' => 'potwierdzenie', 'label' => $l['kod_sklepu_potwierdzenie']])
+                        <button class="hc-btn secondary" type="submit">{{ $l['kod_sklepu_przycisk'] }}</button>
+                    </form>
+                @endif
             </section>
 
             <section class="hc-card hc-panel-card" aria-labelledby="rozliczenia-tytul">

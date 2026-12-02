@@ -194,6 +194,8 @@ final class MonthClosings
                 self::refreshLevelCopy((int) $row['partner_id']);
             }
             $this->auditLog->record($by ?? 'system', 'programme.month_closed', $closing, ['miesiac' => $month, 'uczestnicy' => count($closing->result)], $ip);
+            // E-maile o poziomie, Miesiącu Ochronnym i prowizji (wysyłka po zatwierdzeniu transakcji, gdy włączona).
+            app(ProgrammeMails::class)->afterClosing($closing);
 
             return $closing;
         }));
@@ -235,7 +237,7 @@ final class MonthClosings
             // a zamówienie zaksięgowane po zamknięciu liczy się po stawce swojego miesiąca.
             $rateMonth = $entry->rateMonth();
             $levels[$rateMonth] ??= self::levelIn($partnerId, $rateMonth)['level'];
-            $rate = (int) ($products->get($entry->product_id)?->getAttribute(Level::RATE_COLUMNS[$levels[$rateMonth]]) ?? 0);
+            $rate = $entry->rateBp($levels[$rateMonth], $products->get($entry->product_id));
             $commission += Money::percentOf($entry->net_minor, $rate);
             $eligible += Money::percentOf($entry->cashback_eligible_net_minor, $rate);
         }

@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\BillingController;
+use App\Modules\Partners\Presentation\Http\Controllers\Panel\CashbackController;
+use App\Modules\Partners\Presentation\Http\Controllers\Panel\InvoiceController;
+use App\Modules\Partners\Presentation\Http\Controllers\Panel\RankingController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\ClinicController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\DiscountCodeController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\DocumentController;
@@ -64,6 +67,11 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Authen
                 Route::get('/dokumenty', [DocumentController::class, 'index'])->name('dokumenty');
                 Route::get('/klinika', ClinicController::class)->name('klinika');
                 Route::get('/zamowienia', EarningsController::class)->name('zamowienia');
+                Route::get('/ranking', RankingController::class)->name('ranking');
+                Route::get('/cashback', [CashbackController::class, 'show'])->name('cashback');
+                Route::post('/cashback', [CashbackController::class, 'store'])->middleware('throttle:10,1')->name('cashback.zamow');
+                Route::get('/faktura/{month}', [InvoiceController::class, 'download'])->where('month', '\d{4}-(0[1-9]|1[0-2])')->name('faktura');
+                Route::post('/faktura/{month}', [InvoiceController::class, 'store'])->where('month', '\d{4}-(0[1-9]|1[0-2])')->middleware('throttle:10,1')->name('faktura.wgraj');
                 Route::get('/biblioteka', [LibraryController::class, 'index'])->name('biblioteka');
                 Route::get('/biblioteka/{product}', [LibraryController::class, 'show'])->where('product', '[a-z0-9-]+')->name('biblioteka.produkt');
                 Route::get('/biblioteka/{product}/{kind}', [LibraryController::class, 'download'])->where('product', '[a-z0-9-]+')->name('biblioteka.plik');

@@ -12,11 +12,12 @@ final class EmailTemplatesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_defaults_cover_the_eight_stage_b_emails_in_plain_wording(): void
+    public function test_defaults_cover_stage_b_and_programme_emails_in_plain_wording(): void
     {
         $templates = $this->app->make(EmailTemplates::class);
 
-        self::assertSame(['potwierdz_adres', 'kod_dziala', 'popraw_kod', 'uzupelnienie', 'odzyskiwanie_hasla', 'biuro_nowy_profil', 'biuro_kod_logowania', 'masz_juz_konto'], $templates->keys());
+        self::assertSame(['potwierdz_adres', 'kod_dziala', 'popraw_kod', 'uzupelnienie', 'odzyskiwanie_hasla', 'biuro_nowy_profil', 'biuro_kod_logowania', 'masz_juz_konto',
+            'poziom_na_miesiac', 'miesiac_ochronny', 'zestawienie_prowizji', 'komplet_gabinetowy', 'ranking_tygodniowy'], $templates->keys());
         foreach ($templates->keys() as $key) {
             $template = $templates->get($key);
             $text = $templates->label($key) . "\n" . $template['subject'] . "\n" . $template['body'];

@@ -13,4 +13,6 @@ enum OfficeTaskType: string
     case NieznanaPozycja = 'nieznana_pozycja';
     // Trzeci miesiąc z rzędu powyżej Registered Partner (plik 02, rozdział 6; T17): wyślij komplet gabinetowy, jednorazowo.
     case KompletGabinetowy = 'komplet_gabinetowy';
+    // Paczka cashback wybrana przez Partnera w Panelu (plik 02, rozdział 7): odhaczenie oznacza wysyłkę.
+    case PaczkaCashback = 'paczka_cashback';
 }

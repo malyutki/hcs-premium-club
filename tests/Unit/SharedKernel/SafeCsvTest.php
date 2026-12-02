@@ -72,4 +72,13 @@ final class SafeCsvTest extends TestCase
 
         self::assertSame("\xEF\xBB\xBFx\r\n'@y\r\n", stream_get_contents($handle));
     }
+
+    public function test_decimals_from_the_database_stay_numbers_also_when_negative(): void
+    {
+        self::assertSame('-12,34', SafeCsv::cell(\App\Modules\SharedKernel\Infrastructure\Csv\CsvDecimal::fromInt(-1234, 2)));
+        self::assertSame('-3,5', SafeCsv::cell(\App\Modules\SharedKernel\Infrastructure\Csv\CsvDecimal::fromInt(-35, 1)));
+        self::assertSame('402,75', SafeCsv::cell(\App\Modules\SharedKernel\Infrastructure\Csv\CsvDecimal::fromInt(40275, 2)));
+        // Ten sam tekst wpisany przez osobę nadal dostaje apostrof.
+        self::assertSame("'-12,34", SafeCsv::cell('-12,34'));
+    }
 }

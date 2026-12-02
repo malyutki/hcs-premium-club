@@ -52,14 +52,16 @@
                     </tr>
                 </thead>
                 @foreach ($orders as $order)
-                    <tbody class="{{ $order['reversal'] ? 'is-reversal' : '' }}">
+                    <tbody class="{{ $order['reversal'] ? 'is-reversal' : ($order['correction'] ? 'is-correction' : '') }}">
                         @foreach ($order['lines'] as $index => $line)
                             <tr>
                                 @if ($index === 0)
-                                    <td rowspan="{{ count($order['lines']) }}">{{ $order['date']->format('d.m.Y') }}@if ($order['reversal'])<br><span class="hc-small">{{ $z['zwrot'] }}</span>@endif</td>
+                                    <td rowspan="{{ count($order['lines']) }}">{{ $order['date']->format('d.m.Y') }}@if ($order['reversal'])<br><span class="hc-small">{{ $z['zwrot'] }}</span>@elseif ($order['correction'])<br><span class="hc-small">{{ $z['korekta'] }}</span>@endif</td>
                                 @endif
                                 <td>
-                                    @if ($line['bundle'] !== null)
+                                    @if ($line['quantity'] === null)
+                                        {{ $line['product'] }}@if (filled($order['note']))<br><span class="hc-small">{{ $order['note'] }}</span>@endif
+                                    @elseif ($line['bundle'] !== null)
                                         <span class="hc-small">{{ $line['quantity'] }} × {{ $bundleName($line['bundle']) }}:</span><br>{{ $line['product'] }}
                                     @else
                                         {{ $line['quantity'] }} × {{ $line['product'] }}
@@ -84,4 +86,51 @@
         </div>
     @endif
     <p class="hc-small">{{ $z['uwaga'] }}</p>
+
+    @if ($invoiceDue !== null)
+        @php
+            $f = $t['faktura'];
+            $failed = $errors->getBag('faktura')->first('faktura');
+            $date = static fn ($value): string => $value?->timezone('Europe/Warsaw')->format('d.m.Y') ?? '';
+        @endphp
+        <section class="hc-card hc-panel-card hc-invoice" id="faktura" aria-labelledby="faktura-tytul">
+            <h2 id="faktura-tytul" class="hc-h3">{{ strtr($f['tytul'], ['{miesiac}' => $monthName($month)]) }}</h2>
+            @if ($invoiceDue <= 0)
+                <p>{{ $f['bez_prowizji'] }}</p>
+            @else
+                <p class="hc-panel-value">{{ PanelFormat::money($invoiceDue) }} <span class="hc-small">{{ strtr($f['kwota'], ['{kwota}' => PanelFormat::money($invoiceDue)]) }}</span></p>
+                @if ($invoiceCarried < 0)
+                    <p class="hc-small">{{ strtr($f['pomniejszona'], ['{kwota}' => PanelFormat::money(-$invoiceCarried)]) }}</p>
+                @endif
+                <div class="hc-panel-instruction">
+                    <h3 class="hc-panel-mini">{{ $f['instrukcja'] }}</h3>
+                    <p>{{ strtr($instruction, ['{miesiac}' => $monthName($month), '{identyfikator}' => (string) $partner->identifier, '{kwota}' => PanelFormat::money($invoiceDue)]) }}</p>
+                </div>
+                @if ($invoice !== null)
+                    <p><span class="hc-badge">{{ strtr($f['stan'][$invoice->status] ?? $invoice->status, ['{data}' => $date($invoice->status === 'oplacona' ? $invoice->paid_at : ($invoice->status === 'przyjeta' ? $invoice->accepted_at : $invoice->uploaded_at))]) }}</span></p>
+                    @if ($invoice->status === 'do_poprawy' && filled($invoice->office_note))
+                        <p><strong>{{ $f['uwaga_biura'] }}</strong> {{ $invoice->office_note }}</p>
+                    @endif
+                    <p><a class="hc-link" href="/panel/faktura/{{ $month }}">{{ $f['pobierz'] }}</a></p>
+                @endif
+                @if ($invoice === null || $invoice->replaceable())
+                    @if (! $billingComplete)
+                        <p class="hc-panel-notice">{{ $f['brak_danych'] }} <a class="hc-link" href="/panel/rozliczenia">{{ $f['brak_danych_link'] }}</a></p>
+                    @else
+                        <form class="hc-form" method="post" action="/panel/faktura/{{ $month }}" enctype="multipart/form-data" novalidate data-submit-once>
+                            @csrf
+                            <div class="hc-field">
+                                <label for="faktura-plik">{{ $f['pole'] }}</label>
+                                <input id="faktura-plik" name="faktura" type="file" accept="application/pdf,.pdf" required @if ($failed) aria-invalid="true" aria-describedby="faktura-blad" autofocus @endif>
+                                @if ($failed)
+                                    <p class="hc-error" id="faktura-blad">@icon('circle-alert')<span>{{ $failed }}</span></p>
+                                @endif
+                            </div>
+                            <button class="hc-btn" type="submit">{{ $invoice === null ? $f['wgraj'] : $f['wgraj_ponownie'] }}</button>
+                        </form>
+                    @endif
+                @endif
+            @endif
+        </section>
+    @endif
 @endsection

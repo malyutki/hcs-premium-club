@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\SharedKernel\Application;
 
 use App\Modules\SharedKernel\Domain\Setting;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 // Ustawienia Biura: wiersz w tabeli settings nadpisuje wartość domyślną z config/hcds.php (klucz settings).
@@ -50,6 +51,28 @@ final class Settings
         $this->assertKnown($key);
         Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         $this->stored = null;
+    }
+
+    /**
+     * Atomowe "zajęcie" wartości: zapisuje ją i zwraca true tylko wtedy, gdy zapisana wartość była inna. Dwa równoczesne
+     * wywołania z tą samą wartością: tylko jedno dostaje true (np. jednorazowa wysyłka w danym tygodniu).
+     */
+    public function claim(string $key, mixed $value): bool
+    {
+        $this->assertKnown($key);
+        $claimed = DB::transaction(static function () use ($key, $value): bool {
+            DB::table('settings')->insertOrIgnore(['key' => $key, 'value' => null, 'created_at' => now(), 'updated_at' => now()]);
+            $row = Setting::query()->whereKey($key)->lockForUpdate()->firstOrFail();
+            if ($row->value === $value) {
+                return false;
+            }
+            $row->forceFill(['value' => $value])->save();
+
+            return true;
+        });
+        $this->stored = null;
+
+        return $claimed;
     }
 
     // Powrót do wartości domyślnej.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Programme\Application;
 
+use App\Modules\Knowledge\Domain\CatalogProduct;
 use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Office\Domain\OfficeTaskType;
 use App\Modules\Partners\Domain\DiscountCode;
@@ -262,8 +263,9 @@ final class SyncShopOrders
             $partnerId = DiscountCode::query()->whereKey($order->discount_code_id)->value('partner_id');
             $paidMonth = LedgerEntry::monthOf($order->paid_at);
             [$month, $note] = self::openMonth($paidMonth);
+            $products = CatalogProduct::query()->whereIn('id', array_map(static fn (LineFact $fact): int => $fact->productId, $facts))->get()->keyBy('id');
 
-            return collect($facts)->map(static fn (LineFact $fact): LedgerEntry => LedgerEntry::query()->create([
+            return collect($facts)->map(static fn (LineFact $fact): LedgerEntry => LedgerEntry::query()->create(LedgerEntry::ratesOf($products->get($fact->productId)) + [
                 'partner_id' => $partnerId,
                 'discount_code_id' => $order->discount_code_id,
                 'shop_order_line_id' => $line->getKey(),
@@ -287,7 +289,8 @@ final class SyncShopOrders
 
         return DB::transaction(static function () use ($booked, $month, $note): int {
             foreach ($booked as $entry) {
-                LedgerEntry::query()->create([
+                // Zwrot cofa po stawkach z naliczenia (także gdy katalog zmienił się w międzyczasie).
+                LedgerEntry::query()->create($entry->rates() + [
                     'partner_id' => $entry->partner_id,
                     'discount_code_id' => $entry->discount_code_id,
                     'shop_order_line_id' => $entry->shop_order_line_id,
@@ -344,7 +347,12 @@ final class SyncShopOrders
         foreach ($entries as $entry) {
             $update = ['partner_id' => $partnerId];
             if (\App\Modules\Programme\Domain\MonthClosing::isClosed($entry->month)) {
-                $update += ['rate_month' => $entry->rateMonth(), 'month' => MonthClosings::currentMonth(), 'note' => "po zamknięciu {$entry->month}"];
+                // Korekta Biura zachowuje powód (widzi go Partner); dopisek o zamkniętym miesiącu idzie na koniec.
+                $marker = "po zamknięciu {$entry->month}";
+                $note = $entry->reason === LedgerEntry::REASON_CORRECTION && filled($entry->note)
+                    ? mb_substr((string) $entry->note, 0, 500 - mb_strlen($marker) - 3) . " ({$marker})"
+                    : $marker;
+                $update += ['rate_month' => $entry->rateMonth(), 'month' => MonthClosings::currentMonth(), 'note' => $note];
             }
             $entry->forceFill($update)->save();
             $moved++;

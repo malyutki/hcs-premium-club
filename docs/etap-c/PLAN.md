@@ -46,7 +46,7 @@ Poza etapem C: Trudne Przypadki (tylko karta), automatyczne zakładanie kodów w
 |:--|:--|:--|
 | 1 | C1-C3, karta Trudne Przypadki (jest od etapu B), Biblioteka korzysta z istniejących „Dokumentów programu” (`ProgramDocumentSlot`) zamiast budować je od nowa. | teraz |
 | 2 | C4-C6: katalog, PR sklepu (rabat na pozycji i endpoint), synchronizacja, księga, podgląd zamówień w Biurze. | przed końcem grudnia |
-| 3 | C7-C9: zamknięcie miesiąca, Panel z punktami, rankingiem i prowizją, rozliczenia. | przed 01.01.2027 |
+| 3 | C7-C9: zamknięcie miesiąca, Panel z punktami, rankingiem i prowizją, rozliczenia. | zrobione 02.12.2026 (podgląd); pierwsze prawdziwe zamknięcie 01.01.2027 |
 | 4 | C10-C12: czekają na treści, skrzynkę i wzór od Piotra. | później |
 
 ## 3. Dane (nowe tabele)
@@ -61,12 +61,12 @@ Poza etapem C: Trudne Przypadki (tylko karta), automatyczne zakładanie kodów w
 | `clinic_episodes` | id, number, title, held_on, video_id (YouTube, nullable), published |
 | `shop_orders` | id, shop_order_id (unikalny), discount_code_id (kod HCDS), partner_id (nullable: kod bez konta), placed_at, paid_at, refunded_at, cancelled_at, synced_at. Bez kopii surowej odpowiedzi. |
 | `shop_order_lines` | id, shop_order_id, shop_line_id (unikalny), kind (`product`, `bundle`), reference, quantity, gross_minor, discount_minor |
-| `partner_ledger` | id, partner_id, shop_order_line_id (nullable), month (`YYYY-MM`), product_id (składnik albo produkt), points_tenths, net_minor, cashback_eligible_net_minor, d3_packages, reason (`order`, `refund`, `correction`, `late`), created_by; unikalne (shop_order_line_id, product_id, reason). Same fakty, bez prowizji. |
+| `partner_ledger` | id, partner_id, shop_order_line_id (nullable), month (`YYYY-MM`), product_id (składnik albo produkt), points_tenths, net_minor, cashback_eligible_net_minor, d3_packages, reason (`order`, `refund`, `correction`, `late`), created_by; unikalne (shop_order_line_id, product_id, reason); shop_order_id (korekta Biura przy zamówieniu), rate_month (miesiąc poziomu do stawki), rate_bp_registered/active/clinical/elite (stawki produktu zamrożone w chwili zapisu: zmiana katalogu działa od następnego zamówienia, zwrot kopiuje stawki naliczenia), operation_token (jednorazowy token formularza korekty). Same fakty, prowizja liczona ze stawek na wpisie. |
 | `partner_months` | partner_id, month, level (jedyne źródło poziomu; `partners.level` to tylko kopia), protected (Miesiąc Ochronny), level_source (`auto`, `office`), points_tenths, net_minor, d3_packages, rank, commission_minor i cashback_minor (ustalone przy zamknięciu), closed_at |
 | `month_closings` | month, status (`podglad`, `zatwierdzony`), computed_at, approved_by, ties (json) |
 | `level_history` | partner_id, month, from_level, to_level, reason, actor |
-| `commission_invoices` | partner_id, month, path, status (`wgrana`, `przyjeta`, `oplacona`), amounts |
-| `cashback_requests` | partner_id, month, value_minor, items (json), status |
+| `commission_invoices` | partner_id (nullable po usunięciu konta), partner_month_id (unikalny: jedna faktura na rozliczenie miesiąca), month, amount_minor (kwota do faktury w chwili wgrania), path, original_name, status (`wgrana`, `do_poprawy`, `przyjeta`, `oplacona`), office_note, daty i osoby decyzji |
+| `cashback_requests` | partner_id, value_minor, items (json: produkt, ilość, cena katalogowa brutto), status (`zlozona`, `wyslana`, `odrzucona`), office_note, operation_token (jednorazowy token formularza) |
 | `consultations` | partner_id, subject, body, attachments (json), confirmed_no_personal_data_at, status (`wyslana`, `zamknieta`), month |
 
 Kody: `discount_codes` dostaje stan `sklep_bez_konta` i `partner_id = null` dla kodów, które Biuro założyło w sklepie przed kontem HCDS (MIRELLA, ZDROWOMYSLE, PODSTAWYPODSTAW). Takie kody od razu idą do synchronizacji. Akcja Biura „powiąż istniejący kod z Partnerem” pomija sprawdzenie zajętości (T28) i przenosi zamówienia na konto.
@@ -171,8 +171,22 @@ Pozostałe przypadki bez zmian w wyniku. Przypisanie do części planu:
 | Komplet gabinetowy: jednorazowo czy co trzy miesiące. | Jednorazowo. |
 | Punkty trzech dietetyczek sprzed założenia konta HCDS: czy liczą się do rankingu i poziomu. | Tak, od 01.12. |
 | Wpis po zwrocie do zamkniętego miesiąca. | Do bieżącego miesiąca, powód „po zamknięciu”. |
-| Cashback: saldo „do wykorzystania” (kiedy przybywa, czy wygasa), wysyłka płacona przez Partnera poza Elite Authority, miesiąc z ujemną prowizją po zwrotach. | Saldo po przyjęciu faktury, bez wygasania; ujemny miesiąc przechodzi na kolejny. |
+| Cashback: saldo „do wykorzystania” (kiedy przybywa, czy wygasa), wysyłka płacona przez Partnera poza Elite Authority, miesiąc z ujemną prowizją po zwrotach. | Cashback miesiąca trafia do salda po przyjęciu faktury za ten miesiąc, bez wygasania. Miesiąc bez kwoty do faktury (prowizja 0 albo zjedzona przez zwroty): cashback od razu w saldzie. Ujemny cashback zmniejsza saldo od razu. |
+| Ujemna prowizja miesiąca (zwroty po zamknięciu). | Przechodzi na kolejne miesiące i pomniejsza kwotę do faktury (Panel i Biuro pokazują kwotę po odjęciu, CSV ma kolumnę „Do faktury”). |
+| Instrukcja wystawienia faktury prowizyjnej (dane odbiorcy, termin płatności). | Tekst roboczy w Panelu: „Dane odbiorcy faktury i termin płatności przekaże Biuro HCDS”. |
+| E-maile programu: poziom na miesiąc, zestawienie prowizji, ranking tygodniowy, komplet gabinetowy. | Szablony robocze w Biurze, wysyłka domyślnie wyłączona; Biuro włącza ją w Ustawieniach po akceptacji treści. |
 | Konto zamknięte albo wykluczone a zamówienia na jego kod. | Zapisane bez naliczeń. |
+
+## 7a. Odłożone po przeglądzie iteracji 3
+
+| Sprawa | Dlaczego później |
+|:--|:--|
+| E-maile zamknięcia kolejkowane w transakcji zamknięcia (outbox). | E-maile programu są wyłączone do akceptacji treści; outbox w iteracji 4. |
+| Dane do faktury w CSV z chwili wystawienia faktury (dziś bieżące dane Partnera). | Faktura PDF ma dane z chwili wystawienia; do ustalenia z księgowością. |
+| Jedna korekta Biura z punktami i prowizją dla różnych produktów. | Dziś dwie korekty zamiast jednej mieszanej. |
+| Reguła netto dla poziomu Active Specialist (sprzed iteracji 3). | Do potwierdzenia przez Piotra. |
+| Prognoza poziomu przy nierozstrzygniętym remisie. | Prognoza jest opisana jako wstępna. |
+| Drobne sprawy z przeglądu (P3): ułamkowe ilości w formularzu cashbacku, linia granicy Clinical w rankingu przy osobach chronionych, podpowiedzi i etykiety w Katalogu. | Bez wpływu na kwoty; w kolejnej iteracji. |
 
 ## 8. Wdrożenie
 

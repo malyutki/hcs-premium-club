@@ -71,16 +71,19 @@ final class PartnerEarnings
     /**
      * Zamówienia miesiąca: każde zamówienie z pozycjami (produkty i składniki zestawów), zwroty osobno.
      *
-     * @return list<array{date: CarbonImmutable, reversal: bool, lines: list<array{product: string, quantity: int, bundle: string|null, points_tenths: int, net_minor: int, commission_minor: int}>, points_tenths: int, net_minor: int, commission_minor: int}>
+     * @return list<array{date: CarbonImmutable, reversal: bool, correction: bool, note: string|null, lines: list<array{product: string, quantity: int|null, bundle: string|null, points_tenths: int, net_minor: int, commission_minor: int}>, points_tenths: int, net_minor: int, commission_minor: int}>
      */
     public function orders(Partner $partner, string $month): array
     {
         $groups = [];
         foreach ($this->rows($partner, $month) as $row) {
-            $key = $row['order_id'] . '|' . $row['reason'];
+            // Każda korekta Biura osobno (z powodem); zamówienie i jego zwrot jako dwie grupy.
+            $key = $row['reason'] === LedgerEntry::REASON_CORRECTION ? 'k' . $row['entry_id'] : $row['order_id'] . '|' . $row['reason'];
             $groups[$key] ??= [
                 'date' => $row['date'],
                 'reversal' => $row['reason'] === LedgerEntry::REASON_REVERSAL,
+                'correction' => $row['reason'] === LedgerEntry::REASON_CORRECTION,
+                'note' => $row['note'],
                 'lines' => [],
                 'points_tenths' => 0,
                 'net_minor' => 0,
@@ -119,17 +122,19 @@ final class PartnerEarnings
         return null;
     }
 
-    /** @return list<array{order_id: int, line_id: int, reason: string, date: CarbonImmutable, bundle: string|null, quantity: int, product: string, points_tenths: int, net_minor: int, commission_minor: int}> */
+    /** @return list<array{entry_id: int, order_id: int|null, reason: string, note: string|null, date: CarbonImmutable, bundle: string|null, quantity: int|null, product: string, points_tenths: int, net_minor: int, commission_minor: int}> */
     private function rows(Partner $partner, string $month): array
     {
-        // Stawka według poziomu w miesiącu opłacenia zamówienia (rate_month wpisu), jak w zamknięciu miesiąca.
+        // Stawka według poziomu w miesiącu opłacenia zamówienia (rate_month wpisu) i stawek zapisanych na wpisie
+        // w chwili naliczenia, jak w zamknięciu miesiąca.
+        // Korekty Biura nie mają pozycji zamówienia: zamówienie (jeśli jest) z partner_ledger.shop_order_id.
         $levels = [];
         $entries = LedgerEntry::query()
             ->where('partner_id', $partner->getKey())
             ->where('month', $month)
-            ->whereNotNull('shop_order_line_id')
-            ->join('shop_order_lines', 'shop_order_lines.id', '=', 'partner_ledger.shop_order_line_id')
-            ->join('shop_orders', 'shop_orders.id', '=', 'shop_order_lines.shop_order_id')
+            ->where(static fn ($query) => $query->whereNotNull('shop_order_line_id')->orWhere('reason', LedgerEntry::REASON_CORRECTION))
+            ->leftJoin('shop_order_lines', 'shop_order_lines.id', '=', 'partner_ledger.shop_order_line_id')
+            ->leftJoin('shop_orders', static fn ($join) => $join->on('shop_orders.id', '=', 'shop_order_lines.shop_order_id')->orOn('shop_orders.id', '=', 'partner_ledger.shop_order_id'))
             ->orderBy('partner_ledger.id')
             ->get([
                 'partner_ledger.*',
@@ -148,18 +153,23 @@ final class PartnerEarnings
             $product = $products->get($entry->product_id);
             $rateMonth = $entry->rateMonth();
             $levels[$rateMonth] ??= MonthClosings::levelIn((int) $partner->getKey(), $rateMonth)['level'];
-            $rate = (int) ($product?->getAttribute(\App\Modules\Programme\Domain\Level::RATE_COLUMNS[$levels[$rateMonth]]) ?? 0);
+            $rate = $entry->rateBp($levels[$rateMonth], $product);
+            $correction = $entry->reason === LedgerEntry::REASON_CORRECTION;
             $reversal = $entry->reason === LedgerEntry::REASON_REVERSAL;
             $events = array_filter([$entry->getAttribute('order_cancelled_at'), $entry->getAttribute('order_refunded_at')]);
-            $date = CarbonImmutable::parse($reversal && $events !== [] ? min($events) : $entry->getAttribute('order_paid_at'))->setTimezone(self::TIMEZONE);
+            $date = $correction
+                ? CarbonImmutable::instance($entry->created_at)
+                : CarbonImmutable::parse($reversal && $events !== [] ? min($events) : $entry->getAttribute('order_paid_at'));
+            $orderId = $entry->getAttribute('order_id');
             $rows[] = [
-                'order_id' => (int) $entry->getAttribute('order_id'),
-                'line_id' => (int) $entry->shop_order_line_id,
+                'entry_id' => (int) $entry->id,
+                'order_id' => $orderId === null ? null : (int) $orderId,
                 'reason' => $entry->reason,
-                'date' => $date,
+                'note' => $correction ? (string) $entry->getAttribute('note') : null,
+                'date' => $date->setTimezone(self::TIMEZONE),
                 'bundle' => $entry->getAttribute('line_kind') === 'bundle' ? (string) $entry->getAttribute('line_reference') : null,
-                // Sztuki pozycji: produktu albo zestawów (składnika zestawu nie liczymy osobno).
-                'quantity' => (int) $entry->getAttribute('line_quantity'),
+                // Sztuki pozycji: produktu albo zestawów (składnika zestawu nie liczymy osobno); korekta bez sztuk.
+                'quantity' => $correction ? null : (int) $entry->getAttribute('line_quantity'),
                 'product' => $product?->name ?? '?',
                 'points_tenths' => $entry->points_tenths,
                 'net_minor' => $entry->net_minor,

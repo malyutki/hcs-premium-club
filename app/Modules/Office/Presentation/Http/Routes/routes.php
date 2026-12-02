@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Modules\Office\Presentation\Http\Controllers\AuditLogController;
+use App\Modules\Office\Presentation\Http\Controllers\CatalogController;
+use App\Modules\Office\Presentation\Http\Controllers\OrderController;
+use App\Modules\Office\Presentation\Http\Controllers\SettlementController;
 use App\Modules\Office\Presentation\Http\Controllers\ClinicController;
 use App\Modules\Office\Presentation\Http\Controllers\DashboardController;
 use App\Modules\Office\Presentation\Http\Controllers\DiscountCodeController;
@@ -46,6 +49,8 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
             Route::get('/kody', [DiscountCodeController::class, 'index'])->name('kody');
             Route::post('/kody/{code}/zatwierdz', [DiscountCodeController::class, 'approve'])->whereNumber('code')->name('kody.zatwierdz');
             Route::post('/kody/{code}/popraw', [DiscountCodeController::class, 'sendBack'])->whereNumber('code')->name('kody.popraw');
+            Route::post('/kody/sklep', [DiscountCodeController::class, 'registerShop'])->name('kody.sklep');
+            Route::post('/partnerzy/{partner}/kod-sklepu', [DiscountCodeController::class, 'linkShop'])->whereNumber('partner')->name('partnerzy.kod_sklepu');
 
             Route::get('/zadania', [TaskController::class, 'index'])->name('zadania');
             Route::post('/zadania/{task}/wykonane', [TaskController::class, 'complete'])->whereNumber('task')->name('zadania.wykonane');
@@ -73,6 +78,27 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
             Route::post('/zamkniecie/{month}/remis', [MonthClosingController::class, 'resolve'])->where('month', '\d{4}-\d{2}')->name('zamkniecie.remis');
             Route::post('/zamkniecie/{month}/zastosuj', [MonthClosingController::class, 'apply'])->where('month', '\d{4}-\d{2}')->name('zamkniecie.zastosuj');
             Route::post('/partnerzy/{partner}/poziom', [MonthClosingController::class, 'changeLevel'])->whereNumber('partner')->name('partnerzy.poziom');
+
+            Route::get('/zamowienia', [OrderController::class, 'index'])->name('zamowienia');
+            Route::post('/zamowienia/synchronizuj', [OrderController::class, 'sync'])->middleware('throttle:6,1')->name('zamowienia.synchronizuj');
+            Route::get('/zamowienia/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('zamowienia.karta');
+            Route::post('/zamowienia/{order}/korekta', [OrderController::class, 'correct'])->whereNumber('order')->name('zamowienia.korekta');
+
+            Route::get('/katalog', [CatalogController::class, 'index'])->name('katalog');
+            Route::get('/katalog/produkt', [CatalogController::class, 'product'])->name('katalog.nowy');
+            Route::post('/katalog/produkt', [CatalogController::class, 'saveProduct'])->name('katalog.dodaj');
+            Route::get('/katalog/produkt/{product}', [CatalogController::class, 'product'])->whereNumber('product')->name('katalog.produkt');
+            Route::post('/katalog/produkt/{product}', [CatalogController::class, 'saveProduct'])->whereNumber('product')->name('katalog.zapisz');
+            Route::get('/katalog/zestaw', [CatalogController::class, 'bundle'])->name('katalog.zestaw');
+            Route::post('/katalog/zestaw', [CatalogController::class, 'saveBundle'])->name('katalog.zestaw.zapisz');
+
+            Route::get('/rozliczenia', [SettlementController::class, 'index'])->name('rozliczenia');
+            Route::post('/rozliczenia/eksport', [SettlementController::class, 'export'])->name('rozliczenia.eksport');
+            Route::get('/rozliczenia/faktura/{invoice}', [SettlementController::class, 'download'])->whereNumber('invoice')->name('rozliczenia.faktura');
+            Route::post('/rozliczenia/faktura/{invoice}/przyjmij', [SettlementController::class, 'accept'])->whereNumber('invoice')->name('rozliczenia.przyjmij');
+            Route::post('/rozliczenia/faktura/{invoice}/popraw', [SettlementController::class, 'sendBack'])->whereNumber('invoice')->name('rozliczenia.popraw');
+            Route::post('/rozliczenia/faktura/{invoice}/oplacona', [SettlementController::class, 'paid'])->whereNumber('invoice')->name('rozliczenia.oplacona');
+            Route::post('/rozliczenia/cashback/{cashbackRequest}/odrzuc', [SettlementController::class, 'rejectCashback'])->whereNumber('cashbackRequest')->name('rozliczenia.cashback.odrzuc');
 
             Route::get('/biblioteka', [LibraryController::class, 'index'])->name('biblioteka');
             Route::get('/biblioteka/{product}', [LibraryController::class, 'show'])->where('product', '[a-z0-9-]+')->name('biblioteka.produkt');

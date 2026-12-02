@@ -54,6 +54,20 @@ final class ShopOrder extends Model
         return $this->belongsTo(DiscountCode::class);
     }
 
+    /** @return HasMany<LedgerEntry, $this> korekty Biura przy tym zamówieniu */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(LedgerEntry::class, 'shop_order_id')->where('reason', LedgerEntry::REASON_CORRECTION)->orderBy('id');
+    }
+
+    // Partner kodu (null: kod sklepu bez konta albo konto usunięte).
+    public function partnerId(): ?int
+    {
+        $id = DiscountCode::query()->whereKey($this->discount_code_id)->value('partner_id');
+
+        return $id === null ? null : (int) $id;
+    }
+
     // Pierwsze zdarzenie, które cofa zamówienie (anulowanie albo zwrot płatności).
     public function reversedAt(): ?\Carbon\CarbonImmutable
     {

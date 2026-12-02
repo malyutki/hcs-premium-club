@@ -40,7 +40,7 @@ final class OfficeContentTest extends TestCase
         foreach (['Potwierdź adres', 'Twój kod działa', 'Popraw swój kod', 'Potrzebujemy uzupełnienia', 'Odzyskiwanie hasła', 'Powiadomienie Biura o nowym profilu', 'Kod logowania Biura', 'Masz już konto'] as $label) {
             $response->assertSee($label);
         }
-        self::assertCount(8, app(EmailTemplates::class)->keys());
+        self::assertCount(13, app(EmailTemplates::class)->keys());
 
         $this->office('GET', '/biuro/szablony/kod_dziala')->assertOk()
             ->assertSee('{imie}')->assertSee('{kod}')->assertSee('{link}')->assertSee('{powod}')->assertSee('{identyfikator}')

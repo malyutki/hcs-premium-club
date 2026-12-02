@@ -47,7 +47,12 @@ final class CompleteOfficeTask
                 OfficeTaskType::ZalozKodWSklepie => $this->codeCreatedInShop($locked),
                 OfficeTaskType::WylaczKodWSklepie => $this->codeRemovedFromShop($locked),
                 OfficeTaskType::ProsbaOUsuniecie, OfficeTaskType::NieznanaPozycja, OfficeTaskType::KompletGabinetowy => self::DONE,
+                // Paczka cashback: odhaczenie oznacza wysyłkę (odrzucona paczka ma już anulowane zadanie).
+                OfficeTaskType::PaczkaCashback => \App\Modules\Programme\Application\Cashback::markSent($locked, $by) ? self::DONE : self::ALREADY_DONE,
             };
+            if ($result === self::ALREADY_DONE) {
+                return $result;
+            }
             if ($result === self::STALE) {
                 return $result;
             }
@@ -60,6 +65,10 @@ final class CompleteOfficeTask
 
             if ($result === self::CODE_ACTIVE) {
                 $this->activate($locked, $by, $ip);
+            }
+            if ($locked->type === OfficeTaskType::KompletGabinetowy && $locked->subject instanceof Partner) {
+                // E-mail "Komplet gabinetowy w drodze" (plik 02, rozdział 16), gdy Biuro włączy e-maile programu.
+                app(\App\Modules\Programme\Application\ProgrammeMails::class)->kitSent($locked->subject);
             }
 
             return $result;

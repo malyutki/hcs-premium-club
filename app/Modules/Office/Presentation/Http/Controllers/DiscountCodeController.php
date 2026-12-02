@@ -31,7 +31,46 @@ final class DiscountCodeController
             ->orderBy('id')
             ->get();
 
-        return view('office::codes', ['codes' => $codes]);
+        return view('office::codes', [
+            'codes' => $codes,
+            // Kody założone w sklepie przed kontem HCDS (plan etapu C, sekcja 3): zamówienia już się synchronizują.
+            'shopCodes' => DiscountCode::query()->where('status', DiscountCodeStatus::SklepBezKonta)->orderBy('code')->get(),
+            'shopOrders' => \App\Modules\Programme\Domain\ShopOrder::query()->whereIn('discount_code_id', DiscountCode::query()->where('status', DiscountCodeStatus::SklepBezKonta)->select('id'))
+                ->groupBy('discount_code_id')->selectRaw('discount_code_id, COUNT(*) AS liczba')->pluck('liczba', 'discount_code_id'),
+        ]);
+    }
+
+    // POST /biuro/kody/sklep: kod założony w sklepie bez konta HCDS (jak polecenie hcds:kod-sklepu).
+    public function registerShop(Request $request, \App\Modules\Programme\Application\ShopCodesWithoutAccount $codes): RedirectResponse
+    {
+        $validator = Validator::make($request->only('kod'), ['kod' => ['required', 'string', 'max:32']], ProfileController::messages());
+        if ($validator->fails()) {
+            return redirect('/biuro/kody#sklep')->withErrors($validator, 'sklep')->withInput();
+        }
+        try {
+            $code = $codes->register((string) $validator->validated()['kod'], self::user($request), $request->ip());
+        } catch (\InvalidArgumentException $exception) {
+            return redirect('/biuro/kody#sklep')->withErrors(['kod' => $exception->getMessage()], 'sklep')->withInput();
+        }
+
+        return redirect('/biuro/kody#sklep')->with('biuro_status', OfficeText::get('kody.sklep_zapisany', ['kod' => $code->code]));
+    }
+
+    // POST /biuro/partnerzy/{partner}/kod-sklepu: kod sklepu bez konta staje się działającym kodem Partnera, a zamówienia
+    // z tym kodem przechodzą na jego konto (zakładka "Kod ze sklepu" na karcie Partnera).
+    public function linkShop(Request $request, \App\Modules\Programme\Application\ShopCodesWithoutAccount $codes, \App\Modules\Partners\Domain\Partner $partner): RedirectResponse
+    {
+        $back = '/biuro/partnerzy/' . $partner->getKey() . '#kod-sklepu';
+        if ($request->input('potwierdzenie') !== '1') {
+            return redirect($back)->withErrors(['potwierdzenie' => OfficeText::get('bledy.potwierdzenie')], 'kod_sklepu')->withInput();
+        }
+        try {
+            $code = $codes->link((string) $request->input('kod', ''), $partner, self::user($request), $request->ip());
+        } catch (\InvalidArgumentException $exception) {
+            return redirect($back)->with('biuro_error', $exception->getMessage());
+        }
+
+        return redirect($back)->with('biuro_status', OfficeText::get('kody.sklep_powiazany', ['kod' => $code->code, 'partner' => (string) $partner->identifier]));
     }
 
     public function approve(Request $request, DiscountCode $code, DiscountCodeDecisions $decisions): RedirectResponse

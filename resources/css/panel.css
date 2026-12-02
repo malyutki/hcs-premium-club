@@ -100,6 +100,19 @@
 .hc-earnings-table .is-number{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hc-earnings-table tbody.is-reversal td{color:var(--hc-ink-2);background:var(--hc-sand)}
 .hc-earnings-table tfoot th,.hc-earnings-table tfoot td{font-weight:700;color:var(--hc-green-900);border-top:2px solid var(--hc-green-900)}
+.hc-earnings-table tbody.is-correction td{background:var(--hc-mint)}
+
+/* Ranking: wiersz zalogowanego Partnera i linie limitów 5 i 25 */
+.hc-ranking-table tr.is-me th,.hc-ranking-table tr.is-me td{background:var(--hc-mint);font-weight:700;color:var(--hc-green-900)}
+.hc-ranking-table tr.is-me .hc-badge{margin-left:8px}
+.hc-ranking-description{margin:0 0 12px;max-width:72ch}
+.hc-ranking-table tr.hc-ranking-limit td{padding:6px 20px;border-top:2px dashed var(--hc-terra);color:var(--hc-terra);font-size:13px;font-weight:700}
+
+/* Cashback i faktura */
+.hc-cashback-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.hc-cashback-list input{max-width:120px}
+.hc-invoice{display:flex;flex-direction:column;gap:12px}
+.hc-invoice p{margin:0}
 
 /* Biblioteka: zakładki, wyszukiwarka i lista produktów */
 .hc-panel-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--hc-line)}
@@ -150,6 +163,7 @@
   .hc-library-search-row{flex-direction:column}
   .hc-earnings-grid{grid-template-columns:minmax(0,1fr)}
   .hc-earnings-table th,.hc-earnings-table td{padding:10px 12px}
+  .hc-cashback-list{grid-template-columns:minmax(0,1fr)}
   .hc-library-search-row input{flex:none}
   .hc-panel-card{padding:22px}
   .hc-panel-code-form .hc-btn,.hc-panel-notice .hc-btn,.hc-panel-notice form{width:100%}

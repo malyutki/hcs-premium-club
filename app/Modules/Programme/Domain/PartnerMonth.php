@@ -46,6 +46,12 @@ final class PartnerMonth extends Model
         ];
     }
 
+    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Modules\Partners\Domain\Partner, $this> */
+    public function partner(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Partners\Domain\Partner::class);
+    }
+
     public static function next(string $month): string
     {
         return \Carbon\CarbonImmutable::createFromFormat('!Y-m', $month)->addMonth()->format('Y-m');

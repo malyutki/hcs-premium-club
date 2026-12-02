@@ -38,6 +38,9 @@ final class SettingsController
                 'regulamin_version' => (string) $settings->get('regulamin_version'),
                 'biuro_email' => (string) $settings->get('biuro_email'),
                 'shop_codes' => implode("\n", self::list($settings->get('shop_codes'))),
+                'emaile_programu' => (bool) $settings->get('emaile_programu'),
+                'ranking_dzien' => (string) $settings->get('ranking_dzien'),
+                'faktura_instrukcja' => (string) $settings->get('faktura_instrukcja'),
             ],
             'shopCodesCount' => count(self::list($settings->get('shop_codes'))),
             'shopCodesUpdatedAt' => $settings->get('shop_codes_updated_at'),
@@ -46,7 +49,7 @@ final class SettingsController
 
     public function update(Request $request, Settings $settings, AuditLog $auditLog): RedirectResponse
     {
-        $fields = ['identifier_prefix', 'identifier_past_prefixes', 'code_min', 'code_max', 'code_pattern', 'regulamin_version', 'biuro_email', 'shop_codes'];
+        $fields = ['identifier_prefix', 'identifier_past_prefixes', 'code_min', 'code_max', 'code_pattern', 'regulamin_version', 'biuro_email', 'shop_codes', 'ranking_dzien', 'faktura_instrukcja'];
         $input = $request->only($fields);
         $validator = Validator::make($input, [
             'identifier_prefix' => ['required', 'string', 'max:16', self::prefixRule()],
@@ -57,12 +60,15 @@ final class SettingsController
             'regulamin_version' => ['required', 'string', 'max:64'],
             'biuro_email' => ['nullable', 'string', 'max:255', 'regex:' . EmailAddress::FORM_PATTERN],
             'shop_codes' => ['nullable', 'string', 'max:200000'],
+            'ranking_dzien' => ['nullable', 'integer', 'between:1,7'],
+            'faktura_instrukcja' => ['nullable', 'string', 'max:2000'],
         ], array_merge(ProfileController::messages(), [
             'integer' => OfficeText::get('bledy.liczba'),
             'min' => OfficeText::get('bledy.zakres', ['max' => self::CODE_MAX_LIMIT]),
             'code_min.max' => OfficeText::get('bledy.zakres', ['max' => self::CODE_MAX_LIMIT]),
             'code_max.max' => OfficeText::get('bledy.zakres', ['max' => self::CODE_MAX_LIMIT]),
             'gte' => OfficeText::get('bledy.min_max'),
+            'between' => OfficeText::get('bledy.liczba'),
             'regex' => OfficeText::get('bledy.email'),
         ]));
         if ($validator->fails()) {
@@ -88,6 +94,9 @@ final class SettingsController
             'regulamin_version' => trim((string) $data['regulamin_version']),
             'biuro_email' => (string) EmailAddress::normalize((string) ($data['biuro_email'] ?? '')),
             'shop_codes' => self::list($data['shop_codes'] ?? ''),
+            'emaile_programu' => $request->boolean('emaile_programu'),
+            'ranking_dzien' => isset($data['ranking_dzien']) ? (int) $data['ranking_dzien'] : (int) $settings->get('ranking_dzien'),
+            'faktura_instrukcja' => filled($data['faktura_instrukcja'] ?? null) ? trim((string) $data['faktura_instrukcja']) : (string) $settings->get('faktura_instrukcja'),
         ];
 
         $changes = [];

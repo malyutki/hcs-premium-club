@@ -10,6 +10,9 @@ use App\Modules\Office\Domain\OfficeTaskType;
 use App\Modules\Office\Domain\OfficeUser;
 use App\Modules\Partners\Domain\DiscountCode;
 use App\Modules\Partners\Domain\Partner;
+use App\Modules\Programme\Application\Cashback;
+use App\Modules\Programme\Domain\CashbackRequest;
+use App\Modules\Programme\Domain\CommissionInvoice;
 use App\Modules\SharedKernel\Application\AuditLog;
 use App\Modules\SharedKernel\Domain\AuditLogEntry;
 use Illuminate\Auth\SessionGuard;
@@ -28,7 +31,7 @@ use Illuminate\Support\Facades\DB;
 final class PersonData
 {
     // Pola treści zadania potrzebne do pracy Biura, bez danych osoby (kod zostaje zajęty na zawsze).
-    private const array TASK_FIELDS = ['code', 'pair_task_id', 'replacement_code_id', 'cancelled'];
+    private const array TASK_FIELDS = ['code', 'pair_task_id', 'replacement_code_id', 'cancelled', 'cashback_request_id'];
 
     // Krótsze imię albo adres są pomijane przy szukaniu w zadaniach kolejki.
     private const int MIN_QUEUE_NEEDLE = 3;
@@ -158,6 +161,9 @@ final class PersonData
         return array_filter([
             $codeMorph => $codeIds,
             (new OfficeTask())->getMorphClass() => $taskIds,
+            // Faktury prowizyjne i paczki cashback osoby (wpisy dziennika o nich).
+            (new CommissionInvoice())->getMorphClass() => array_map('intval', CommissionInvoice::query()->where('partner_id', $partner->getKey())->pluck('id')->all()),
+            (new CashbackRequest())->getMorphClass() => array_map('intval', CashbackRequest::query()->where('partner_id', $partner->getKey())->pluck('id')->all()),
         ], static fn (array $ids): bool => $ids !== []);
     }
 
@@ -196,6 +202,11 @@ final class PersonData
                 ->where('subject_id', $id)
                 ->whereNull('done_at')
                 ->update(['done_at' => now(), 'done_by' => $by->getKey(), 'updated_at' => now()]);
+
+            // Złożone paczki cashback nie zostaną wysłane (adres znika); uwagi Biura przy fakturach i paczkach to wolny tekst.
+            Cashback::cancelForErasure($id, $by);
+            CommissionInvoice::query()->where('partner_id', $id)->update(['office_note' => null, 'updated_at' => now()]);
+            CashbackRequest::query()->where('partner_id', $id)->update(['office_note' => null, 'updated_at' => now()]);
 
             // Ten sam zbiór co w eksporcie (history), liczony po wyłączeniu kodów, więc z nowymi zadaniami "wyłącz".
             $subjects = $this->relatedSubjects($locked);
