@@ -22,3 +22,5 @@
 /vendor
 # Materiały źródłowe od Piotra: repozytorium jest publiczne.
 /docs/sources/
+
+__pycache__/

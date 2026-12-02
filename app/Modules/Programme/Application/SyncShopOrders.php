@@ -86,10 +86,10 @@ final class SyncShopOrders
         ShopOrder::query()
             ->where(static function (Builder $pending) use ($touchedIds): void {
                 $pending->whereKey($touchedIds)
-                    ->orWhereHas('lines', static fn (Builder $line): Builder => $line->whereDoesntHave(
+                    ->orWhere(static fn (Builder $unbooked): Builder => $unbooked->whereNull('accrual_skipped')->whereHas('lines', static fn (Builder $line): Builder => $line->whereDoesntHave(
                         'ledgerEntries',
                         static fn (Builder $entry): Builder => $entry->where('reason', LedgerEntry::REASON_ORDER),
-                    ))
+                    )))
                     ->orWhere(static fn (Builder $reversed): Builder => $reversed
                         ->where(static fn (Builder $event): Builder => $event->whereNotNull('cancelled_at')->orWhereNotNull('refunded_at'))
                         ->whereHas('lines', static fn (Builder $line): Builder => $line
@@ -186,6 +186,15 @@ final class SyncShopOrders
     private function postOrder(ShopOrder $order): int
     {
         $created = 0;
+        if ($order->getAttribute('accrual_skipped') === null && $this->closedAccountAtPlacement($order) && $order->lines->every(
+            static fn (ShopOrderLine $line): bool => $line->ledgerEntries->isEmpty(),
+        )) {
+            // Plan etapu C, sekcja 4: konto zamknięte albo wykluczone, zamówienie zapisane bez naliczeń.
+            $order->forceFill(['accrual_skipped' => ShopOrder::SKIPPED_ACCOUNT_CLOSED])->save();
+        }
+        if ($order->getAttribute('accrual_skipped') !== null) {
+            return 0;
+        }
         $reversedAt = $order->reversedAt();
         foreach ($order->lines as $line) {
             $entries = $line->ledgerEntries;
@@ -275,6 +284,20 @@ final class SyncShopOrders
 
             return $booked->count();
         });
+    }
+
+    // Kod wyłączony przed złożeniem zamówienia, a jego konto zamknięte, wykluczone albo usunięte. Wyłączenie przy zmianie
+    // kodu przez działające konto nie odbiera naliczeń: Partner dalej uczestniczy w programie.
+    private function closedAccountAtPlacement(ShopOrder $order): bool
+    {
+        $code = DiscountCode::query()->with('partner')->find($order->discount_code_id);
+        $deactivatedAt = $code?->deactivated_at;
+        if ($code === null || $code->status !== DiscountCodeStatus::Wylaczony || $deactivatedAt === null || $order->placed_at->lessThan($deactivatedAt)) {
+            return false;
+        }
+        $partner = $code->partner;
+
+        return $partner === null || $partner->excluded || $partner->profile_status === \App\Modules\Partners\Domain\ProfileStatus::Zamkniety;
     }
 
     // Wpisy kodów powiązanych z Partnerem, które powstały bez Partnera (także w trakcie powiązania), dostają go teraz.

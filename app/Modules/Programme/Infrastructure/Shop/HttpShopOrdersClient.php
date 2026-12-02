@@ -21,7 +21,11 @@ final class HttpShopOrdersClient implements ShopOrdersClient
         if ($this->baseUrl === '' || $this->token === '') {
             throw new RuntimeException('Brak adresu albo tokenu API sklepu PNB (HCDS_SHOP_API_URL, HCDS_SHOP_API_TOKEN).');
         }
-        $response = Http::withToken($this->token)->acceptJson()->timeout(20)->retry(2, 500, throw: false)
+        // Token tylko po HTTPS: przy adresie http poszedłby otwartym tekstem jeszcze przed przekierowaniem.
+        if (parse_url($this->baseUrl, PHP_URL_SCHEME) !== 'https') {
+            throw new RuntimeException('Adres API sklepu PNB (HCDS_SHOP_API_URL) musi zaczynać się od https://.');
+        }
+        $response = Http::withToken($this->token)->acceptJson()->withoutRedirecting()->timeout(20)->retry(2, 500, throw: false)
             ->get(rtrim($this->baseUrl, '/') . '/api/hcds/orders', array_filter([
                 'since' => $since->format(DateTimeInterface::ATOM),
                 'until' => $until,

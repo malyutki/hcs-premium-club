@@ -25,6 +25,9 @@ final class ShopOrder extends Model
 {
     protected $table = 'shop_orders';
 
+    // Powód zapisu bez naliczeń: kod wyłączony przy zamknięciu albo wykluczeniu konta przed złożeniem zamówienia.
+    public const string SKIPPED_ACCOUNT_CLOSED = 'konto_zamkniete';
+
     protected $fillable = ['shop_order_id', 'code', 'discount_code_id', 'placed_at', 'paid_at', 'cancelled_at', 'refunded_at', 'synced_at'];
 
     protected function casts(): array

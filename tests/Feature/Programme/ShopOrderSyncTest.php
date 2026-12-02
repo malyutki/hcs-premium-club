@@ -340,6 +340,39 @@ final class ShopOrderSyncTest extends TestCase
         self::assertNull($this->app->make(Settings::class)->get('zamowienia_kursor'));
     }
 
+    /** @return iterable<string, array{string, bool, bool}> */
+    public static function closedAccounts(): iterable
+    {
+        // [stan konta, zamówienie po wyłączeniu kodu, czy nalicza]
+        yield 'zamknięte, po wyłączeniu' => ['zamkniety', true, false];
+        yield 'wykluczone, po wyłączeniu' => ['wykluczony', true, false];
+        yield 'zamknięte, przed wyłączeniem' => ['zamkniety', false, true];
+        yield 'zmiana kodu, konto działa' => ['zatwierdzony', true, true];
+    }
+
+    #[Test]
+    #[\PHPUnit\Framework\Attributes\DataProvider('closedAccounts')]
+    public function orders_on_a_code_shut_down_with_its_account_are_kept_without_accrual(string $account, bool $afterShutdown, bool $accrues): void
+    {
+        $partner = $this->makePartner();
+        $partner->forceFill([
+            'profile_status' => $account === 'zamkniety' ? \App\Modules\Partners\Domain\ProfileStatus::Zamkniety : \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony,
+            'excluded' => $account === 'wykluczony',
+        ])->save();
+        $code = $this->code('ANNA', DiscountCodeStatus::Wylaczony, $partner->getKey());
+        $code->forceFill(['deactivated_at' => CarbonImmutable::parse('2026-12-05 12:00:00')])->save();
+        $placed = $afterShutdown ? '2026-12-06T10:00:00+00:00' : '2026-12-04T10:00:00+00:00';
+        $this->shop->add('00000000-0000-7000-8000-000000000701', 'ANNA', $placed, [[110, 'product', 'pure-omega-3-care', 1, 4400, 90]]);
+
+        $this->sync();
+        $this->shop->asOf = '2026-12-10T12:15:00+00:00';
+        $this->sync('2026-12-10 12:15:00');
+
+        $order = \App\Modules\Programme\Domain\ShopOrder::query()->sole();
+        self::assertSame($accrues ? 1 : 0, LedgerEntry::query()->count());
+        self::assertSame($accrues ? null : 'konto_zamkniete', $order->getAttribute('accrual_skipped'));
+    }
+
     #[Test]
     public function codes_that_never_worked_are_not_asked_about(): void
     {

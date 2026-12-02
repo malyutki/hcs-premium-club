@@ -176,7 +176,7 @@ Pozostałe przypadki bez zmian w wyniku. Przypisanie do części planu:
 
 ## 8. Wdrożenie
 
-- Sklep PNB: osobny PR, CI, wdrożenie na produkcję dopiero po zgodzie użytkownika. Sekret `HCDS_API_TOKEN` w `.env.production` sklepu i HCDS.
+- Sklep PNB: osobny PR, CI, wdrożenie na produkcję dopiero po zgodzie użytkownika. Ten sam sekret pod dwiema nazwami: `HCDS_API_TOKEN` w `.env.production` sklepu oraz `HCDS_SHOP_API_TOKEN` i `HCDS_SHOP_API_URL` (adres https sklepu) w `.env.production` HCDS. Po zmianie: ponowne uruchomienie kontenerów HCDS (deploy) i sprawdzenie `php artisan schedule:list` oraz przesunięcia kursora po pierwszej synchronizacji.
 - HCDS: podgląd przez `scripts/production/deploy.sh`; nowy wolumin `private-files`. Na hcds.pl nic bez zgody Piotra.
 - Kopie: plików z woluminu `private-files` razem z kopią bazy.
 
