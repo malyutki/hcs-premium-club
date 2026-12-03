@@ -48,6 +48,11 @@ final class OfficeOrdersAndCatalogTest extends TestCase
         $this->office('GET', '/biuro/rozliczenia?miesiac=2026-12')->assertOk()->assertSee('role="region" aria-labelledby="rozliczenia-tabela" tabindex="0"', false);
         $this->office('GET', '/biuro/katalog')->assertOk()->assertSee('role="region" aria-labelledby="produkty-tabela" tabindex="0"', false);
         $this->office('GET', '/biuro/zamowienia?miesiac=2026-12&szukaj=hcds1')->assertOk()->assertSee('HCDS1');
+        // Wyszukiwanie po kodzie, identyfikatorze i początku numeru zamówienia (uuid); znaki LIKE nie są wzorcem.
+        foreach (['anna' => 2, '00000000-0000-7000-8000-000000000802' => 1, '00000000-0000-7000' => 2, 'ABCD' => 0, '%' => 0, '0_' => 0] as $term => $count) {
+            $html = $this->office('GET', '/biuro/zamowienia?miesiac=2026-12&szukaj=' . rawurlencode((string) $term))->assertOk()->getContent();
+            self::assertSame($count, substr_count($html, 'href="/biuro/zamowienia/'), "szukaj={$term}");
+        }
         $page = $this->office('GET', '/biuro/zamowienia/' . $order->id)->assertOk()->assertSee('LIVER CARE BIOTIC')->assertSee('Dodaj korektę')->getContent();
         // Produkt korekty (stawka prowizji) trzeba wybrać; żaden nie jest zaznaczony z góry.
         self::assertStringContainsString('<option value="" disabled selected>Wybierz produkt</option>', $page);

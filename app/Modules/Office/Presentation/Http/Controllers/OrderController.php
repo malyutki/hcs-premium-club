@@ -46,10 +46,12 @@ final class OrderController
             ->where('paid_at', '<', $start->addMonth()->utc())
             ->when($search !== null, static function (Builder $query) use ($search): Builder {
                 $upper = mb_strtoupper($search);
+                $lower = mb_strtolower($search);
 
                 return $query->where(static fn (Builder $inner): Builder => $inner
                     ->where('code', $upper)
-                    ->orWhere('shop_order_id', 'like', mb_strtolower($search) . '%')
+                    // Numer zamówienia to uuid: na PostgreSQL LIKE wymaga tekstu, a fraza tylko ze znaków uuid (bez % i _).
+                    ->when(preg_match('/^[0-9a-f-]{1,36}$/', $lower) === 1, static fn (Builder $id): Builder => $id->orWhereRaw('CAST(shop_order_id AS TEXT) LIKE ?', [$lower . '%']))
                     ->orWhereHas('discountCode.partner', static fn (Builder $partner): Builder => $partner->where('identifier', $upper)));
             })
             ->orderByDesc('paid_at')

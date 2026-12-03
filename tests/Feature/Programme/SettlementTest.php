@@ -291,9 +291,14 @@ final class SettlementTest extends TestCase
         $this->visit('POST', '/panel/faktura/2026-12', ['faktura' => UploadedFile::fake()->createWithContent('f.pdf', self::PDF)])->assertSessionHasErrors(['faktura'], null, 'faktura');
         $this->visit('POST', '/panel/faktura/2027-01', ['faktura' => UploadedFile::fake()->createWithContent('f.pdf', self::PDF)])->assertRedirect();
         self::assertSame(700, CommissionInvoice::query()->sole()->amount_minor);
+        // Karta prowizji pokazuje zarobioną prowizję (10,00), a kwotę do faktury (7,00) sekcja faktury.
+        $this->visit('GET', '/panel/zamowienia?miesiac=2027-01')->assertOk()->assertSee('Kwotę do faktury podajemy przy fakturze.')
+            ->assertSee('Kwota do faktury: 7,00')->assertDontSee('to kwota do faktury');
 
         $this->loginOffice($this->makeOfficeUser());
-        $this->office('GET', '/biuro/rozliczenia?miesiac=2027-01')->assertOk()->assertSee('do faktury: 7,00', false);
+        // Eksport nazywa miesiąc, który pobierze (wybór w liście działa dopiero po "Pokaż").
+        $this->office('GET', '/biuro/rozliczenia?miesiac=2027-01')->assertOk()->assertSee('do faktury: 7,00', false)->assertSee('Pobierz CSV dla księgowości: styczeń 2027');
+        $this->office('GET', '/biuro/rozliczenia?miesiac=2026-12')->assertOk()->assertSee('Pobierz CSV dla księgowości: grudzień 2026');
         $csv = $this->office('POST', '/biuro/rozliczenia/eksport', ['miesiac' => '2027-01'])->assertOk()->streamedContent();
         self::assertStringContainsString(';10,00;7,00;', $csv);
     }
@@ -401,5 +406,45 @@ final class SettlementTest extends TestCase
         $this->app->make(\App\Modules\Programme\Application\SyncShopOrders::class)->run(CarbonImmutable::parse('2027-01-03 12:00:00'));
         $january = $this->app->make(\App\Modules\Programme\Application\PartnerEarnings::class)->orders($partner, '2027-01');
         self::assertSame(-(Money::percentOf(154722, 1365) + Money::percentOf(41714, 1170)), array_sum(array_column($january, 'commission_minor')));
+    }
+
+    /** @return iterable<string, array{string, int}> poziom w miesiącu zwrotu i jego procent cashbacku */
+    public static function refundMonthLevels(): iterable
+    {
+        yield 'spadek do Registered Partner (0%)' => ['registered_partner', 0];
+        yield 'awans do Clinical Expert (20%)' => ['clinical_expert', 2000];
+    }
+
+    #[Test]
+    #[\PHPUnit\Framework\Attributes\DataProvider('refundMonthLevels')]
+    public function refund_in_a_later_month_takes_back_cashback_at_the_level_of_the_paid_month(string $januaryLevel, int $januaryCashbackBp): void
+    {
+        $partner = $this->closedDecember();
+        $december = PartnerMonth::query()->where('partner_id', $partner->id)->where('month', '2026-12')->sole();
+        self::assertGreaterThan(0, $december->cashback_minor);
+        PartnerMonth::query()->updateOrCreate(['partner_id' => $partner->id, 'month' => '2027-01'], ['level' => $januaryLevel, 'protected' => false, 'level_source' => 'biuro']);
+
+        // Pełny zwrot grudniowego zamówienia w styczniu, przy innym poziomie w styczniu.
+        $this->shop->add('00000000-0000-7000-8000-000000000802', 'ANNA', '2026-12-05T10:00:00+00:00', [
+            [2, 'product', 'liver-care-biotic', 10, 168000, 900],
+            [3, 'product', 'flexi-care-biotic', 30, 44970, 1170],
+        ], null, '2027-01-03T10:00:00+00:00');
+        $this->shop->asOf = '2027-01-03T12:00:00+00:00';
+        $this->travelTo(CarbonImmutable::parse('2027-01-03 12:00:00'));
+        $this->app->make(\App\Modules\Programme\Application\SyncShopOrders::class)->run(CarbonImmutable::parse('2027-01-03 12:00:00'));
+        $this->travelTo(CarbonImmutable::parse('2027-02-02 10:00:00', 'Europe/Warsaw'));
+        $this->app->make(MonthClosings::class)->apply('2027-01');
+
+        // Cashback cofa się po procencie poziomu z miesiąca opłacenia (Active Specialist, 5%), nie stycznia.
+        $base = 0;
+        foreach (\App\Modules\Programme\Domain\LedgerEntry::query()->where('partner_id', $partner->id)->where('month', '2027-01')->get() as $entry) {
+            self::assertSame('2026-12', $entry->rateMonth());
+            $base += Money::percentOf($entry->cashback_eligible_net_minor, $entry->rateBp('active_specialist', null));
+        }
+        self::assertLessThan(0, $base);
+        $january = PartnerMonth::query()->where('partner_id', $partner->id)->where('month', '2027-01')->sole();
+        self::assertSame($januaryLevel, $january->level);
+        self::assertSame(Money::percentOf($base, 500), $january->cashback_minor);
+        self::assertNotSame(Money::percentOf($base, $januaryCashbackBp), $january->cashback_minor);
     }
 }

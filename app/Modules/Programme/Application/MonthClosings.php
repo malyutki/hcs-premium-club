@@ -230,8 +230,10 @@ final class MonthClosings
     private function settlement(int $partnerId, string $month, string $level, \Illuminate\Support\Collection $products): array
     {
         $commission = 0;
-        $eligible = 0;
-        $levels = [];
+        // Podstawa cashbacku według poziomu miesiąca opłacenia (PLAN 5a.9): zwrot zamówienia z innego miesiąca cofa
+        // cashback po procencie tamtego poziomu, nie poziomu miesiąca zamknięcia.
+        $eligible = [];
+        $levels = [$month => $level];
         foreach (LedgerEntry::query()->where('partner_id', $partnerId)->where('month', $month)->get() as $entry) {
             // Stawka z poziomu w miesiącu opłacenia zamówienia (plik 02, rozdział 7): zwrot cofa po stawce naliczenia,
             // a zamówienie zaksięgowane po zamknięciu liczy się po stawce swojego miesiąca.
@@ -239,10 +241,14 @@ final class MonthClosings
             $levels[$rateMonth] ??= self::levelIn($partnerId, $rateMonth)['level'];
             $rate = $entry->rateBp($levels[$rateMonth], $products->get($entry->product_id));
             $commission += Money::percentOf($entry->net_minor, $rate);
-            $eligible += Money::percentOf($entry->cashback_eligible_net_minor, $rate);
+            $eligible[$levels[$rateMonth]] = ($eligible[$levels[$rateMonth]] ?? 0) + Money::percentOf($entry->cashback_eligible_net_minor, $rate);
+        }
+        $cashback = 0;
+        foreach ($eligible as $entryLevel => $base) {
+            $cashback += Money::percentOf($base, Level::CASHBACK_BP[$entryLevel]);
         }
 
-        return [$commission, Money::percentOf($eligible, Level::CASHBACK_BP[$level])];
+        return [$commission, $cashback];
     }
 
     private function setLevel(int $partnerId, string $month, string $level, bool $protected, string $source, string $reason, ?OfficeUser $by, string $currentMonth): void

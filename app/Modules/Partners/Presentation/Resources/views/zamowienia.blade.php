@@ -126,7 +126,7 @@
                                     <p class="hc-error" id="faktura-blad">@icon('circle-alert')<span>{{ $failed }}</span></p>
                                 @endif
                             </div>
-                            <button class="hc-btn" type="submit">{{ $invoice === null ? $f['wgraj'] : $f['wgraj_ponownie'] }}</button>
+                            <button class="hc-btn primary" type="submit">{{ $invoice === null ? $f['wgraj'] : $f['wgraj_ponownie'] }}</button>
                         </form>
                     @endif
                 @endif

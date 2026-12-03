@@ -51,7 +51,7 @@
                             </div>
                         @endforeach
                     </div>
-                    <button class="hc-btn" type="submit">{{ $c['zamow'] }}</button>
+                    <button class="hc-btn primary" type="submit">{{ $c['zamow'] }}</button>
                 </form>
             @endif
         </section>

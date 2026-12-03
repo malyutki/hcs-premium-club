@@ -34,7 +34,7 @@
             @include('office::partials.field', ['bag' => 'nowy', 'id' => 'nowy-data', 'name' => 'data', 'type' => 'date', 'label' => $kl['data_odcinka'], 'value' => $newErrors ? old('data') : $lastFriday->format('Y-m-d')])
             @include('office::partials.field', ['bag' => 'nowy', 'id' => 'nowy-nagranie', 'name' => 'nagranie', 'type' => 'url', 'label' => $kl['nagranie'], 'hint' => $kl['nagranie_podpowiedz'], 'required' => false, 'value' => $newErrors ? old('nagranie') : '', 'attrs' => 'maxlength="300" inputmode="url"'])
             @include('office::partials.check', ['bag' => 'nowy', 'id' => 'nowy-opublikowany', 'name' => 'opublikowany', 'label' => $kl['opublikowany'], 'checked' => $newErrors ? old('opublikowany') === '1' : true])
-            <button class="hc-btn" type="submit">{{ $kl['dodaj'] }}</button>
+            <button class="hc-btn primary" type="submit">{{ $kl['dodaj'] }}</button>
         </form>
     </section>
 

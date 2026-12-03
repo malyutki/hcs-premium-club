@@ -24,6 +24,6 @@
         @endforeach
         @include('office::partials.check', ['bag' => 'produkt', 'id' => 'produkt-shot', 'name' => 'shot', 'label' => $k['pola']['shot'], 'checked' => $failed ? (bool) old('shot') : (bool) $product?->is_shot])
         @include('office::partials.check', ['bag' => 'produkt', 'id' => 'produkt-aktywny', 'name' => 'aktywny', 'label' => $k['pola']['aktywny'], 'checked' => $failed ? (bool) old('aktywny') : ($product?->active ?? true)])
-        <button class="hc-btn" type="submit">{{ $k['zapisz'] }}</button>
+        <button class="hc-btn primary" type="submit">{{ $k['zapisz'] }}</button>
     </form>
 @endsection

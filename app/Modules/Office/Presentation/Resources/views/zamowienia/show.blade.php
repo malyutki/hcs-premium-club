@@ -123,7 +123,7 @@
                 </div>
                 @include('office::partials.check', ['bag' => 'korekta', 'id' => 'korekta-cashback', 'name' => 'cashback', 'label' => $z['korekta_cashback'], 'checked' => $errors->getBag('korekta')->any() ? (bool) old('cashback') : true])
                 @include('office::partials.field', ['bag' => 'korekta', 'id' => 'korekta-powod', 'name' => 'powod', 'label' => $z['korekta_powod'], 'value' => old('powod'), 'multiline' => true, 'attrs' => 'maxlength="300"'])
-                <button class="hc-btn" type="submit">{{ $z['korekta_przycisk'] }}</button>
+                <button class="hc-btn primary" type="submit">{{ $z['korekta_przycisk'] }}</button>
             </form>
         @endif
     </section>

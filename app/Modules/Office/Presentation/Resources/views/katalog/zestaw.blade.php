@@ -23,6 +23,6 @@
                 </div>
             @endforeach
         </fieldset>
-        <button class="hc-btn" type="submit">{{ $k['zapisz'] }}</button>
+        <button class="hc-btn primary" type="submit">{{ $k['zapisz'] }}</button>
     </form>
 @endsection

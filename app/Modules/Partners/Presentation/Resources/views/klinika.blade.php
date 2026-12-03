@@ -20,7 +20,7 @@
             <p class="hc-small">{{ $kl['temat_wkrotce'] }}</p>
         @endif
         @if ($meeting['link'] !== '')
-            <a class="hc-btn" href="{{ $meeting['link'] }}" target="_blank" rel="noopener noreferrer">{{ $kl['dolacz'] }}</a>
+            <a class="hc-btn primary" href="{{ $meeting['link'] }}" target="_blank" rel="noopener noreferrer">{{ $kl['dolacz'] }}</a>
         @elseif ($meeting['topic'] !== '')
             <p class="hc-small">{{ $kl['link_wkrotce'] }}</p>
         @endif

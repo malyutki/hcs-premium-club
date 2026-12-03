@@ -286,7 +286,7 @@ return [
         'prowizja_w_miesiacu' => 'wstępnie w miesiącu: {miesiac}',
         'prowizja_poziom' => 'Według stawek poziomu {poziom}. Ostateczną kwotę podamy po zamknięciu miesiąca.',
         'prowizja_poziom_miniony' => 'Według stawek poziomu {poziom} obowiązującego w wybranym miesiącu. Ostateczną kwotę ustala zamknięcie miesiąca.',
-        'prowizja_ostateczna' => 'Według stawek poziomu {poziom}. Miesiąc jest zamknięty: to kwota do faktury.',
+        'prowizja_ostateczna' => 'Według stawek poziomu {poziom}. Miesiąc jest zamknięty: to ostateczna prowizja. Kwotę do faktury podajemy przy fakturze.',
         'prowizja_zamknieta' => 'po zamknięciu miesiąca: {miesiac}',
         'netto' => 'Zamówienia netto: {netto}',
         'zobacz' => 'Zobacz zamówienia',

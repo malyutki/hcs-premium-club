@@ -188,6 +188,19 @@ Pozostałe przypadki bez zmian w wyniku. Przypisanie do części planu:
 | Prognoza poziomu przy nierozstrzygniętym remisie. | Prognoza jest opisana jako wstępna. |
 | Drobne sprawy z przeglądu (P3): ułamkowe ilości w formularzu cashbacku, linia granicy Clinical w rankingu przy osobach chronionych, podpowiedzi i etykiety w Katalogu. | Bez wpływu na kwoty; w kolejnej iteracji. |
 
+Dodatkowy przegląd po wdrożeniu na podgląd (03.12.2026, recenzenci i Codex): poprawione wyszukiwanie zamówień w Biurze na PostgreSQL, cashback przy zwrocie zamówienia z innego miesiąca (procent poziomu miesiąca opłacenia), miesiąc w przycisku eksportu CSV, przyciski bez wariantu i tekst karty prowizji. Odłożone:
+
+| Sprawa | Dlaczego później |
+|:--|:--|
+| Usunięcie danych osoby: nazwa pliku faktury i powód korekty Biura zostają; eksport danych osoby bez faktur i paczek cashback. | Iteracja 4, razem z przeglądem eksportu danych osoby. |
+| Korekta Biura: cofnięcie po bieżącej stawce katalogu, produkt bez stawek, opakowania D3 w korekcie. | Rzadkie; do ustalenia razem z korektą wielu produktów. |
+| Synchronizacja: stawki pobierane osobno od ceny i punktów (zmiana katalogu w trakcie partii); przepełnienie sumy punktów przy skrajnych wartościach katalogu. | Brzegowe; w iteracji 4. |
+| Paczka cashback: cena zmieniona między otwarciem formularza a wysłaniem; wniosek w trakcie zamykania konta; formularz bez tokenu operacji; lista ograniczona do 50 paczek. | Saldo i blokada konta chronią przed wydaniem ponad saldo; w iteracji 4. |
+| Faktura usuniętego konta odsyłana do poprawy. | Brzegowe; w iteracji 4. |
+| Ranking tygodniowy: znacznik tygodnia przed kolejką odbiorców; wyścig z usunięciem danych. | E-maile programu są wyłączone (razem z outboxem). |
+| Eksport CSV Partnerów bierze filtry wyświetlanej listy, nie zmienione bez "Filtruj"; odstępy w zawiniętym przycisku eksportu na telefonie. | P3. |
+| Testy na PostgreSQL: dwa testy Biura używają wyzwalaczy SQLite. | Pełny przebieg na PostgreSQL: 396 z 398; do przepisania przy okazji. |
+
 ## 8. Wdrożenie
 
 - Sklep PNB: osobny PR, CI, wdrożenie na produkcję dopiero po zgodzie użytkownika. Ten sam sekret pod dwiema nazwami: `HCDS_API_TOKEN` w `.env.production` sklepu oraz `HCDS_SHOP_API_TOKEN` i `HCDS_SHOP_API_URL` (adres https sklepu) w `.env.production` HCDS. Po zmianie: ponowne uruchomienie kontenerów HCDS (deploy) i sprawdzenie `php artisan schedule:list` oraz przesunięcia kursora po pierwszej synchronizacji.

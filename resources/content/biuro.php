@@ -746,7 +746,7 @@ return [
         'pokaz' => 'Pokaż',
         'brak' => 'Żaden miesiąc nie jest jeszcze zamknięty. Pierwsze zamknięcie: grudzień 2026, 1 stycznia 2027.',
         'brak_miesiaca' => 'Ten miesiąc nie jest zamknięty.',
-        'eksport' => 'Pobierz CSV dla księgowości',
+        'eksport' => 'Pobierz CSV dla księgowości: {miesiac}',
         'eksport_podpowiedz' => 'Plik z danymi do faktur. Każde pobranie zapisuje się w dzienniku.',
         'suma' => 'Razem prowizja: {prowizja}, cashback: {cashback}.',
         'kolumny' => [

@@ -111,7 +111,7 @@
                         {{-- Wersja podglądu: jeśli wynik zmieni się przed kliknięciem, zastosowanie zostanie odrzucone. --}}
                         <input type="hidden" name="wersja" value="{{ \App\Modules\Programme\Application\MonthClosings::version($closing) }}">
                         @include('office::partials.check', ['bag' => 'zastosuj', 'id' => 'zastosuj-potwierdzenie', 'name' => 'potwierdzenie', 'label' => $zk['zastosuj_potwierdzenie']])
-                        <button class="hc-btn" type="submit">{{ $zk['zastosuj'] }}</button>
+                        <button class="hc-btn primary" type="submit">{{ $zk['zastosuj'] }}</button>
                     </form>
                 @endif
             </section>

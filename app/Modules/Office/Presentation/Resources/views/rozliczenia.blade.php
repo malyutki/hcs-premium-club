@@ -30,7 +30,7 @@
             <form class="hc-office-inline" method="post" action="/biuro/rozliczenia/eksport">
                 @csrf
                 <input type="hidden" name="miesiac" value="{{ $month }}">
-                <button class="hc-btn secondary" type="submit">{{ $r['eksport'] }}</button>
+                <button class="hc-btn secondary" type="submit">{{ strtr($r['eksport'], ['{miesiac}' => \App\Modules\Programme\Application\ProgrammeMails::monthName($month)]) }}</button>
                 <p class="hc-small">{{ $r['eksport_podpowiedz'] }}</p>
             </form>
         </div>
