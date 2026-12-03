@@ -23,6 +23,8 @@
 .hc-panel-shell .hc-panel{padding-block:40px 72px;min-width:0}
 .hc-panel-shell .hc-panel-inner{max-width:960px}
 .hc-panel-shell .hc-panel-inner.is-narrow{max-width:720px}
+/* Strony bez menu (logowanie, hasło, blokada): wąska kolumna na środku, jak przed bocznym menu. */
+.hc-panel-shell:not(.has-menu) .hc-panel-inner.is-narrow{margin-inline:auto}
 .hc-panel-menu{position:sticky;top:0;max-height:100dvh;overflow-y:auto;padding-block:40px 32px;display:flex;flex-direction:column;gap:20px}
 .hc-panel-menu nav{display:flex;flex-direction:column}
 .hc-panel-menu-group{margin:20px 0 6px;padding-inline:14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hc-green-700)}

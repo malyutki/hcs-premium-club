@@ -7,8 +7,9 @@
     $next = $earnings['next'];
     $past = isset($monthLabel);
     // Pasek postępu do następnego poziomu (tylko bieżący miesiąc). Ozdobny: liczby podaje tekst obok.
+    // Elite Authority nie ma wyższego poziomu: bez paska (pełny pasek przy 0 pkt sugerowałby spełniony próg).
     $progress = match (true) {
-        $past => null,
+        $past, $next === null && $partner->level === 'elite_authority' => null,
         $next === null => 100,
         $next['points_tenths'] === 0 => null,
         $earnings['points_tenths'] <= 0 => 0,
