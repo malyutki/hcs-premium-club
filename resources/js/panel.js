@@ -1,6 +1,8 @@
 // Panel Partnera: pokaż hasło, kopiowanie kodu i sprawdzanie na żywo, czy kod dla pacjentów jest wolny.
 // Bez skryptu formularze działają tak samo; serwer sprawdza kod jeszcze raz przy zapisie.
 document.documentElement.classList.add('js');
+// Znak dla skryptu w layout.blade.php, że panel.js działa (inaczej menu na telefonie zostaje rozwinięte).
+window.hcPanelReady = true;
 
 document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
     const input = toggle.parentElement.querySelector('input');
@@ -165,3 +167,48 @@ window.addEventListener('pageshow', () => {
         form.querySelectorAll('button[aria-busy]').forEach((button) => button.removeAttribute('aria-busy'));
     });
 });
+
+// Menu Panelu na telefonie: zwinięte pod przyciskiem "Menu". Bez skryptu przycisk jest ukryty, a menu widoczne.
+const menuToggle = document.querySelector('[data-menu-toggle]');
+const menu = document.querySelector('[data-menu]');
+if (menuToggle && menu) {
+    const setOpen = (open) => {
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menu.classList.toggle('is-open', open);
+    };
+    menuToggle.addEventListener('click', () => setOpen(menuToggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+            setOpen(false);
+            menuToggle.focus();
+        }
+    });
+}
+
+// Cashback: suma wybranych produktów na żywo, po cenach z formularza. Saldo i ceny sprawdza jeszcze raz serwer.
+const cashbackForm = document.querySelector('form[data-cashback]');
+const cashbackSum = cashbackForm?.querySelector('[data-cashback-sum]');
+if (cashbackForm && cashbackSum) {
+    const balance = Number(cashbackForm.dataset.cashback);
+    const inputs = [...cashbackForm.querySelectorAll('input[data-price]')];
+    // Jak PanelFormat::money: "1 234,56 zł" ze spacją twardą.
+    const money = (minor) => {
+        const sign = minor < 0 ? '-' : '';
+        const [whole, fraction] = (Math.abs(minor) / 100).toFixed(2).split('.');
+        return `${sign}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},${fraction} zł`;
+    };
+    const update = () => {
+        const total = inputs.reduce((sum, input) => {
+            const quantity = Math.max(0, Math.floor(Number(input.value) || 0));
+            return sum + quantity * Number(input.dataset.price);
+        }, 0);
+        const over = total > balance;
+        cashbackSum.textContent = over
+            ? cashbackSum.dataset.over.replace('{kwota}', money(total - balance))
+            : cashbackSum.dataset.template.replace('{wybrane}', money(total)).replace('{saldo}', cashbackSum.dataset.balance);
+        cashbackSum.classList.toggle('is-over', over);
+    };
+    inputs.forEach((input) => input.addEventListener('input', update));
+    cashbackSum.hidden = false;
+    update();
+}

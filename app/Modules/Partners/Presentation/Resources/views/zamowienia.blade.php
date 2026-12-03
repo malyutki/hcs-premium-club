@@ -32,7 +32,7 @@
     </form>
 
     <h2 class="sr-only">{{ $z['podsumowanie'] }}</h2>
-    <div class="hc-earnings-grid">
+    <div class="hc-card hc-panel-month is-two">
         @include('partners::partials.earnings-cards', array_merge(['earnings' => $summary, 'partner' => $partner, 'link' => false], $isCurrent ? [] : ['monthLabel' => $monthName($month), 'yearLabel' => substr($month, 0, 4)]))
     </div>
 

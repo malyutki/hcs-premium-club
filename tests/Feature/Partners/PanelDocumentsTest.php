@@ -163,5 +163,12 @@ final class PanelDocumentsTest extends TestCase
         self::assertMatchesRegularExpression('#<li><a href="/panel/biblioteka"\s*>Biblioteka</a></li>#', $html);
         self::assertMatchesRegularExpression('#<section class="hc-card" aria-labelledby="dokumenty-tytul">.*?href="/panel/dokumenty".*?</section>#s', $html);
         self::assertStringNotContainsString('data-card="dokumenty"', $html);
+        // Menu z grupami: przycisk na telefonie steruje menu o id panel-menu, Start zaznaczony jako bieżąca strona.
+        self::assertStringContainsString('aria-controls="panel-menu" data-menu-toggle', $html);
+        self::assertStringContainsString('id="panel-menu" data-menu', $html);
+        foreach (['Mój program', 'Wiedza', 'Konto'] as $group) {
+            self::assertStringContainsString('>' . $group . '</p>', $html);
+        }
+        self::assertStringContainsString('<li><a href="/panel" aria-current="page">Start</a></li>', $html);
     }
 }

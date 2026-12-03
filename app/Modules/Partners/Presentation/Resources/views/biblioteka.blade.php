@@ -25,14 +25,17 @@
     <p class="hc-small" role="status" aria-live="polite" data-library-count data-template="{{ $b['wyniki'] }}">{{ strtr($b['wyniki'], ['{liczba}' => count($matching)]) }}</p>
     <p class="hc-small" data-library-empty @if ($matching !== []) hidden @endif>{{ $b['brak_wynikow'] }} @if ($query !== '')<a class="hc-link" href="/panel/biblioteka">{{ $b['wyczysc'] }}</a>@endif</p>
 
-    <ul class="hc-library-list" id="produkty">
-        @foreach ($products as $product)
-            <li class="hc-card hc-library-item" data-search="{{ $product->searchText() }}" @unless (in_array($product->id, $matching, true)) hidden @endunless>
-                <h2 class="hc-h3">{{ $product->name }}@if ($product->is_shot) <span class="hc-small">({{ $b['shot'] }})</span>@endif</h2>
-                @if ($product->tags() !== [])
-                    <p class="hc-small">{{ $b['tagi'] }} {{ implode(', ', $product->tags()) }}</p>
-                @endif
-                <p class="hc-small">{{ $product->library_files_count > 0 ? strtr($b['pliki'], ['{liczba}' => $product->library_files_count]) : $b['bez_plikow'] }}</p>
+    {{-- Najpierw produkty z materiałami, dalej w kolejności katalogu. --}}
+    <ul class="hc-card hc-library-list" id="produkty">
+        @foreach ($products->sortByDesc(static fn ($product): int => $product->library_files_count > 0 ? 1 : 0) as $product)
+            <li class="hc-library-item{{ $product->library_files_count > 0 ? ' has-files' : '' }}" data-search="{{ $product->searchText() }}" @unless (in_array($product->id, $matching, true)) hidden @endunless>
+                <div class="hc-library-item-text">
+                    <h2 class="hc-h3">{{ $product->name }}@if ($product->is_shot) <span class="hc-small">({{ $b['shot'] }})</span>@endif</h2>
+                    @if ($product->tags() !== [])
+                        <p class="hc-small">{{ $b['tagi'] }} {{ implode(', ', $product->tags()) }}</p>
+                    @endif
+                </div>
+                <p class="hc-small hc-library-files">{{ $product->library_files_count > 0 ? strtr($b['pliki'], ['{liczba}' => $product->library_files_count]) : $b['bez_plikow'] }}</p>
                 <a class="hc-link" href="/panel/biblioteka/{{ $product->shop_slug }}">{{ $b['otworz'] }}<span class="sr-only">: {{ $product->name }}</span></a>
             </li>
         @endforeach

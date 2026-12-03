@@ -1,4 +1,4 @@
-{{-- Karty "Moje punkty" i "Moja prowizja" (plik 02, rozdział 8) z księgi programu. $earnings, $partner;
+{{-- Pola "Moje punkty" i "Moja prowizja" (plik 02, rozdział 8) z księgi programu, wewnątrz .hc-panel-month. $earnings, $partner;
      opcjonalnie $monthLabel dla minionego miesiąca: wtedy bez "w tym miesiącu" i bez podpowiedzi o progu kolejnego poziomu. --}}
 @php
     use App\Modules\Partners\Presentation\Support\PanelFormat;
@@ -6,14 +6,21 @@
     $levels = $t['poziom']['nazwy'];
     $next = $earnings['next'];
     $past = isset($monthLabel);
+    // Pasek postępu do następnego poziomu (tylko bieżący miesiąc). Ozdobny: liczby podaje tekst obok.
+    $progress = match (true) {
+        $past => null,
+        $next === null => 100,
+        $next['points_tenths'] === 0 => null,
+        $earnings['points_tenths'] <= 0 => 0,
+        default => max(2, (int) floor(100 * $earnings['points_tenths'] / max(1, $earnings['points_tenths'] + $next['points_tenths']))),
+    };
 @endphp
-<section class="hc-card hc-panel-card hc-earnings-card" aria-labelledby="punkty-tytul">
+<section class="hc-panel-stat" aria-labelledby="punkty-tytul">
     <h2 id="punkty-tytul" class="hc-h3">{{ $z['punkty_tytul'] }}</h2>
     <p class="hc-panel-value">{{ PanelFormat::points($earnings['points_tenths']) }} <span class="hc-small">{{ $past ? strtr($z['punkty_w_miesiacu'], ['{miesiac}' => $monthLabel]) : $z['punkty_miesiac'] }}</span></p>
-    {{-- Dla minionego miesiąca suma roczna kończy się na tym miesiącu, więc etykieta nazywa zakres. --}}
-    <p class="hc-small">{{ $past
-        ? strtr($z['punkty_rok_do'], ['{rok}' => $yearLabel ?? '', '{miesiac}' => $monthLabel, '{punkty}' => PanelFormat::points($earnings['year_points_tenths'])])
-        : strtr($z['punkty_rok'], ['{punkty}' => PanelFormat::points($earnings['year_points_tenths'])]) }}</p>
+    @if ($progress !== null)
+        <div class="hc-panel-progress" aria-hidden="true"><span style="width: {{ $progress }}%"></span></div>
+    @endif
     @if ($past)
         {{-- Wynik minionego miesiąca jest już zamknięty: bez podpowiedzi, ile brakuje. --}}
     @elseif ($next === null)
@@ -25,8 +32,12 @@
     @else
         <p class="hc-small">{{ strtr($z['brakuje'], ['{poziom}' => $levels[$next['level']], '{punkty}' => PanelFormat::points($next['points_tenths'])]) }}</p>
     @endif
+    {{-- Dla minionego miesiąca suma roczna kończy się na tym miesiącu, więc etykieta nazywa zakres. --}}
+    <p class="hc-small">{{ $past
+        ? strtr($z['punkty_rok_do'], ['{rok}' => $yearLabel ?? '', '{miesiac}' => $monthLabel, '{punkty}' => PanelFormat::points($earnings['year_points_tenths'])])
+        : strtr($z['punkty_rok'], ['{punkty}' => PanelFormat::points($earnings['year_points_tenths'])]) }}</p>
 </section>
-<section class="hc-card hc-panel-card hc-earnings-card" aria-labelledby="prowizja-tytul">
+<section class="hc-panel-stat" aria-labelledby="prowizja-tytul">
     <h2 id="prowizja-tytul" class="hc-h3">{{ $z['prowizja_tytul'] }}</h2>
     <p class="hc-panel-value">{{ PanelFormat::money($earnings['commission_minor']) }} <span class="hc-small">{{ $earnings['closed'] ? strtr($z['prowizja_zamknieta'], ['{miesiac}' => $monthLabel ?? '']) : ($past ? strtr($z['prowizja_w_miesiacu'], ['{miesiac}' => $monthLabel]) : $z['prowizja_miesiac']) }}</span></p>
     <p class="hc-small">{{ strtr($z['netto'], ['{netto}' => PanelFormat::money($earnings['net_minor'])]) }}</p>

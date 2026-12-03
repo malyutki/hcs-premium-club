@@ -150,6 +150,8 @@ final class SettlementTest extends TestCase
         $this->login($partner);
         $this->visit('GET', '/panel/cashback')->assertOk()->assertSee(\App\Modules\Partners\Presentation\Support\PanelFormat::money($balance), false);
         $this->visit('GET', '/panel/cashback')->assertSee('data-submit-once', false);
+        // Suma na żywo: saldo w formularzu i cena katalogowa przy polu ilości (panel.js).
+        $this->visit('GET', '/panel/cashback')->assertSee('data-cashback="' . $balance . '"', false)->assertSee('data-price="1499"', false)->assertSee('data-cashback-sum', false);
         // Błąd przy polach: powrót do sekcji wyboru, pola oznaczone i pierwsze z fokusem.
         $this->visit('POST', '/panel/cashback', ['ilosc' => [$flexi->id => 2]])->assertRedirect('/panel/cashback#wybor-tytul')->assertSessionHasErrors(['ilosc'], null, 'cashback');
         $html = $this->visit('GET', '/panel/cashback')->getContent();

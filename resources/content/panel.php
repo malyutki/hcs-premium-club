@@ -12,6 +12,8 @@ return [
 
     'nawigacja' => [
         'etykieta' => 'Menu Panelu Partnera',
+        'menu' => 'Menu',
+        'grupy' => ['program' => 'Mój program', 'wiedza' => 'Wiedza', 'konto' => 'Konto'],
         'start' => 'Start',
         'rozliczenia' => 'Dane do rozliczeń',
         'zamowienia' => 'Zamówienia i prowizja',
@@ -243,6 +245,8 @@ return [
         'wybor_opis' => 'Wartość paczki liczymy po cenach katalogowych brutto. Paczkę wyśle Biuro HCDS na adres do wysyłki z danych do rozliczeń.',
         'ilosc' => '{produkt}, {cena}',
         'zamow' => 'Zamów paczkę',
+        'wybrane' => 'Wybrane produkty: {wybrane} z {saldo}.',
+        'za_duzo' => 'Wybrane produkty przekraczają saldo o {kwota}. Zmniejsz liczbę sztuk.',
         'zamowiono' => 'Paczka zamówiona. Biuro HCDS przygotuje wysyłkę.',
         'brak_salda' => 'Na razie nie masz cashbacku do wykorzystania.',
         'brak_adresu' => 'Zanim zamówisz paczkę, uzupełnij adres do wysyłki w danych do rozliczeń.',

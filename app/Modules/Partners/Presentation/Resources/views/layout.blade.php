@@ -15,49 +15,69 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" href="/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    {{-- Klasa js od razu, żeby menu na telefonie nie mignęło rozwinięte przed załadowaniem skryptu.
+         Gdy panel.js się nie załaduje, po zdarzeniu load klasa znika i menu zostaje widoczne. --}}
+    <script>document.documentElement.classList.add('js');addEventListener('load',function(){if(!window.hcPanelReady)document.documentElement.classList.remove('js')})</script>
     @vite(['resources/css/app.css', 'resources/js/panel.js'])
 </head>
 <body class="hc-panel-body">
+    @php
+        $item = static fn (string $href, string $label, bool $current): string => '<li><a href="' . $href . '"' . ($current ? ' aria-current="page"' : '') . '>' . e($label) . '</a></li>';
+        $n = $t['nawigacja'];
+    @endphp
     <header class="hc-panel-header">
         <div class="hc-container hc-panel-header-row">
             <a class="hc-mark" href="/panel">HCDS<small>{{ $t['marka'] }}</small></a>
             @if ($partner !== null)
-                <div class="hc-panel-nav">
-                    @if ($nav)
-                        <nav aria-label="{{ $t['nawigacja']['etykieta'] }}">
-                            <ul>
-                                <li><a href="/panel" @if (request()->is('panel')) aria-current="page" @endif>{{ $t['nawigacja']['start'] }}</a></li>
-                                @if ($partner->activeCode() !== null)
-                                    <li><a href="/panel/rozliczenia" @if (request()->is('panel/rozliczenia')) aria-current="page" @endif>{{ $t['nawigacja']['rozliczenia'] }}</a></li>
-                                @endif
-                                <li><a href="/panel/zamowienia" @if (request()->is('panel/zamowienia')) aria-current="page" @endif>{{ $t['nawigacja']['zamowienia'] }}</a></li>
-                                <li><a href="/panel/ranking" @if (request()->is('panel/ranking')) aria-current="page" @endif>{{ $t['nawigacja']['ranking'] }}</a></li>
-                                <li><a href="/panel/cashback" @if (request()->is('panel/cashback')) aria-current="page" @endif>{{ $t['nawigacja']['cashback'] }}</a></li>
-                                <li><a href="/panel/biblioteka" @if (request()->is('panel/biblioteka*') || request()->is('panel/dokumenty')) aria-current="page" @endif>{{ $t['nawigacja']['biblioteka'] }}</a></li>
-                                <li><a href="/panel/klinika" @if (request()->is('panel/klinika')) aria-current="page" @endif>{{ $t['nawigacja']['klinika'] }}</a></li>
-                                <li><a href="/panel/ustawienia" @if (request()->is('panel/ustawienia')) aria-current="page" @endif>{{ $t['nawigacja']['ustawienia'] }}</a></li>
-                            </ul>
-                        </nav>
-                    @endif
-                    <form method="post" action="/panel/wyloguj">
-                        @csrf
-                        <button class="hc-panel-logout" type="submit">{{ $t['nawigacja']['wyloguj'] }}</button>
-                    </form>
-                </div>
+                {{-- Na telefonie menu zwija się pod tym przyciskiem; bez skryptu przycisk jest ukryty, a menu widoczne. --}}
+                <button class="hc-panel-menu-toggle" type="button" aria-expanded="false" aria-controls="panel-menu" data-menu-toggle>@icon('menu')<span>{{ $n['menu'] }}</span></button>
             @endif
         </div>
     </header>
-    <main id="tresc" class="hc-panel">
-        <div class="hc-container hc-panel-inner{{ ($narrow ?? false) ? ' is-narrow' : '' }}">
-            @if (session('panel_status'))
-                <p class="hc-panel-flash" role="status">{{ session('panel_status') }}</p>
-            @endif
-            @if (session('panel_error'))
-                <p class="hc-panel-flash is-error" role="alert">@icon('circle-alert')<span>{{ session('panel_error') }}</span></p>
-            @endif
-            @yield('main')
-        </div>
-    </main>
+    <div class="hc-container hc-panel-shell{{ $partner !== null ? ' has-menu' : '' }}">
+        @if ($partner !== null)
+            <div class="hc-panel-menu" id="panel-menu" data-menu>
+                @if ($nav)
+                    <nav aria-label="{{ $n['etykieta'] }}">
+                        <p class="hc-panel-menu-group" id="menu-program">{{ $n['grupy']['program'] }}</p>
+                        <ul aria-labelledby="menu-program">
+                            {!! $item('/panel', $n['start'], request()->is('panel')) !!}
+                            {!! $item('/panel/zamowienia', $n['zamowienia'], request()->is('panel/zamowienia')) !!}
+                            {!! $item('/panel/ranking', $n['ranking'], request()->is('panel/ranking')) !!}
+                            {!! $item('/panel/cashback', $n['cashback'], request()->is('panel/cashback')) !!}
+                        </ul>
+                        <p class="hc-panel-menu-group" id="menu-wiedza">{{ $n['grupy']['wiedza'] }}</p>
+                        <ul aria-labelledby="menu-wiedza">
+                            {!! $item('/panel/biblioteka', $n['biblioteka'], request()->is('panel/biblioteka*') || request()->is('panel/dokumenty')) !!}
+                            {!! $item('/panel/klinika', $n['klinika'], request()->is('panel/klinika')) !!}
+                        </ul>
+                        <p class="hc-panel-menu-group" id="menu-konto">{{ $n['grupy']['konto'] }}</p>
+                        <ul aria-labelledby="menu-konto">
+                            @if ($partner->activeCode() !== null)
+                                {!! $item('/panel/rozliczenia', $n['rozliczenia'], request()->is('panel/rozliczenia')) !!}
+                            @endif
+                            {!! $item('/panel/ustawienia', $n['ustawienia'], request()->is('panel/ustawienia')) !!}
+                        </ul>
+                    </nav>
+                @endif
+                <form class="hc-panel-menu-logout" method="post" action="/panel/wyloguj">
+                    @csrf
+                    <button class="hc-panel-logout" type="submit">{{ $n['wyloguj'] }}</button>
+                </form>
+            </div>
+        @endif
+        <main id="tresc" class="hc-panel">
+            <div class="hc-panel-inner{{ ($narrow ?? false) ? ' is-narrow' : '' }}">
+                @if (session('panel_status'))
+                    <p class="hc-panel-flash" role="status">{{ session('panel_status') }}</p>
+                @endif
+                @if (session('panel_error'))
+                    <p class="hc-panel-flash is-error" role="alert">@icon('circle-alert')<span>{{ session('panel_error') }}</span></p>
+                @endif
+                @yield('main')
+            </div>
+        </main>
+    </div>
     <footer class="hc-panel-footer">
         <div class="hc-container">
             <p>{{ $t['stopka']['pytania'] }} <a href="tel:+48531198828">{{ $t['stopka']['telefon'] }}</a>, <a href="mailto:{{ $t['stopka']['email'] }}">{{ $t['stopka']['email'] }}</a></p>
