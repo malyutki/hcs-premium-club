@@ -34,7 +34,8 @@ final class SettingsController
         $validator = Validator::make($request->only(self::PROFILE_FIELDS), [
             'imie_nazwisko' => ['required', 'string', 'max:255'],
             'telefon' => ['nullable', 'string', 'max:32'],
-            'profil_url' => ['required', 'string', 'max:2048', PanelRules::httpUrl()],
+            // Osoba dodana przez Biuro mogła nie mieć linku; podanego linku nie da się usunąć.
+            'profil_url' => [$partner->profil_url === null ? 'nullable' : 'required', 'string', 'max:2048', PanelRules::httpUrl()],
         ], PanelRules::messages());
         if ($validator->fails()) {
             return redirect('/panel/ustawienia')->withErrors($validator, 'dane')->withInput($request->only(self::PROFILE_FIELDS));
@@ -44,7 +45,7 @@ final class SettingsController
         $partner->fill([
             'imie_nazwisko' => $data['imie_nazwisko'],
             'telefon' => $data['telefon'] ?? null,
-            'profil_url' => trim((string) $data['profil_url']),
+            'profil_url' => isset($data['profil_url']) ? trim((string) $data['profil_url']) : null,
         ]);
         $changed = array_keys($partner->getDirty());
         $partner->save();

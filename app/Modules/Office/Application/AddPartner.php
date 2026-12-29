@@ -23,7 +23,7 @@ final class AddPartner
     }
 
     /**
-     * @param  array{imie_nazwisko: string, email: string, zawod: string, profil_url: string, telefon?: string|null}  $data  dane po walidacji
+     * @param  array{imie_nazwisko: string, email: string, zawod: string, profil_url?: string|null, telefon?: string|null}  $data  dane po walidacji
      * @return Partner|null  null, gdy konto z tym adresem już jest
      */
     public function handle(array $data, OfficeUser $by, ?string $ip): ?Partner
@@ -35,7 +35,7 @@ final class AddPartner
                     'email' => $data['email'],
                     'password' => Str::random(40),
                     'zawod' => $data['zawod'],
-                    'profil_url' => trim($data['profil_url']),
+                    'profil_url' => isset($data['profil_url']) ? trim($data['profil_url']) : null,
                     'telefon' => $data['telefon'] ?? null,
                 ]);
                 $partner->forceFill(['invited_at' => now()])->save();

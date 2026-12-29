@@ -332,7 +332,7 @@ return [
         'nazwisko' => 'Nazwisko',
         'email_podpowiedz' => 'Tym adresem ta osoba będzie się logować.',
         'wybierz' => 'Wybierz',
-        'profil_url' => 'Link do profilu zawodowego',
+        'profil_url' => 'Link do profilu zawodowego (opcjonalnie)',
         'profil_url_podpowiedz' => 'strona, Instagram, Facebook, LinkedIn',
         'telefon' => 'Telefon (opcjonalnie)',
         'kod' => 'Kod dla pacjentów (opcjonalnie)',

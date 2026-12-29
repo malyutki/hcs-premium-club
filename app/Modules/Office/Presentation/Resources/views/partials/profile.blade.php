@@ -18,7 +18,13 @@
     <dt>{{ $p['zawod'] }}</dt>
     <dd>{{ $partner->zawod }}</dd>
     <dt>{{ $p['profil_url'] }}</dt>
-    <dd><a class="hc-office-url" href="{{ $partner->profil_url }}" target="_blank" rel="noopener noreferrer">{{ $partner->profil_url }}<span class="sr-only"> ({{ $p['otworz_profil'] }})</span></a></dd>
+    <dd>
+        @if ($partner->profil_url)
+            <a class="hc-office-url" href="{{ $partner->profil_url }}" target="_blank" rel="noopener noreferrer">{{ $partner->profil_url }}<span class="sr-only"> ({{ $p['otworz_profil'] }})</span></a>
+        @else
+            {{ $p['brak'] }}
+        @endif
+    </dd>
     <dt>{{ $p['telefon'] }}</dt>
     <dd>{{ $partner->telefon ?: $p['brak'] }}</dd>
     <dt>{{ $p['utm'] }}</dt>

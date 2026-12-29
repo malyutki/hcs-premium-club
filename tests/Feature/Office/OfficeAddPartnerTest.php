@@ -84,6 +84,25 @@ final class OfficeAddPartnerTest extends TestCase
         $this->office('GET', '/biuro/dziennik')->assertSee('Partner dodany przez Biuro');
     }
 
+    public function test_the_profile_link_is_optional(): void
+    {
+        $this->office('GET', '/biuro/partnerzy/nowy')->assertSee('Link do profilu zawodowego (opcjonalnie)');
+        $partner = $this->add(['profil_url' => '']);
+
+        self::assertNull($partner->profil_url);
+        $this->office('GET', '/biuro/partnerzy/' . $partner->id)->assertOk()->assertDontSee('href="" target="_blank"', false);
+
+        // W ustawieniach Panelu brak linku nie blokuje zapisu, a podanego linku nie da się już usunąć.
+        $this->visit('POST', PartnerInvitation::path($partner), ['password' => self::PASSWORD] + self::CONSENTS)->assertRedirect('/panel');
+        $this->visit('GET', '/panel/ustawienia')->assertOk()->assertSee('Link do profilu zawodowego (opcjonalnie)');
+        $save = fn (string $url) => $this->visit('POST', '/panel/ustawienia/dane', ['imie_nazwisko' => 'Joanna Nowa', 'telefon' => '600 000 001', 'profil_url' => $url]);
+        $save('')->assertSessionHasNoErrors();
+        self::assertSame([null, '600 000 001'], [$partner->fresh()->profil_url, $partner->fresh()->telefon]);
+        $save('https://example.com/joanna')->assertSessionHasNoErrors();
+        $save('')->assertSessionHasErrors(['profil_url'], null, 'dane');
+        self::assertSame('https://example.com/joanna', $partner->fresh()->profil_url);
+    }
+
     public function test_form_errors_keep_the_input_and_create_nothing(): void
     {
         $this->makePartner(['email' => 'zajety@example.com']);

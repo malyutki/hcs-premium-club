@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use RuntimeException;
 
-// Partner dodany przez Biuro, od razu z kodem albo bez. Reguły pól jak w rejestracji na stronie.
+// Partner dodany przez Biuro, od razu z kodem albo bez. Reguły pól jak w rejestracji na stronie, tylko link do profilu jest opcjonalny.
 final class NewPartnerController
 {
     private const string PATH = '/biuro/partnerzy/nowy';
@@ -46,7 +46,7 @@ final class NewPartnerController
             'nazwisko' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'max:255', 'regex:' . EmailAddress::FORM_PATTERN, 'email:rfc'],
             'zawod' => ['required', 'string', Rule::in(Partner::PROFESSIONS)],
-            'profil_url' => ['required', 'string', 'max:2048', PanelRules::httpUrl()],
+            'profil_url' => ['nullable', 'string', 'max:2048', PanelRules::httpUrl()],
             'telefon' => ['nullable', 'string', 'max:32'],
             'kod' => ['nullable', 'string', 'max:32'],
         ], ProfileController::messages() + ['email' => OfficeText::get('bledy.email'), 'regex' => OfficeText::get('bledy.email'), 'in' => OfficeText::get('bledy.required')]);

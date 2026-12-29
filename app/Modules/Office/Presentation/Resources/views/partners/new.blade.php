@@ -31,7 +31,7 @@
                     <p class="hc-error" id="nowy-zawod-blad">@icon('circle-alert')<span>{{ $zawodError }}</span></p>
                 @endif
             </div>
-            @include('office::partials.field', ['bag' => $bag, 'id' => 'nowy-profil', 'name' => 'profil_url', 'type' => 'url', 'label' => $n['profil_url'], 'hint' => $n['profil_url_podpowiedz'], 'value' => old('profil_url'), 'autocomplete' => 'off', 'attrs' => 'maxlength="2048" inputmode="url"'])
+            @include('office::partials.field', ['bag' => $bag, 'id' => 'nowy-profil', 'name' => 'profil_url', 'type' => 'url', 'required' => false, 'label' => $n['profil_url'], 'hint' => $n['profil_url_podpowiedz'], 'value' => old('profil_url'), 'autocomplete' => 'off', 'attrs' => 'maxlength="2048" inputmode="url"'])
             @include('office::partials.field', ['bag' => $bag, 'id' => 'nowy-telefon', 'name' => 'telefon', 'type' => 'tel', 'required' => false, 'label' => $n['telefon'], 'value' => old('telefon'), 'autocomplete' => 'off', 'attrs' => 'maxlength="32"'])
             @include('office::partials.assign-code-fields', ['bag' => $bag, 'label' => $n['kod'], 'required' => false, 'value' => old('kod', $code)])
             <button class="hc-btn primary" type="submit">{{ $n['przycisk'] }}</button>

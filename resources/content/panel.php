@@ -437,6 +437,7 @@ return [
         'imie_nazwisko' => 'Imię i nazwisko',
         'telefon' => 'Telefon (opcjonalnie)',
         'profil_url' => 'Link do profilu zawodowego',
+        'profil_url_opcjonalnie' => 'Link do profilu zawodowego (opcjonalnie)',
         'profil_url_podpowiedz' => 'strona, Instagram, Facebook, LinkedIn',
         'email' => 'E-mail',
         'email_zmiana' => 'Adres e-mail zmienisz, pisząc do Biura HCDS: sekretariat@pro-noo-biotics.com.',

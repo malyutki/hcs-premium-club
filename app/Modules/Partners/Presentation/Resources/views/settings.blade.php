@@ -11,7 +11,7 @@
             @csrf
             @include('partners::partials.field', ['bag' => 'dane', 'id' => 'ust-imie', 'name' => 'imie_nazwisko', 'label' => $u['imie_nazwisko'], 'value' => old('imie_nazwisko', $partner->imie_nazwisko), 'autocomplete' => 'name', 'attrs' => 'maxlength="255"'])
             @include('partners::partials.field', ['bag' => 'dane', 'id' => 'ust-telefon', 'name' => 'telefon', 'type' => 'tel', 'required' => false, 'label' => $u['telefon'], 'value' => old('telefon', $partner->telefon), 'autocomplete' => 'tel', 'attrs' => 'maxlength="32"'])
-            @include('partners::partials.field', ['bag' => 'dane', 'id' => 'ust-profil', 'name' => 'profil_url', 'type' => 'url', 'label' => $u['profil_url'], 'hint' => $u['profil_url_podpowiedz'], 'value' => old('profil_url', $partner->profil_url), 'attrs' => 'inputmode="url" maxlength="2048"'])
+            @include('partners::partials.field', ['bag' => 'dane', 'id' => 'ust-profil', 'name' => 'profil_url', 'type' => 'url', 'required' => $partner->profil_url !== null, 'label' => $partner->profil_url === null ? $u['profil_url_opcjonalnie'] : $u['profil_url'], 'hint' => $u['profil_url_podpowiedz'], 'value' => old('profil_url', $partner->profil_url), 'attrs' => 'inputmode="url" maxlength="2048"'])
             <div class="hc-field">
                 <span>{{ $u['email'] }}</span>
                 <p class="hc-panel-readonly">{{ $partner->email }}</p>
