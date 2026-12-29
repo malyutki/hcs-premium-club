@@ -7,6 +7,7 @@
 
 @section('main')
     <h1 class="hc-h1">{{ $l['tytul'] }}</h1>
+    <p><a class="hc-btn primary" href="/biuro/partnerzy/nowy">{{ $t['nowy_partner']['dodaj'] }}</a></p>
 
     <div class="hc-card hc-panel-card">
         <form class="hc-office-filters" method="get" action="/biuro/partnerzy">

@@ -24,7 +24,7 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
             if (status) status.textContent = button.dataset.copied;
         } catch {
             // Bez dostępu do schowka: zaznaczamy kod, żeby dało się go skopiować ręcznie.
-            const value = button.closest('section')?.querySelector('.hc-panel-value');
+            const value = button.closest('section')?.querySelector('[data-copy-value], .hc-panel-value');
             if (value) window.getSelection()?.selectAllChildren(value);
         }
     });

@@ -63,6 +63,20 @@ return [
         'wylogowano' => 'Wylogowano z Panelu Partnera.',
     ],
 
+    // Pierwsze wejście osoby dodanej przez Biuro. Teksty zgód: resources/content/zgody.php.
+    'zaproszenie' => [
+        'tytul' => 'Uruchom swoje konto w Panelu Partnera',
+        'wstep' => 'Biuro HCDS założyło dla Ciebie konto. Ustaw hasło i zaznacz zgody. Potem logujesz się adresem {email}.',
+        'haslo' => 'Hasło',
+        'przycisk' => 'Uruchom konto',
+        'zgoda_wymagana' => 'Zaznacz to pole, żeby uruchomić konto.',
+        'sesja' => 'Strona była otwarta zbyt długo. Ustaw hasło i zaznacz zgody jeszcze raz.',
+        'gotowe' => 'Konto uruchomione. Jesteś w Panelu Partnera.',
+        'niewazne_tytul' => 'Ten link już nie działa',
+        'niewazne' => 'Link wygasł albo konto jest już uruchomione. Jeśli masz hasło, zaloguj się. Jeśli nie, poproś Biuro HCDS o nowy link.',
+        'do_logowania' => 'Przejdź do logowania',
+    ],
+
     'haslo' => [
         'tytul' => 'Nie pamiętasz hasła?',
         'wstep' => 'Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.',

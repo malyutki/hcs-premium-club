@@ -27,7 +27,7 @@ final class MigrationsTest extends TestCase
         foreach ($tables as $table) {
             self::assertTrue(Schema::hasTable($table), $table);
         }
-        self::assertTrue(Schema::hasColumns('partners', ['email_verified_at', 'profile_status', 'identifier', 'identifier_number', 'utm_content', 'regulamin_version', 'consents_version', 'newsletter_consent_at', 'deletion_requested_at']));
+        self::assertTrue(Schema::hasColumns('partners', ['email_verified_at', 'profile_status', 'identifier', 'identifier_number', 'utm_content', 'regulamin_version', 'consents_version', 'newsletter_consent_at', 'deletion_requested_at', 'invited_at']));
         self::assertTrue(Schema::hasColumns('discount_codes', ['partner_id', 'code', 'kind', 'status', 'office_reason', 'shop_confirmed_at']));
     }
 

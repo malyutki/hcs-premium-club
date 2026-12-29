@@ -70,6 +70,7 @@ final class PersonData
                     'content' => $partner->utm_content,
                 ],
                 'prosba_o_usuniecie' => $partner->deletion_requested_at?->toIso8601String(),
+                'dodane_przez_biuro' => $partner->invited_at?->toIso8601String(),
                 'utworzono' => $partner->created_at?->toIso8601String(),
                 'zmieniono' => $partner->updated_at?->toIso8601String(),
             ],

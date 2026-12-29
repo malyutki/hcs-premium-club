@@ -26,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         // Formularz Panelu albo Biura wysłany po wygaśnięciu sesji (419): ekran logowania z komunikatem zamiast strony błędu.
         $exceptions->render(static function (HttpExceptionInterface $e, Request $request) {
+            // Zaproszona osoba nie ma jeszcze hasła, więc wraca na swój link, a nie na logowanie.
+            if ($e->getStatusCode() === 419 && $request->is('panel/zaproszenie/*')) {
+                return redirect('/' . $request->path() . '?' . $request->server->get('QUERY_STRING', ''))->with('panel_error', PanelText::get('zaproszenie.sesja'));
+            }
             if ($e->getStatusCode() === 419 && $request->is('panel', 'panel/*') && ! $request->expectsJson()) {
                 return redirect('/panel')->with('panel_error', PanelText::get('bledy.sesja'));
             }

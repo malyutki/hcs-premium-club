@@ -6,16 +6,18 @@ namespace App\Modules\Partners\Presentation\Http\Controllers\Panel;
 
 use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Partners\Application\CodeAvailability;
+use App\Modules\Partners\Application\PartnerInvitation;
 use App\Modules\Partners\Domain\Partner;
 use App\Modules\Partners\Presentation\Support\PanelText;
 use App\Modules\Programme\Application\PartnerEarnings;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 // GET /panel: bez sesji ekran logowania, po zalogowaniu ekran startowy (plik 02, rozdział 3 i 8).
 final class PanelController
 {
-    public function __invoke(Request $request, CodeAvailability $availability, PartnerEarnings $earnings, \App\Modules\Programme\Application\ProgrammeRanking $ranking): View
+    public function __invoke(Request $request, CodeAvailability $availability, PartnerEarnings $earnings, \App\Modules\Programme\Application\ProgrammeRanking $ranking): View|RedirectResponse
     {
         $partner = $request->user('partner');
         if (! $partner instanceof Partner) {
@@ -24,6 +26,10 @@ final class PanelController
 
         if ($partner->isLockedOut()) {
             return view('partners::locked');
+        }
+
+        if ($partner->invitationPending()) {
+            return redirect(PartnerInvitation::path($partner));
         }
 
         $lengths = $availability->lengths();

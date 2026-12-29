@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Office\Presentation\Http\Controllers;
 
+use App\Modules\Office\Application\AssignPartnerCode;
 use App\Modules\Office\Application\DiscountCodeDecisions;
 use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Office\Domain\OfficeUser;
 use App\Modules\Office\Presentation\Support\OfficeRedirect;
 use App\Modules\Office\Presentation\Support\OfficeText;
+use App\Modules\Partners\Application\CodeAvailability;
 use App\Modules\Partners\Domain\DiscountCode;
 use App\Modules\Partners\Domain\DiscountCodeStatus;
+use App\Modules\Partners\Domain\Partner;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,21 +60,42 @@ final class DiscountCodeController
         return redirect('/biuro/kody#sklep')->with('biuro_status', OfficeText::get('kody.sklep_zapisany', ['kod' => $code->code]));
     }
 
-    // POST /biuro/partnerzy/{partner}/kod-sklepu: kod sklepu bez konta staje się działającym kodem Partnera, a zamówienia
-    // z tym kodem przechodzą na jego konto (zakładka "Kod ze sklepu" na karcie Partnera).
-    public function linkShop(Request $request, \App\Modules\Programme\Application\ShopCodesWithoutAccount $codes, \App\Modules\Partners\Domain\Partner $partner): RedirectResponse
+    // POST /biuro/partnerzy/{partner}/kod: kod ze sklepu bez konta albo nowy kod (karta Partnera, "Przypisz kod").
+    public function assign(Request $request, AssignPartnerCode $codes, Partner $partner): RedirectResponse
     {
-        $back = '/biuro/partnerzy/' . $partner->getKey() . '#kod-sklepu';
-        if ($request->input('potwierdzenie') !== '1') {
-            return redirect($back)->withErrors(['potwierdzenie' => OfficeText::get('bledy.potwierdzenie')], 'kod_sklepu')->withInput();
-        }
-        try {
-            $code = $codes->link((string) $request->input('kod', ''), $partner, self::user($request), $request->ip());
-        } catch (\InvalidArgumentException $exception) {
-            return redirect($back)->with('biuro_error', $exception->getMessage());
+        $back = '/biuro/partnerzy/' . $partner->getKey() . '#przypisz';
+        $input = is_string($request->input('kod')) ? trim($request->input('kod')) : '';
+        $errors = array_filter([
+            'kod' => $input === '' ? OfficeText::get('bledy.required') : (mb_strlen($input) > 32 ? OfficeText::get('bledy.za_dlugie') : null),
+            'potwierdzenie' => $request->input('potwierdzenie') !== '1' ? OfficeText::get('bledy.potwierdzenie') : null,
+        ]);
+        if ($errors === []) {
+            $result = $codes->handle($partner, $input, self::user($request), $request->ip());
+            if (self::assigned($result)) {
+                return redirect($back)->with('biuro_status', self::assignText($result, $input));
+            }
+            // Przy takim stanie konta karta nie pokazuje już formularza, więc komunikat idzie nad kartę.
+            if (AssignPartnerCode::partnerProblem($partner->refresh()) !== null) {
+                return redirect($back)->with('biuro_error', self::assignText($result, $input));
+            }
+            $errors = ['kod' => self::assignText($result, $input)];
         }
 
-        return redirect($back)->with('biuro_status', OfficeText::get('kody.sklep_powiazany', ['kod' => $code->code, 'partner' => (string) $partner->identifier]));
+        return redirect($back)->withErrors($errors, 'przypisz')->withInput($request->only('kod', 'potwierdzenie'));
+    }
+
+    public static function assigned(string $result): bool
+    {
+        return in_array($result, [AssignPartnerCode::LINKED, AssignPartnerCode::ASSIGNED], true);
+    }
+
+    // Komunikat wyniku AssignPartnerCode; przy włączonym automacie nowy kod nie wymaga odhaczania zadań.
+    public static function assignText(string $result, string $code): string
+    {
+        $automatic = $result === AssignPartnerCode::ASSIGNED && OfficeTask::shopAutomationEnabled();
+        ['min' => $min, 'max' => $max] = app(CodeAvailability::class)->lengths();
+
+        return OfficeText::get('kody.przypisanie.' . $result . ($automatic ? '_automat' : ''), ['kod' => CodeAvailability::normalize($code), 'min' => $min, 'max' => $max]);
     }
 
     public function approve(Request $request, DiscountCode $code, DiscountCodeDecisions $decisions): RedirectResponse

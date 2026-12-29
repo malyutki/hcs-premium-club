@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\BillingController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\CashbackController;
+use App\Modules\Partners\Presentation\Http\Controllers\Panel\InvitationController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\InvoiceController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\RankingController;
 use App\Modules\Partners\Presentation\Http\Controllers\Panel\ClinicController;
@@ -51,6 +52,10 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Authen
         Route::post('/haslo', [PasswordResetController::class, 'sendLink'])->name('haslo.wyslij');
         Route::get('/haslo/{token}', [PasswordResetController::class, 'resetForm'])->name('haslo.nowe');
         Route::post('/haslo/nowe', [PasswordResetController::class, 'reset'])->middleware('throttle:20,15')->name('haslo.zapisz');
+
+        // Zaproszenie osoby dodanej przez Biuro: podpis względny sprawdza kontroler (wygasły link ma swój ekran).
+        Route::get('/zaproszenie/{id}/{hash}', [InvitationController::class, 'show'])->whereNumber('id')->name('zaproszenie');
+        Route::post('/zaproszenie/{id}/{hash}', [InvitationController::class, 'store'])->whereNumber('id')->middleware('throttle:20,15')->name('zaproszenie.przyjmij');
 
         Route::middleware('auth:partner')->group(static function (): void {
             Route::post('/wyloguj', LogoutController::class)->name('wyloguj');

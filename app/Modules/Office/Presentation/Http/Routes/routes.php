@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Office\Presentation\Http\Controllers\AuditLogController;
 use App\Modules\Office\Presentation\Http\Controllers\CatalogController;
+use App\Modules\Office\Presentation\Http\Controllers\NewPartnerController;
 use App\Modules\Office\Presentation\Http\Controllers\OrderController;
 use App\Modules\Office\Presentation\Http\Controllers\SettlementController;
 use App\Modules\Office\Presentation\Http\Controllers\ClinicController;
@@ -48,7 +49,7 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
             Route::post('/kody/{code}/zatwierdz', [DiscountCodeController::class, 'approve'])->whereNumber('code')->name('kody.zatwierdz');
             Route::post('/kody/{code}/popraw', [DiscountCodeController::class, 'sendBack'])->whereNumber('code')->name('kody.popraw');
             Route::post('/kody/sklep', [DiscountCodeController::class, 'registerShop'])->name('kody.sklep');
-            Route::post('/partnerzy/{partner}/kod-sklepu', [DiscountCodeController::class, 'linkShop'])->whereNumber('partner')->name('partnerzy.kod_sklepu');
+            Route::post('/partnerzy/{partner}/kod', [DiscountCodeController::class, 'assign'])->whereNumber('partner')->name('partnerzy.kod');
 
             Route::get('/zadania', [TaskController::class, 'index'])->name('zadania');
             Route::post('/zadania/{task}/wykonane', [TaskController::class, 'complete'])->whereNumber('task')->name('zadania.wykonane');
@@ -56,6 +57,8 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
             Route::post('/zadania/{task}/ponow', [TaskController::class, 'retry'])->whereNumber('task')->name('zadania.ponow');
 
             Route::get('/partnerzy', [PartnerController::class, 'index'])->name('partnerzy');
+            Route::get('/partnerzy/nowy', [NewPartnerController::class, 'create'])->name('partnerzy.nowy');
+            Route::post('/partnerzy/nowy', [NewPartnerController::class, 'store'])->name('partnerzy.dodaj');
             Route::post('/partnerzy/eksport', [PartnerController::class, 'export'])->name('partnerzy.eksport');
             Route::get('/partnerzy/{partner}', [PartnerController::class, 'show'])->whereNumber('partner')->name('partnerzy.karta');
             Route::post('/partnerzy/{partner}/dane', [PersonDataController::class, 'export'])->whereNumber('partner')->name('dane.eksport');

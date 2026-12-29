@@ -65,7 +65,7 @@ final class DiscountCodeDecisions
                 if ($locked->status !== DiscountCodeStatus::Proponowany || $partner === null || (int) $locked->partner_id !== (int) $partner->getKey()) {
                     return self::NOT_PENDING;
                 }
-                if (! $partner->hasVerifiedEmail()) {
+                if (! $partner->canBeApproved()) {
                     return self::UNVERIFIED;
                 }
                 if ($partner->profile_status !== ProfileStatus::Zatwierdzony || $partner->excluded) {

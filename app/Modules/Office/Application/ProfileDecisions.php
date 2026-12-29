@@ -71,7 +71,7 @@ final class ProfileDecisions
                 $this->lockNumbering();
                 $locked = Partner::query()->whereKey($partner->getKey())->lockForUpdate()->firstOrFail();
 
-                if (! $locked->hasVerifiedEmail()) {
+                if (! $locked->canBeApproved()) {
                     return self::UNVERIFIED;
                 }
                 if ($locked->excluded || $locked->profile_status === ProfileStatus::Zamkniety) {

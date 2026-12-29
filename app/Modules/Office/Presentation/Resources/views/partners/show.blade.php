@@ -18,16 +18,32 @@
         @endif
     </div>
 
+    @if ($invitation !== null)
+        <section class="hc-card hc-panel-card" id="zaproszenie" aria-labelledby="zaproszenie-tytul">
+            <h2 id="zaproszenie-tytul" class="hc-h3">{{ $t['zaproszenie']['tytul'] }}</h2>
+            <p class="hc-small">{{ strtr($t['zaproszenie']['opis'], ['{email}' => $partner->email, '{dni}' => \App\Modules\Partners\Application\PartnerInvitation::VALID_DAYS]) }}</p>
+            <p class="hc-small hc-office-url" data-copy-value>{{ $invitation }}</p>
+            <div class="hc-office-inline">
+                <button class="hc-btn secondary" type="button" data-copy="{{ $invitation }}" data-copied="{{ $t['zaproszenie']['skopiowano'] }}">{{ $t['zaproszenie']['kopiuj'] }}</button>
+                <p class="hc-small" aria-live="polite" data-copy-status></p>
+            </div>
+        </section>
+    @endif
+
     <div class="hc-office-columns">
         <section class="hc-card hc-panel-card" aria-labelledby="profil-tytul">
             <h2 id="profil-tytul" class="hc-h3">{{ $t['profil']['karta'] }}</h2>
             @include('office::partials.profile', ['partner' => $partner])
+            @if ($partner->invitationPending())
+                <p class="hc-small">{{ $t['zaproszenie']['zgody'] }}</p>
+            @else
             <p class="hc-small">{{ strtr($t['profil']['zgody_opis'], [
                 '{wersja}' => $partner->regulamin_version ?? $t['profil']['brak'],
                 '{data}' => $date($partner->regulamin_accepted_at),
                 '{zgody}' => $partner->consents_version ?? $t['profil']['brak'],
                 '{newsletter}' => $partner->newsletter_consent_at !== null ? $t['profil']['tak'] : $t['profil']['nie'],
             ]) }}</p>
+            @endif
             @include('office::partials.profile-actions', ['partner' => $partner, 'wroc' => $wroc, 'withClose' => true])
         </section>
 
@@ -52,30 +68,22 @@
                 @endif
             </section>
 
-            {{-- Kod założony w sklepie przed kontem HCDS (plan etapu C, sekcja 3): powiązanie z tym Partnerem. --}}
-            <section class="hc-card hc-panel-card" id="kod-sklepu" aria-labelledby="kod-sklepu-tytul">
-                <h2 id="kod-sklepu-tytul" class="hc-h3">{{ $l['kod_sklepu'] }}</h2>
-                <p class="hc-small">{{ $l['kod_sklepu_opis'] }}</p>
-                @if ($shopCodes->isEmpty())
-                    <p class="hc-small">{{ $l['kod_sklepu_brak'] }}</p>
-                @elseif (! $canLinkShopCode)
-                    <p class="hc-small">{{ $l['kod_sklepu_niedostepny'] }}</p>
-                @else
-                    <form class="hc-form" method="post" action="/biuro/partnerzy/{{ $partner->getKey() }}/kod-sklepu" novalidate>
-                        @csrf
-                        <div class="hc-field">
-                            <label for="kod-sklepu-pole">{{ $l['kod_sklepu_pole'] }}</label>
-                            <select id="kod-sklepu-pole" name="kod">
-                                @foreach ($shopCodes as $shopCode)
-                                    <option value="{{ $shopCode->code }}" @selected(old('kod') === $shopCode->code)>{{ $shopCode->code }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        @include('office::partials.check', ['bag' => 'kod_sklepu', 'id' => 'kod-sklepu-potwierdzenie', 'name' => 'potwierdzenie', 'label' => $l['kod_sklepu_potwierdzenie']])
-                        <button class="hc-btn secondary" type="submit">{{ $l['kod_sklepu_przycisk'] }}</button>
-                    </form>
-                @endif
-            </section>
+            {{-- Kod przypisany przez Biuro: ze sklepu bez konta (plan etapu C, sekcja 3) albo nowy. --}}
+            @if (! $partner->isLockedOut())
+                <section class="hc-card hc-panel-card" id="przypisz" aria-labelledby="przypisz-tytul">
+                    <h2 id="przypisz-tytul" class="hc-h3">{{ $activeCode === null ? $t['kody']['przypisz_tytul'] : $t['kody']['przypisz_zmiana_tytul'] }}</h2>
+                    @if (! $canAssignCode)
+                        <p class="hc-small">{{ $t['kody']['przypisz_niedostepny'] }}</p>
+                    @else
+                        <p class="hc-small">{{ $activeCode === null ? $t['kody']['przypisz_opis'] : strtr($t['kody']['przypisz_zmiana_opis'], ['{kod}' => $activeCode->code]) }}</p>
+                        <form class="hc-form" method="post" action="{{ $wroc }}/kod" novalidate data-submit-once>
+                            @csrf
+                            @include('office::partials.assign-code-fields', ['bag' => 'przypisz', 'label' => $t['kody']['kod'], 'required' => true, 'value' => old('kod'), 'shopCodes' => $activeCode === null ? $shopCodes : collect()])
+                            <button class="hc-btn secondary" type="submit">{{ $t['kody']['przypisz_przycisk'] }}</button>
+                        </form>
+                    @endif
+                </section>
+            @endif
 
             <section class="hc-card hc-panel-card" aria-labelledby="rozliczenia-tytul">
                 <h2 id="rozliczenia-tytul" class="hc-h3">{{ $l['rozliczenia'] }}</h2>

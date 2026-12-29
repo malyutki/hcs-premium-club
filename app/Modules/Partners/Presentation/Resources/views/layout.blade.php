@@ -1,7 +1,7 @@
 {{-- Panel Partnera: bez baneru zgód (tylko niezbędne ciasteczka sesji), zawsze poza wyszukiwarkami. --}}
 @php
     $partner = auth('partner')->user();
-    $nav = $partner !== null && ! $partner->isLockedOut();
+    $nav = $partner !== null && ! $partner->isLockedOut() && ! $partner->invitationPending();
 @endphp
 <!doctype html>
 <html lang="pl">

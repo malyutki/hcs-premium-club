@@ -8,6 +8,8 @@ use App\Modules\Office\Application\PersonData;
 use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Office\Domain\OfficeUser;
 use App\Modules\Office\Presentation\Support\CsvDownload;
+use App\Modules\Office\Application\AssignPartnerCode;
+use App\Modules\Partners\Application\PartnerInvitation;
 use App\Modules\Partners\Domain\DiscountCode;
 use App\Modules\Partners\Domain\DiscountCodeStatus;
 use App\Modules\Partners\Domain\Partner;
@@ -54,9 +56,10 @@ final class PartnerController
             'levels' => MonthClosingController::historyOf($partner),
             'levelNow' => \App\Modules\Programme\Application\MonthClosings::levelIn((int) $partner->getKey(), \App\Modules\Programme\Application\MonthClosings::currentMonth()),
             'months' => [\App\Modules\Programme\Application\MonthClosings::currentMonth(), \App\Modules\Programme\Domain\PartnerMonth::next(\App\Modules\Programme\Application\MonthClosings::currentMonth())],
-            'shopCodes' => DiscountCode::query()->where('status', DiscountCodeStatus::SklepBezKonta)->orderBy('code')->get(),
-            // Jak w ShopCodesWithoutAccount::link: zatwierdzony profil, bez wykluczenia, bez działającego i proponowanego kodu.
-            'canLinkShopCode' => $partner->profile_status === ProfileStatus::Zatwierdzony && ! $partner->excluded && $partner->activeCode() === null && $partner->pendingCode() === null,
+            'shopCodes' => DiscountCode::query()->where('status', DiscountCodeStatus::SklepBezKonta)->orderBy('code')->pluck('code'),
+            'canAssignCode' => AssignPartnerCode::partnerProblem($partner) === null,
+            'activeCode' => $partner->activeCode(),
+            'invitation' => $partner->invitationPending() && ! $partner->isLockedOut() ? PartnerInvitation::url($partner) : null,
             'tasks' => OfficeTask::query()
                 ->where(static fn (Builder $q): Builder => $q
                     ->where(static fn (Builder $inner): Builder => $inner->where('subject_type', $partner->getMorphClass())->where('subject_id', $partner->getKey()))

@@ -187,7 +187,8 @@ final class CompleteOfficeTask
         $this->auditLog->record($by ?? 'system', 'office.code_activated', $new, array_filter(['kod' => $new->code, 'zastepuje' => $old?->code]), $ip);
 
         $partner = $new->partner_id === null ? null : Partner::query()->find($new->partner_id);
-        if ($partner === null) {
+        // Osoba dodana przez Biuro, bez hasła do Panelu: e-mail kieruje do Panelu, więc wyprzedziłby zaproszenie. Kod zobaczy po wejściu.
+        if ($partner === null || $partner->invitationPending()) {
             return;
         }
         Mail::to($partner->email)->queue(new TemplateMail('kod_dziala', [

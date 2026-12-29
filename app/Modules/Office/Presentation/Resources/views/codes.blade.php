@@ -53,7 +53,7 @@
         @else
             <ul class="hc-office-list">
                 @foreach ($shopCodes as $shopCode)
-                    <li><a class="hc-link hc-office-code" href="/biuro/zamowienia?szukaj={{ rawurlencode($shopCode->code) }}">{{ $shopCode->code }}</a> <span class="hc-small">{{ strtr($k['sklep_zamowienia'], ['{liczba}' => (int) ($shopOrders[$shopCode->getKey()] ?? 0)]) }}</span></li>
+                    <li><a class="hc-link hc-office-code" href="/biuro/zamowienia?szukaj={{ rawurlencode($shopCode->code) }}">{{ $shopCode->code }}</a> <span class="hc-small">{{ strtr($k['sklep_zamowienia'], ['{liczba}' => (int) ($shopOrders[$shopCode->getKey()] ?? 0)]) }}</span> <a class="hc-link" href="/biuro/partnerzy/nowy?kod={{ rawurlencode($shopCode->code) }}">{{ $k['sklep_dodaj_partnera'] }}<span class="sr-only"> {{ $shopCode->code }}</span></a></li>
                 @endforeach
             </ul>
         @endif

@@ -60,6 +60,7 @@ final class Partner extends Authenticatable
             'data_consent_at' => 'immutable_datetime',
             'newsletter_consent_at' => 'immutable_datetime',
             'deletion_requested_at' => 'immutable_datetime',
+            'invited_at' => 'immutable_datetime',
         ];
     }
 
@@ -83,6 +84,18 @@ final class Partner extends Authenticatable
     public function hasVerifiedEmail(): bool
     {
         return $this->email_verified_at !== null;
+    }
+
+    // Osobę dodaną przez Biuro sprawdziło już Biuro, więc jej profil i kod zatwierdza się bez potwierdzonego adresu.
+    public function canBeApproved(): bool
+    {
+        return $this->hasVerifiedEmail() || $this->invited_at !== null;
+    }
+
+    // Konto dodane przez Biuro, na które osoba jeszcze nie weszła: bez jej hasła i zgód nie ma dostępu do Panelu.
+    public function invitationPending(): bool
+    {
+        return $this->invited_at !== null && $this->regulamin_accepted_at === null;
     }
 
     // Odrzucony, wykluczony albo zamknięty profil: Panel pokazuje tylko informację i kontakt (plan etapu B, 5.3).

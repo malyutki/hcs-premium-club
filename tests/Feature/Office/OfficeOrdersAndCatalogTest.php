@@ -162,8 +162,8 @@ final class OfficeOrdersAndCatalogTest extends TestCase
         self::assertSame([11, 0], [(int) LedgerEntry::query()->whereNull('partner_id')->sum('points_tenths'), LedgerEntry::query()->whereNotNull('partner_id')->count()]);
 
         $this->office('GET', '/biuro/partnerzy/' . $partner->id)->assertOk()->assertSee('GABINET');
-        $this->office('POST', '/biuro/partnerzy/' . $partner->id . '/kod-sklepu', ['kod' => 'GABINET'])->assertSessionHasErrors(['potwierdzenie'], null, 'kod_sklepu');
-        $this->office('POST', '/biuro/partnerzy/' . $partner->id . '/kod-sklepu', ['kod' => 'GABINET', 'potwierdzenie' => '1'])->assertSessionHas('biuro_status');
+        $this->office('POST', '/biuro/partnerzy/' . $partner->id . '/kod', ['kod' => 'GABINET'])->assertSessionHasErrors(['potwierdzenie'], null, 'przypisz');
+        $this->office('POST', '/biuro/partnerzy/' . $partner->id . '/kod', ['kod' => 'gabinet', 'potwierdzenie' => '1'])->assertSessionHas('biuro_status');
 
         $code = DiscountCode::query()->where('code', 'GABINET')->sole();
         self::assertSame([DiscountCodeStatus::Aktywny, $partner->id], [$code->status, $code->partner_id]);

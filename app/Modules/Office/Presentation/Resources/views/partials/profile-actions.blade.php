@@ -13,7 +13,7 @@
         <form class="hc-office-inline" method="post" action="/biuro/partnerzy/{{ $id }}/zatwierdz">
             @csrf
             <input type="hidden" name="wroc" value="{{ $wroc }}">
-            @if ($partner->hasVerifiedEmail())
+            @if ($partner->canBeApproved())
                 <button class="hc-btn primary" type="submit">{{ $p['zatwierdz'] }}</button>
                 <p class="hc-small">{{ $p['zatwierdz_podpowiedz'] }}</p>
             @else
