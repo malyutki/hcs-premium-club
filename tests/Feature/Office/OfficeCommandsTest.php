@@ -9,7 +9,6 @@ use App\Modules\Office\Domain\OfficeUser;
 use App\Modules\Office\Domain\ProgramDocument;
 use App\Modules\SharedKernel\Domain\AuditLogEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -70,29 +69,6 @@ final class OfficeCommandsTest extends TestCase
             ->assertSuccessful();
 
         self::assertSame(OfficeRole::Biuro, OfficeUser::query()->sole()->role);
-    }
-
-    public function test_printed_login_code_works_after_the_password_step(): void
-    {
-        $user = $this->makeOfficeUser();
-        $this->officePassword($user);
-
-        Artisan::call('hcds:biuro-kod', ['email' => strtoupper($user->email)]);
-        preg_match('/Kod logowania: (\d{6})/', Artisan::output(), $match);
-        self::assertNotEmpty($match);
-        self::assertTrue(AuditLogEntry::query()->where('action', 'office.login_code_printed')->exists());
-
-        $this->officeCode($match[1])->assertRedirect('/biuro');
-        $this->office('GET', '/biuro/profile')->assertOk();
-    }
-
-    public function test_print_login_code_fails_for_an_unknown_or_locked_account(): void
-    {
-        $this->artisan('hcds:biuro-kod', ['email' => 'nikt@example.com'])->assertFailed();
-
-        $user = $this->makeOfficeUser();
-        $user->forceFill(['locked_until' => now()->addMinutes(10)])->save();
-        $this->artisan('hcds:biuro-kod', ['email' => $user->email])->expectsOutputToContain('zablokowane')->assertFailed();
     }
 
     public function test_documents_import_command(): void

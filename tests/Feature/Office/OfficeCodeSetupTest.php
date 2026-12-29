@@ -41,19 +41,11 @@ final class OfficeCodeSetupTest extends TestCase
         $this->loginOffice($this->user);
     }
 
-    /** @return array<string, array{0: string}> */
-    public static function tickedFirst(): array
-    {
-        return ['załóż nowy' => ['zaloz'], 'wyłącz stary' => ['wylacz']];
-    }
-
-    // (a) i (b): po odhaczeniu jednego zadania z pary odesłanie jest odmówione i ukryte, a dokończenie pary działa.
-    #[DataProvider('tickedFirst')]
-    public function test_send_back_is_refused_and_hidden_once_one_task_of_the_change_is_done(string $first): void
+    // (a) i (b): po odhaczeniu "załóż nowy" odesłanie jest odmówione i ukryte, a dokończenie pary działa.
+    public function test_send_back_is_refused_and_hidden_once_the_new_code_is_in_the_shop(): void
     {
         [$anna, $old, $new, $setup, $shutdown] = $this->approvedChange();
-        $ticked = $first === 'zaloz' ? $setup : $shutdown;
-        $other = $first === 'zaloz' ? $shutdown : $setup;
+        [$ticked, $other] = [$setup, $shutdown];
         $this->tick($ticked)->assertSessionHas('biuro_status', 'Zadanie odhaczone. Zmiana kodu skończy się po odhaczeniu drugiego zadania.');
 
         $this->office('GET', '/biuro/kody')->assertOk()->assertSee('NOWY22')
@@ -76,6 +68,19 @@ final class OfficeCodeSetupTest extends TestCase
         self::assertSame(DiscountCodeStatus::Wylaczony, $old->fresh()->status);
         self::assertSame(DiscountCodeStatus::Aktywny, $new->fresh()->status);
         self::assertSame('NOWY22', $anna->fresh()->activeCode()?->code);
+    }
+
+    // Stary kod wyłącza się dopiero po założeniu nowego: do tego czasu nowy, którego sklep nie przyjął, można odesłać.
+    public function test_the_old_code_cannot_be_ticked_off_before_the_new_one(): void
+    {
+        [, $old, $new, , $shutdown] = $this->approvedChange();
+
+        $this->tick($shutdown)->assertSessionHas('biuro_error', 'Najpierw załóż nowy kod w sklepie i odhacz tamto zadanie. Stary kod STARY1 wyłącz dopiero potem.');
+
+        self::assertNull($shutdown->fresh()->done_at);
+        self::assertSame(DiscountCodeStatus::Aktywny, $old->fresh()->status);
+        $this->office('POST', '/biuro/kody/' . $new->id . '/popraw', ['powod' => 'Kod jest zajęty w sklepie.'])->assertSessionHas('biuro_status');
+        self::assertSame(DiscountCodeStatus::DoPoprawy, $new->fresh()->status);
     }
 
     public function test_send_back_before_any_task_is_done_cancels_both_tasks_and_unlocks_the_partner(): void
@@ -102,7 +107,7 @@ final class OfficeCodeSetupTest extends TestCase
     {
         $cases = [];
         foreach (['wykluczenie', 'zamkniecie', 'usuniecie'] as $how) {
-            foreach (['nic' => 'nic', 'załóż' => 'zaloz', 'wyłącz' => 'wylacz'] as $label => $first) {
+            foreach (['nic' => 'nic', 'załóż' => 'zaloz'] as $label => $first) {
                 $cases[$how . ', odhaczone: ' . $label] = [$how, $first];
             }
         }
@@ -118,8 +123,6 @@ final class OfficeCodeSetupTest extends TestCase
         [$anna, $old, $new, $setup, $shutdown] = $this->approvedChange();
         if ($first === 'zaloz') {
             $this->tick($setup);
-        } elseif ($first === 'wylacz') {
-            $this->tick($shutdown);
         }
 
         $this->shutDown($anna, $how);
@@ -132,11 +135,8 @@ final class OfficeCodeSetupTest extends TestCase
         self::assertSame(0, DiscountCode::query()->where('status', DiscountCodeStatus::Aktywny)->count());
         self::assertSame(0, OfficeTask::query()->where('type', OfficeTaskType::ZalozKodWSklepie)->whereNull('done_at')->count());
 
-        // Kody, które są albo mogą być w sklepie: stary, dopóki nikt go nie wyłączył; nowy, gdy ktoś go założył.
-        $expected = [];
-        if ($first !== 'wylacz') {
-            $expected[] = 'STARY1';
-        }
+        // Kody, które są albo mogą być w sklepie: stary; nowy, gdy ktoś go założył.
+        $expected = ['STARY1'];
         if ($first === 'zaloz') {
             $expected[] = 'NOWY22';
         }

@@ -19,11 +19,13 @@ use App\Modules\SharedKernel\Infrastructure\Mail\TemplateMail;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 // Decyzje Biura o kodzie zniżkowym (plik 02, rozdział 4; plan etapu B, 5.4 i 5.5).
 // Zatwierdzenie nie uruchamia kodu: tworzy zadanie "załóż kod w sklepie" (przy zmianie także "wyłącz stary kod"),
 // a kod działa dopiero po odhaczeniu zadania (CompleteOfficeTask). Odesłanie do poprawy: e-mail "Popraw swój kod";
-// po odhaczeniu któregokolwiek zadania zakładania (kod jest już w sklepie albo stary kod z niego zniknął) odesłać nie można.
+// po odhaczeniu któregokolwiek zadania zakładania albo po wysłaniu prośby do sklepu przez automat (kod jest albo może być
+// w sklepie, a stary mógł z niego zniknąć) odesłać nie można.
 final class DiscountCodeDecisions
 {
     public const string APPROVED = 'zatwierdzono';
@@ -57,11 +59,12 @@ final class DiscountCodeDecisions
     {
         try {
             return DB::transaction(function () use ($code, $by, $ip): string {
+                // Partner przed kodem, jak przy zamykaniu konta i odhaczaniu zadań (OfficeTask::lockWithCodes).
+                $partner = Partner::query()->whereKey(DiscountCode::query()->whereKey($code->getKey())->value('partner_id'))->lockForUpdate()->first();
                 $locked = DiscountCode::query()->whereKey($code->getKey())->lockForUpdate()->firstOrFail();
-                if ($locked->status !== DiscountCodeStatus::Proponowany || $locked->partner_id === null) {
+                if ($locked->status !== DiscountCodeStatus::Proponowany || $partner === null || (int) $locked->partner_id !== (int) $partner->getKey()) {
                     return self::NOT_PENDING;
                 }
-                $partner = Partner::query()->whereKey($locked->partner_id)->lockForUpdate()->firstOrFail();
                 if (! $partner->hasVerifiedEmail()) {
                     return self::UNVERIFIED;
                 }
@@ -78,19 +81,14 @@ final class DiscountCodeDecisions
                     return $problem;
                 }
 
-                $setup = new OfficeTask(['type' => OfficeTaskType::ZalozKodWSklepie, 'payload' => ['code' => $locked->code]]);
-                $setup->subject()->associate($locked);
-                $setup->save();
+                $setup = OfficeTask::createForShop(OfficeTaskType::ZalozKodWSklepie, $locked);
 
                 $old = $locked->kind === DiscountCodeKind::Zmiana ? $partner->activeCode() : null;
                 if ($old !== null && ! $old->is($locked)) {
-                    $shutdown = new OfficeTask(['type' => OfficeTaskType::WylaczKodWSklepie, 'payload' => [
-                        'code' => $old->code,
+                    $shutdown = OfficeTask::createForShop(OfficeTaskType::WylaczKodWSklepie, $old, [
                         'replacement_code_id' => $locked->getKey(),
                         'pair_task_id' => $setup->getKey(),
-                    ]]);
-                    $shutdown->subject()->associate($old);
-                    $shutdown->save();
+                    ]);
                     $setup->forceFill(['payload' => ['code' => $locked->code, 'pair_task_id' => $shutdown->getKey()]])->save();
                 }
 
@@ -128,7 +126,8 @@ final class DiscountCodeDecisions
 
             // Zatwierdzony, ale jeszcze niezałożony w sklepie kod też można odesłać: zadania znikają, stary kod działa dalej.
             ShutDownPartnerCodes::cancelSetup($locked, $by);
-            $locked->forceFill(['status' => DiscountCodeStatus::DoPoprawy, 'office_reason' => $reason])->save();
+            // Następna propozycja w tym wierszu to inny kod w sklepie, więc dostaje nowy identyfikator.
+            $locked->forceFill(['status' => DiscountCodeStatus::DoPoprawy, 'office_reason' => $reason, 'shop_reference' => (string) Str::uuid(), 'shop_managed_at' => null])->save();
             $this->auditLog->record($by, 'office.code_sent_back', $locked, ['kod' => $locked->code, 'powod' => $reason], $ip);
 
             Mail::to($partner->email)->queue(new TemplateMail('popraw_kod', [

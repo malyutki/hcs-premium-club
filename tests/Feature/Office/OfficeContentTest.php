@@ -34,13 +34,13 @@ final class OfficeContentTest extends TestCase
         $this->loginOffice($this->user);
     }
 
-    public function test_templates_list_shows_all_eight_with_placeholders_and_preview(): void
+    public function test_templates_list_shows_all_with_placeholders_and_preview(): void
     {
         $response = $this->office('GET', '/biuro/szablony')->assertOk();
-        foreach (['Potwierdź adres', 'Twój kod działa', 'Popraw swój kod', 'Potrzebujemy uzupełnienia', 'Odzyskiwanie hasła', 'Powiadomienie Biura o nowym profilu', 'Kod logowania Biura', 'Masz już konto'] as $label) {
+        foreach (['Potwierdź adres', 'Twój kod działa', 'Popraw swój kod', 'Potrzebujemy uzupełnienia', 'Odzyskiwanie hasła', 'Powiadomienie Biura o nowym profilu', 'Masz już konto'] as $label) {
             $response->assertSee($label);
         }
-        self::assertCount(13, app(EmailTemplates::class)->keys());
+        self::assertCount(12, app(EmailTemplates::class)->keys());
 
         $this->office('GET', '/biuro/szablony/kod_dziala')->assertOk()
             ->assertSee('{imie}')->assertSee('{kod}')->assertSee('{link}')->assertSee('{powod}')->assertSee('{identyfikator}')

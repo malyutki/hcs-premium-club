@@ -19,7 +19,7 @@ final class AddOfficeUserCommand extends Command
 
     protected $signature = 'hcds:biuro-dodaj
         {name? : Imię i nazwisko}
-        {email? : Adres e-mail (login i adres kodów logowania)}
+        {email? : Adres e-mail (login)}
         {--role=biuro : Rola: biuro albo piotr}';
 
     protected $description = 'Zakłada konto Biura HCDS (hasło wpisywane ukryte).';

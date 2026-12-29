@@ -8,11 +8,15 @@ use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Office\Domain\OfficeUser;
 use App\Modules\Office\Domain\ProgramDocument;
 use App\Modules\Office\Presentation\Console\AddOfficeUserCommand;
+use App\Modules\Office\Presentation\Console\CompareShopCodesCommand;
+use App\Modules\Office\Presentation\Console\HandOverShopCodesCommand;
 use App\Modules\Office\Presentation\Console\ImportDocumentCommand;
-use App\Modules\Office\Presentation\Console\PrintLoginCodeCommand;
+use App\Modules\Office\Presentation\Console\RunShopCodeTasksCommand;
 use App\Modules\Office\Presentation\Support\OfficeText;
+use App\Modules\SharedKernel\Domain\ShopCodesClient;
 use App\Modules\SharedKernel\Infrastructure\Http\PublicFormLimits;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,7 +25,7 @@ use Illuminate\Support\ServiceProvider;
 
 final class OfficeServiceProvider extends ServiceProvider
 {
-    // Zapytania logowania do Biura (hasło, kod, nowy kod) z jednego adresu IP: 30 na 15 minut.
+    // Zapytania logowania do Biura z jednego adresu IP: 30 na 15 minut.
     private const int LOGIN_REQUESTS_PER_IP = 30;
 
     public function boot(): void
@@ -42,7 +46,17 @@ final class OfficeServiceProvider extends ServiceProvider
             ->response(static fn () => redirect('/biuro')->with('biuro_error', OfficeText::get('bledy.limit'))));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([AddOfficeUserCommand::class, PrintLoginCodeCommand::class, ImportDocumentCommand::class]);
+            $this->commands([AddOfficeUserCommand::class, ImportDocumentCommand::class, RunShopCodeTasksCommand::class, CompareShopCodesCommand::class, HandOverShopCodesCommand::class]);
         }
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            // Ponowienia i zadania, których nie dokończyła kolejka.
+            if (OfficeTask::shopAutomationEnabled()) {
+                $schedule->command('hcds:kody-sklepu')->everyFiveMinutes()->withoutOverlapping(30);
+            }
+            // Tylko odczyt ze sklepu, więc także przy wyłączonym automacie, gdy jest token do kodów.
+            if (app(ShopCodesClient::class)->configured()) {
+                $schedule->command('hcds:kody-sklepu-porownaj')->dailyAt('02:00')->timezone('Europe/Warsaw')->withoutOverlapping(30);
+            }
+        });
     }
 }

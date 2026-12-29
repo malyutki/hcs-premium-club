@@ -12,6 +12,11 @@ return [
     // API sklepu PNB z zamówieniami na kody Partnerów (GET /api/hcds/orders), bez danych klienta.
     'shop_api_url' => env('HCDS_SHOP_API_URL', ''),
     'shop_api_token' => env('HCDS_SHOP_API_TOKEN', ''),
+    // API kodów w tym samym sklepie (/api/hcds/codes): osobny token. Pusty: HCDS nie pyta sklepu o kody.
+    'shop_codes_api_token' => env('HCDS_SHOP_CODES_API_TOKEN', ''),
+    // Automat zakłada i wyłącza kody Partnerów w sklepie. Podgląd łączy się z produkcyjnym sklepem: kod zatwierdzony
+    // w Biurze, także dla konta próbnego, staje się tam prawdziwym kodem.
+    'shop_codes_auto' => (bool) env('HCDS_SHOP_CODES_AUTO', false),
     // Kody HCDS działają w sklepie od 01.12.2026; wcześniejszych zamówień nie pobieramy.
     'program_start' => '2026-12-01T00:00:00+01:00',
     // Adres Biura dla powiadomień o nowych profilach.

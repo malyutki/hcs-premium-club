@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Office\Presentation\Http\Controllers;
 
 use App\Modules\Office\Application\DiscountCodeDecisions;
+use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Office\Domain\OfficeUser;
 use App\Modules\Office\Presentation\Support\OfficeRedirect;
 use App\Modules\Office\Presentation\Support\OfficeText;
@@ -94,8 +95,15 @@ final class DiscountCodeController
 
     private function done(Request $request, DiscountCode $code, string $result, bool $ok): RedirectResponse
     {
+        // Dwa komunikaty mówią o odhaczaniu zadań, więc przy włączonym automacie sklepu mają swoją wersję.
+        $automatic = match ($result) {
+            DiscountCodeDecisions::APPROVED => OfficeTask::shopAutomationEnabled(),
+            DiscountCodeDecisions::SETUP_STARTED => OfficeTask::setupIsAutomatic($code),
+            default => false,
+        };
+
         return OfficeRedirect::back($request, '/biuro/kody')
-            ->with($ok ? 'biuro_status' : 'biuro_error', OfficeText::get('kody.wyniki.' . $result, ['kod' => $code->code]));
+            ->with($ok ? 'biuro_status' : 'biuro_error', OfficeText::get('kody.wyniki.' . $result . ($automatic ? '_automat' : ''), ['kod' => $code->code]));
     }
 
     private static function user(Request $request): OfficeUser

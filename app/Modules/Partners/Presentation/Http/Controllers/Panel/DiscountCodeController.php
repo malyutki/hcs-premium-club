@@ -54,7 +54,7 @@ final class DiscountCodeController
 
         return mb_strlen($input) > self::MAX_INPUT
             ? CodeVerdict::rejected('', CodeVerdict::LENGTH)
-            : $availability->check($input, $partner);
+            : $availability->checkWithShop($input, $partner);
     }
 
     private static function rejected(CodeVerdict $verdict, CodeAvailability $availability): RedirectResponse

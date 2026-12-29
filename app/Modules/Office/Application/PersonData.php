@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\DB;
 final class PersonData
 {
     // Pola treści zadania potrzebne do pracy Biura, bez danych osoby (kod zostaje zajęty na zawsze).
-    private const array TASK_FIELDS = ['code', 'pair_task_id', 'replacement_code_id', 'cancelled', 'cashback_request_id'];
+    private const array TASK_FIELDS = ['code', 'pair_task_id', 'replacement_code_id', 'cancelled', 'cashback_request_id', 'niezgodnosc'];
 
     // Krótsze imię albo adres są pomijane przy szukaniu w zadaniach kolejki.
     private const int MIN_QUEUE_NEEDLE = 3;

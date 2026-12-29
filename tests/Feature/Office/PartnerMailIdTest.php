@@ -24,7 +24,7 @@ final class PartnerMailIdTest extends TestCase
     use BrowsesOffice;
     use RefreshDatabase;
 
-    // Szablony e-maili o Partnerze; kod logowania Biura dotyczy konta Biura, nie Partnera.
+    // Szablony e-maili o Partnerze.
     private const array PARTNER_TEMPLATES = [
         'biuro_nowy_profil', 'kod_dziala', 'masz_juz_konto', 'odzyskiwanie_hasla', 'popraw_kod', 'potwierdz_adres', 'uzupelnienie',
     ];
@@ -76,11 +76,8 @@ final class PartnerMailIdTest extends TestCase
         self::assertSame(self::PARTNER_TEMPLATES, array_values(array_unique(self::sorted($seen))));
         self::assertSame(2, count(array_keys($seen, 'potwierdz_adres', true)));
 
-        // Kod logowania Biura nie dotyczy Partnera.
-        foreach (Mail::sent(TemplateMail::class) as $mail) {
-            self::assertSame('biuro_kod_logowania', $mail->templateKey);
-            self::assertNull($mail->partnerId);
-        }
+        // Nic nie wychodzi poza kolejką (logowanie do Biura nie wysyła e-maili).
+        Mail::assertNothingSent();
     }
 
     // Nowe miejsce wysyłki z nowym szablonem musi trafić do testu wyżej (i dostać identyfikator Partnera).
@@ -93,7 +90,7 @@ final class PartnerMailIdTest extends TestCase
             }
         }
 
-        self::assertSame(self::sorted([...self::PARTNER_TEMPLATES, 'biuro_kod_logowania']), array_values(array_unique(self::sorted($keys))));
+        self::assertSame(self::PARTNER_TEMPLATES, array_values(array_unique(self::sorted($keys))));
     }
 
     private function register(string $email): void

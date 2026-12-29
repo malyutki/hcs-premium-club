@@ -4,13 +4,14 @@
     $k = $t['kody'];
     $bag = 'popraw_' . $code->getKey();
     $inSetup = \App\Modules\Office\Domain\OfficeTask::setupInProgress($code);
+    $automat = \App\Modules\Office\Domain\OfficeTask::setupIsAutomatic($code) ? '_automat' : '';
     $setupStarted = $inSetup && \App\Modules\Office\Domain\OfficeTask::setupStarted($code);
 @endphp
 <div class="hc-office-actions-block">
     @if ($setupStarted)
-        <p class="hc-small">{{ $k['zakladany'] }}</p>
+        <p class="hc-small">{{ $k['zakladany' . $automat] }}</p>
     @elseif ($inSetup)
-        <p class="hc-small">{{ $k['w_sklepie'] }}</p>
+        <p class="hc-small">{{ $k['w_sklepie' . $automat] }}</p>
     @else
         <form class="hc-office-inline" method="post" action="/biuro/kody/{{ $code->getKey() }}/zatwierdz">
             @csrf

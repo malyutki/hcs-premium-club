@@ -33,6 +33,10 @@ final class ProposeDiscountCode
     /** @return array{verdict: CodeVerdict, result: string|null} */
     public function handle(Partner $partner, string $input, ?string $ip): array
     {
+        $beforeSaving = $this->availability->checkWithShop($input, $partner);
+        if (! $beforeSaving->isFree()) {
+            return ['verdict' => $beforeSaving, 'result' => null];
+        }
         try {
             return DB::transaction(function () use ($partner, $input, $ip): array {
                 // Blokada wiersza Partnera: dwa równoczesne wysłania nie tworzą dwóch propozycji.

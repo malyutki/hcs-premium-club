@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\SharedKernel\Domain;
 
-// Kody założone w sklepie PRO-NOO-BIOTICS. Dziś lista wklejana przez Biuro (ManualShopCodes),
-// później adapter API sklepu z repozytorium pronoobiotics.
+// Kody założone w sklepie PRO-NOO-BIOTICS: lista wklejana przez Biuro (ManualShopCodes). Zapas na czas, gdy sklep
+// nie jest podłączony albo nie odpowiada; na żywo pyta go ShopCodesClient.
 interface ShopCodes
 {
     // Bez względu na wielkość liter.

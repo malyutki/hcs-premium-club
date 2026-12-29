@@ -31,38 +31,50 @@ final class CompleteOfficeTask
 
     public const string STALE = 'nieaktualne';
 
+    // Zadanie prowadzi automat sklepu: Biuro może je najpierw przejąć ("Załatwiam ręcznie").
+    public const string AUTOMATIC = 'automat';
+
+    // "Wyłącz stary kod" dopiero po założeniu nowego: pacjent ma cały czas działający kod, a nowy, którego sklep nie przyjmie,
+    // można jeszcze odesłać do poprawy.
+    public const string NEW_CODE_FIRST = 'najpierw_nowy';
+
     public function __construct(private readonly AuditLog $auditLog)
     {
     }
 
-    public function handle(OfficeTask $task, OfficeUser $by, ?string $ip): string
+    // $by puste: automat sklepu, po potwierdzeniu ze sklepu (RunShopCodeTasks). Tylko dla zadań "załóż" i "wyłącz kod".
+    public function handle(OfficeTask $task, ?OfficeUser $by, ?string $ip): string
     {
         return DB::transaction(function () use ($task, $by, $ip): string {
-            $locked = OfficeTask::query()->whereKey($task->getKey())->lockForUpdate()->firstOrFail();
+            $locked = OfficeTask::lockWithCodes($task);
             if ($locked->isDone()) {
                 return self::ALREADY_DONE;
             }
+            if ($by !== null && $locked->isAutomatic()) {
+                return self::AUTOMATIC;
+            }
 
             $result = match ($locked->type) {
-                OfficeTaskType::ZalozKodWSklepie => $this->codeCreatedInShop($locked),
-                OfficeTaskType::WylaczKodWSklepie => $this->codeRemovedFromShop($locked),
-                OfficeTaskType::ProsbaOUsuniecie, OfficeTaskType::NieznanaPozycja, OfficeTaskType::KompletGabinetowy => self::DONE,
+                OfficeTaskType::ZalozKodWSklepie, OfficeTaskType::WylaczKodWSklepie => $this->shopResult($locked),
+                OfficeTaskType::ProsbaOUsuniecie, OfficeTaskType::NieznanaPozycja, OfficeTaskType::KompletGabinetowy, OfficeTaskType::KodNiezgodny => self::DONE,
                 // Paczka cashback: odhaczenie oznacza wysyłkę (odrzucona paczka ma już anulowane zadanie).
-                OfficeTaskType::PaczkaCashback => \App\Modules\Programme\Application\Cashback::markSent($locked, $by) ? self::DONE : self::ALREADY_DONE,
+                OfficeTaskType::PaczkaCashback => $by !== null && \App\Modules\Programme\Application\Cashback::markSent($locked, $by) ? self::DONE : self::ALREADY_DONE,
             };
-            if ($result === self::ALREADY_DONE) {
-                return $result;
-            }
-            if ($result === self::STALE) {
+            if (in_array($result, [self::ALREADY_DONE, self::STALE, self::NEW_CODE_FIRST], true)) {
                 return $result;
             }
 
-            $locked->forceFill(['done_at' => now(), 'done_by' => $by->getKey()])->save();
-            $this->auditLog->record($by, 'office.task_done', $locked, array_filter([
+            $locked->forceFill(['done_at' => now(), 'done_by' => $by?->getKey(), 'done_by_system' => $by === null, 'shop_error' => null, 'shop_next_attempt_at' => null])->save();
+            $this->auditLog->record($by ?? 'system', 'office.task_done', $locked, array_filter([
                 'typ' => $locked->type->value,
                 'kod' => $locked->payload['code'] ?? null,
             ]), $ip);
 
+            if ($by === null && $locked->type === OfficeTaskType::WylaczKodWSklepie) {
+                // Sklep prowadził ten kod, a nocne porównanie już go nie zobaczy (lista pomija wycofane): jak w CompareShopCodes
+                // zamówienia pobierają się jeszcze raz od początku programu.
+                DiscountCode::query()->whereKey($locked->subject_id)->whereNull('shop_managed_at')->update(['shop_managed_at' => now(), 'orders_synced_at' => null]);
+            }
             if ($result === self::CODE_ACTIVE) {
                 $this->activate($locked, $by, $ip);
             }
@@ -73,6 +85,18 @@ final class CompleteOfficeTask
 
             return $result;
         });
+    }
+
+    // Czy odhaczenie zadania sklepu niczego by już nie uruchomiło. Automat pyta o to przed wysłaniem prośby do sklepu,
+    // przy zablokowanych wierszach (OfficeTask::lockWithCodes).
+    public function isStale(OfficeTask $locked): bool
+    {
+        return $this->shopResult($locked) === self::STALE;
+    }
+
+    private function shopResult(OfficeTask $task): string
+    {
+        return $task->type === OfficeTaskType::ZalozKodWSklepie ? $this->codeCreatedInShop($task) : $this->codeRemovedFromShop($task);
     }
 
     // "Załóż kod w sklepie": kod nadal jest dokładnie tą propozycją, którą Biuro zatwierdziło. Przy zmianie kodu para
@@ -112,7 +136,7 @@ final class CompleteOfficeTask
             return self::STALE;
         }
 
-        return $setup->isDone() ? self::CODE_ACTIVE : self::WAITING_FOR_PAIR;
+        return $setup->isDone() ? self::CODE_ACTIVE : self::NEW_CODE_FIRST;
     }
 
     /** @phpstan-assert-if-true DiscountCode $code */
@@ -137,7 +161,7 @@ final class CompleteOfficeTask
 
     // Uruchamia nowy kod (i wyłącza stary przy zmianie). $task to właśnie odhaczone zadanie z pary albo pojedyncze "załóż".
     // Stan sprawdziły codeCreatedInShop albo codeRemovedFromShop w tej samej transakcji, przy zablokowanych wierszach.
-    private function activate(OfficeTask $task, OfficeUser $by, ?string $ip): void
+    private function activate(OfficeTask $task, ?OfficeUser $by, ?string $ip): void
     {
         $setup = $task->type === OfficeTaskType::ZalozKodWSklepie ? $task : $this->pair($task);
         $shutdown = $task->type === OfficeTaskType::WylaczKodWSklepie ? $task : $this->pair($task);
@@ -157,8 +181,10 @@ final class CompleteOfficeTask
             'shop_confirmed_at' => $now,
             'approved_at' => $now,
             'office_reason' => null,
+            // Założony przez API sklep od razu prowadzi jako kod HCDS; założony ręcznie dopiero po przekazaniu (CompareShopCodes).
+            'shop_managed_at' => $setup->shop_started_at !== null && $setup->done_by_system ? $now : $new->shop_managed_at,
         ])->save();
-        $this->auditLog->record($by, 'office.code_activated', $new, array_filter(['kod' => $new->code, 'zastepuje' => $old?->code]), $ip);
+        $this->auditLog->record($by ?? 'system', 'office.code_activated', $new, array_filter(['kod' => $new->code, 'zastepuje' => $old?->code]), $ip);
 
         $partner = $new->partner_id === null ? null : Partner::query()->find($new->partner_id);
         if ($partner === null) {

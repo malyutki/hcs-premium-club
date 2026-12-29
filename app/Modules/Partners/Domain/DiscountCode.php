@@ -7,6 +7,7 @@ namespace App\Modules\Partners\Domain;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 final class DiscountCode extends Model
 {
@@ -18,6 +19,16 @@ final class DiscountCode extends Model
         'status',
     ];
 
+    // Tajny identyfikator dla sklepu nie wychodzi przypadkiem w eksporcie ani w odpowiedzi JSON.
+    protected $hidden = ['shop_reference'];
+
+    protected static function booted(): void
+    {
+        self::creating(static function (self $code): void {
+            $code->shop_reference ??= (string) Str::uuid();
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -26,6 +37,7 @@ final class DiscountCode extends Model
             'shop_confirmed_at' => 'immutable_datetime',
             'approved_at' => 'immutable_datetime',
             'deactivated_at' => 'immutable_datetime',
+            'shop_managed_at' => 'immutable_datetime',
         ];
     }
 

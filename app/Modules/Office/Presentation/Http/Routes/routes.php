@@ -33,8 +33,6 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
     ->group(static function (): void {
         Route::get('/', DashboardController::class)->name('start');
         Route::post('/logowanie', [LoginController::class, 'password'])->middleware('throttle:biuro-logowanie')->name('logowanie');
-        Route::post('/kod', [LoginController::class, 'code'])->middleware('throttle:biuro-logowanie')->name('kod');
-        Route::post('/kod/wyslij', [LoginController::class, 'resend'])->middleware('throttle:biuro-logowanie')->name('kod.wyslij');
         Route::post('/wyloguj', [LoginController::class, 'logout'])->name('wyloguj');
 
         Route::middleware('auth:office')->group(static function (): void {
@@ -54,6 +52,8 @@ Route::middleware([RequireHttps::class, PrivateAreaHeaders::class, 'web', Office
 
             Route::get('/zadania', [TaskController::class, 'index'])->name('zadania');
             Route::post('/zadania/{task}/wykonane', [TaskController::class, 'complete'])->whereNumber('task')->name('zadania.wykonane');
+            Route::post('/zadania/{task}/recznie', [TaskController::class, 'manual'])->whereNumber('task')->name('zadania.recznie');
+            Route::post('/zadania/{task}/ponow', [TaskController::class, 'retry'])->whereNumber('task')->name('zadania.ponow');
 
             Route::get('/partnerzy', [PartnerController::class, 'index'])->name('partnerzy');
             Route::post('/partnerzy/eksport', [PartnerController::class, 'export'])->name('partnerzy.eksport');

@@ -8,6 +8,8 @@ use App\Modules\SharedKernel\Application\AuditLog;
 use App\Modules\SharedKernel\Application\EmailTemplates;
 use App\Modules\SharedKernel\Application\Settings;
 use App\Modules\SharedKernel\Domain\ShopCodes;
+use App\Modules\SharedKernel\Domain\ShopCodesClient;
+use App\Modules\SharedKernel\Infrastructure\ShopCodes\HttpShopCodesClient;
 use App\Modules\SharedKernel\Infrastructure\ShopCodes\ManualShopCodes;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +22,10 @@ final class SharedKernelServiceProvider extends ServiceProvider
         $this->app->scoped(EmailTemplates::class, static fn (): EmailTemplates => new EmailTemplates(require resource_path('content/emaile.php')));
         $this->app->singleton(AuditLog::class);
         $this->app->scoped(ShopCodes::class, ManualShopCodes::class);
+        $this->app->bind(ShopCodesClient::class, static fn (): ShopCodesClient => new HttpShopCodesClient(
+            (string) config('hcds.shop_api_url'),
+            (string) config('hcds.shop_codes_api_token'),
+        ));
     }
 
     public function boot(): void

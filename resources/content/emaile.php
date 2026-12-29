@@ -99,17 +99,6 @@ return [
             {link}
             TXT,
     ],
-    'biuro_kod_logowania' => [
-        'label' => 'Kod logowania Biura',
-        'subject' => 'Kod logowania do Biura HCDS',
-        'body' => <<<'TXT'
-            Twój kod logowania do Biura HCDS: {kod}
-
-            Kod jest ważny przez 10 minut i działa jeden raz.
-
-            Jeśli to nie Ty logujesz się do Biura, zmień hasło i zgłoś to administratorowi.
-            TXT,
-    ],
     'masz_juz_konto' => [
         'label' => 'Masz już konto',
         'subject' => 'Masz już konto Partnera HCDS',

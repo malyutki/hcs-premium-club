@@ -150,7 +150,7 @@
                                 {{ $t['zadania']['typy'][$task->type->value] }}
                                 @isset($task->payload['code']) <span class="hc-office-code">{{ $task->payload['code'] }}</span> @endisset
                                 @if ($task->isDone())
-                                    <span class="hc-small">- {{ $task->isCancelled() ? $t['zadania']['anulowane'] : strtr($t['zadania']['wykonane'], ['{kto}' => $task->doneBy?->name ?? '', '{data}' => $date($task->done_at)]) }}</span>
+                                    <span class="hc-small">- {{ $task->isCancelled() ? $t['zadania']['anulowane'] : strtr($t['zadania']['wykonane'], ['{kto}' => $task->done_by_system ? $t['zadania']['automat']['kto'] : ($task->doneBy?->name ?? ''), '{data}' => $date($task->done_at)]) }}</span>
                                 @else
                                     <a class="hc-link" href="/biuro/zadania#{{ $task->type->value }}">{{ $t['nawigacja']['zadania'] }}</a>
                                 @endif

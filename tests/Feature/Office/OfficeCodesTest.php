@@ -184,7 +184,8 @@ final class OfficeCodesTest extends TestCase
         self::assertSame('NOWAK5', $anna->fresh()->activeCode()?->code);
     }
 
-    public function test_change_request_tasks_can_be_ticked_in_any_order(): void
+    // Para, w której stary kod wyłączono jako pierwszy (tak można było przed automatem sklepu), nadal się kończy.
+    public function test_a_change_whose_old_code_was_ticked_off_first_can_still_be_finished(): void
     {
         $anna = $this->approvedPartner();
         $old = $this->giveCode($anna, 'ANNA5');
@@ -193,8 +194,7 @@ final class OfficeCodesTest extends TestCase
 
         $shutdown = OfficeTask::query()->where('type', OfficeTaskType::WylaczKodWSklepie)->sole();
         $setup = OfficeTask::query()->where('type', OfficeTaskType::ZalozKodWSklepie)->sole();
-        $this->office('POST', '/biuro/zadania/' . $shutdown->id . '/wykonane', ['potwierdzenie' => '1']);
-        self::assertSame(DiscountCodeStatus::Aktywny, $old->fresh()->status);
+        $shutdown->forceFill(['done_at' => now(), 'done_by' => $this->user->id])->save();
         $this->office('POST', '/biuro/zadania/' . $setup->id . '/wykonane', ['potwierdzenie' => '1']);
 
         self::assertSame(DiscountCodeStatus::Wylaczony, $old->fresh()->status);

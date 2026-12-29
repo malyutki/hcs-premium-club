@@ -21,7 +21,7 @@ final class MigrationsTest extends TestCase
 
     public function test_all_stage_b_tables_exist(): void
     {
-        $tables = ['partners', 'partner_billing', 'discount_codes', 'identifier_counter', 'office_tasks', 'academy_waitlist', 'office_users', 'office_login_codes', 'settings', 'email_templates', 'audit_log',
+        $tables = ['partners', 'partner_billing', 'discount_codes', 'identifier_counter', 'office_tasks', 'academy_waitlist', 'office_users', 'settings', 'email_templates', 'audit_log',
             'password_reset_tokens', 'sessions', 'jobs', 'job_batches', 'failed_jobs', 'cache', 'cache_locks'];
 
         foreach ($tables as $table) {

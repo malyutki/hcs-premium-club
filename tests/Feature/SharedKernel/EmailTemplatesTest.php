@@ -16,7 +16,7 @@ final class EmailTemplatesTest extends TestCase
     {
         $templates = $this->app->make(EmailTemplates::class);
 
-        self::assertSame(['potwierdz_adres', 'kod_dziala', 'popraw_kod', 'uzupelnienie', 'odzyskiwanie_hasla', 'biuro_nowy_profil', 'biuro_kod_logowania', 'masz_juz_konto',
+        self::assertSame(['potwierdz_adres', 'kod_dziala', 'popraw_kod', 'uzupelnienie', 'odzyskiwanie_hasla', 'biuro_nowy_profil', 'masz_juz_konto',
             'poziom_na_miesiac', 'miesiac_ochronny', 'zestawienie_prowizji', 'komplet_gabinetowy', 'ranking_tygodniowy'], $templates->keys());
         foreach ($templates->keys() as $key) {
             $template = $templates->get($key);

@@ -9,6 +9,7 @@ use App\Modules\Partners\Domain\DiscountCode;
 use App\Modules\Partners\Domain\Partner;
 use App\Modules\SharedKernel\Application\Settings;
 use App\Modules\SharedKernel\Domain\ShopCodes;
+use App\Modules\SharedKernel\Domain\ShopCodesClient;
 use Illuminate\Support\Facades\Log;
 
 // Czy kod dla pacjentów jest wolny (plan etapu B, 5.4): reguły z ustawień (code_min, code_max, code_pattern),
@@ -19,6 +20,7 @@ final class CodeAvailability
     public function __construct(
         private readonly Settings $settings,
         private readonly ShopCodes $shopCodes,
+        private readonly ShopCodesClient $shop,
     ) {
     }
 
@@ -52,6 +54,15 @@ final class CodeAvailability
         }
 
         return CodeVerdict::free($code);
+    }
+
+    // To samo z pytaniem do sklepu na żywo, gdy jest podłączony. Nigdy wewnątrz transakcji: sklep może odpowiadać kilka sekund.
+    // Bez odpowiedzi rozstrzyga założenie kodu, a Biuro dostaje odmowę sklepu w Zadaniach.
+    public function checkWithShop(string $input, Partner $partner): CodeVerdict
+    {
+        $verdict = $this->check($input, $partner);
+
+        return $verdict->isFree() && $this->shop->nameTaken($verdict->code) === true ? CodeVerdict::rejected($verdict->code, CodeVerdict::IN_SHOP) : $verdict;
     }
 
     /** @return array{min: int, max: int} */

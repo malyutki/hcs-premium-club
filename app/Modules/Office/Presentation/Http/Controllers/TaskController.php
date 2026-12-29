@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Office\Presentation\Http\Controllers;
 
 use App\Modules\Office\Application\CompleteOfficeTask;
+use App\Modules\Office\Application\ShopTaskMode;
 use App\Modules\Office\Domain\OfficeTask;
 use App\Modules\Office\Domain\OfficeTaskType;
 use App\Modules\Office\Domain\OfficeUser;
@@ -40,9 +41,7 @@ final class TaskController
                 ->withErrors(['potwierdzenie' => OfficeText::get('bledy.potwierdzenie')], 'zadanie_' . $task->getKey());
         }
 
-        $user = $request->user('office');
-        assert($user instanceof OfficeUser);
-        $result = $complete->handle($task, $user, $request->ip());
+        $result = $complete->handle($task, self::user($request), $request->ip());
         $ok = in_array($result, [CompleteOfficeTask::DONE, CompleteOfficeTask::CODE_ACTIVE, CompleteOfficeTask::WAITING_FOR_PAIR], true);
 
         // Odhaczone "wyłącz stary kod" kończy zmianę: komunikat podaje nowy kod, który zaczął działać.
@@ -53,5 +52,31 @@ final class TaskController
 
         return OfficeRedirect::back($request, '/biuro/zadania')
             ->with($ok ? 'biuro_status' : 'biuro_error', OfficeText::get('zadania.wyniki.' . $result, ['kod' => $code]));
+    }
+
+    // "Załatwiam ręcznie": automat sklepu przestaje ruszać zadanie, Biuro kończy je w panelu sklepu i odhacza.
+    public function manual(Request $request, OfficeTask $task, ShopTaskMode $mode): RedirectResponse
+    {
+        return $this->switched($request, 'recznie', $mode->manual($task, self::user($request), $request->ip()));
+    }
+
+    // "Spróbuj ponownie": zadanie wraca do automatu i rusza od razu.
+    public function retry(Request $request, OfficeTask $task, ShopTaskMode $mode): RedirectResponse
+    {
+        return $this->switched($request, 'ponow', $mode->retry($task, self::user($request), $request->ip()));
+    }
+
+    private function switched(Request $request, string $action, bool $ok): RedirectResponse
+    {
+        return OfficeRedirect::back($request, '/biuro/zadania')
+            ->with($ok ? 'biuro_status' : 'biuro_error', OfficeText::get('zadania.automat.wyniki.' . ($ok ? $action : 'odmowa')));
+    }
+
+    private static function user(Request $request): OfficeUser
+    {
+        $user = $request->user('office');
+        assert($user instanceof OfficeUser);
+
+        return $user;
     }
 }

@@ -65,13 +65,16 @@ final class ShutDownPartnerCodes
         $open = OfficeTask::openFor(OfficeTaskType::WylaczKodWSklepie, $code)->lockForUpdate()->first();
         if ($open !== null) {
             $open->forceFill(['payload' => ['code' => $code->code]])->save();
+            // Automat czekał z nim na nowy kod: teraz już nie ma na co.
+            if ($open->isAutomatic()) {
+                $open->forceFill(['shop_mode' => OfficeTask::SHOP_AUTO, 'shop_error' => null, 'shop_next_attempt_at' => null])->save();
+                OfficeTask::runShopTasksAfterCommit();
+            }
 
             return;
         }
 
-        $task = new OfficeTask(['type' => OfficeTaskType::WylaczKodWSklepie, 'payload' => ['code' => $code->code]]);
-        $task->subject()->associate($code);
-        $task->save();
+        OfficeTask::createForShop(OfficeTaskType::WylaczKodWSklepie, $code);
     }
 
     // Anuluje otwarte zadanie "załóż w sklepie" dla kodu (i powiązane "wyłącz stary kod" z prośby o zmianę).

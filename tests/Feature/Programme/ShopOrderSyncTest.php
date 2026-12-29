@@ -261,8 +261,6 @@ final class ShopOrderSyncTest extends TestCase
         $this->sync();
         $office = \App\Modules\Office\Domain\OfficeUser::query()->create(['name' => 'Biuro', 'email' => 'biuro-p@example.com', 'password' => 'haslo-biura-12345', 'role' => 'biuro']);
         $this->visit('POST', '/biuro/logowanie', ['email' => $office->email, 'password' => 'haslo-biura-12345'], 'b', ip: '198.51.100.20');
-        $mail = \Illuminate\Support\Facades\Mail::sent(\App\Modules\SharedKernel\Infrastructure\Mail\TemplateMail::class)->last();
-        $this->visit('POST', '/biuro/kod', ['kod' => $mail->values['kod']], 'b', ip: '198.51.100.20');
 
         $html = (string) $this->visit('GET', '/biuro/zadania', [], 'b', ip: '198.51.100.20')->assertOk()->getContent();
         self::assertStringContainsString('Pozycja sklepu:', $html);

@@ -29,7 +29,8 @@ trait BrowsesPanel
         $response = $this->call($method, $uri, $data, $this->jars[$browser] ?? [], [], $server);
 
         foreach ($response->headers->getCookies() as $cookie) {
-            if ($cookie->isCleared()) {
+            // Względem czasu testu: Cookie::isCleared() porównuje z prawdziwym zegarem i psuje testy z travelTo() w przeszłość.
+            if ($cookie->getExpiresTime() !== 0 && $cookie->getExpiresTime() <= now()->getTimestamp()) {
                 unset($this->jars[$browser][$cookie->getName()]);
             } else {
                 $this->jars[$browser][$cookie->getName()] = (string) $cookie->getValue();

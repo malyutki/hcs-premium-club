@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Office;
 
-use App\Modules\Office\Application\OfficeLogin;
-use App\Modules\Office\Domain\OfficeLoginCode;
 use App\Modules\SharedKernel\Domain\AuditLogEntry;
-use App\Modules\SharedKernel\Infrastructure\Mail\TemplateMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Office\Concerns\BrowsesOffice;
 use Tests\TestCase;
 
@@ -51,123 +49,53 @@ final class OfficeLoginTest extends TestCase
         self::assertNull($partner->fresh()->identifier);
     }
 
-    public function test_password_alone_does_not_open_the_office(): void
-    {
-        $user = $this->makeOfficeUser();
-        $this->office('GET', '/biuro');
-        $before = $this->app['session']->driver()->getId();
-
-        $this->officePassword($user)->assertRedirect('/biuro')->assertSessionHas('biuro_status');
-        self::assertNotSame($before, $this->app['session']->driver()->getId(), 'sesja regenerowana po haśle');
-
-        $this->office('GET', '/biuro')->assertOk()->assertSee('Wpisz kod z e-maila')->assertSee($user->email);
-        $this->office('GET', '/biuro/profile')->assertRedirect('/biuro');
-    }
-
-    public function test_code_is_sent_synchronously_and_stored_only_as_hmac(): void
-    {
-        $user = $this->makeOfficeUser();
-        $this->officePassword($user);
-
-        Mail::assertSent(TemplateMail::class, static fn (TemplateMail $m): bool => $m->templateKey === 'biuro_kod_logowania' && $m->hasTo($user->email));
-        Mail::assertNotQueued(TemplateMail::class);
-        $code = $this->lastSentCode($user);
-        self::assertMatchesRegularExpression('/^\d{6}$/', (string) $code);
-
-        $row = OfficeLoginCode::query()->sole();
-        self::assertNotSame($code, $row->code_hmac);
-        self::assertSame(hash_hmac('sha256', $user->id . '|' . $code, base64_decode(substr((string) config('app.key'), 7))), $row->code_hmac);
-        self::assertEqualsWithDelta(now()->addMinutes(10)->getTimestamp(), $row->expires_at->getTimestamp(), 2);
-    }
-
-    public function test_correct_code_logs_in_regenerates_the_session_and_is_single_use(): void
+    public function test_email_and_password_open_the_office_without_a_code(): void
     {
         $user = $this->makeOfficeUser(['name' => 'Ewa Biuro']);
-        $this->officePassword($user);
-        $code = (string) $this->lastSentCode($user);
-        $afterPassword = $this->app['session']->driver()->getId();
+        $this->office('GET', '/biuro')->assertDontSee('kod', false);
+        $before = $this->app['session']->driver()->getId();
 
-        $this->officeCode($code)->assertRedirect('/biuro');
-        self::assertNotSame($afterPassword, $this->app['session']->driver()->getId(), 'sesja regenerowana po kodzie');
+        $this->officePassword($user)->assertRedirect('/biuro')->assertSessionHasNoErrors();
+        self::assertNotSame($before, $this->app['session']->driver()->getId(), 'sesja regenerowana po zalogowaniu');
+
         $this->office('GET', '/biuro')->assertOk()->assertSee('Dzień dobry, Ewa Biuro.');
         $this->office('GET', '/biuro/profile')->assertOk();
-        self::assertNotNull(OfficeLoginCode::query()->sole()->used_at);
+        Mail::assertNothingOutgoing();
         self::assertTrue(AuditLogEntry::query()->where('action', 'office.logged_in')->where('actor_id', $user->id)->exists());
-
-        // Ten sam kod w drugiej przeglądarce po poprawnym haśle już nie działa.
-        $this->officePassword($user, 'c');
-        $this->officeCode($code, 'c')->assertRedirect('/biuro')->assertSessionHasErrors('kod', null, 'kod');
-        $this->visit('GET', '/biuro/profile', [], 'c', ip: '198.51.100.20')->assertRedirect('/biuro');
     }
 
-    public function test_expired_code_is_rejected(): void
-    {
-        $user = $this->makeOfficeUser();
-        $this->officePassword($user);
-        $code = (string) $this->lastSentCode($user);
-
-        $this->travel(9)->minutes();
-        $this->travel(61)->seconds();
-        $this->officeCode($code)->assertRedirect('/biuro');
-        $this->office('GET', '/biuro/profile')->assertRedirect('/biuro');
-    }
-
-    public function test_code_from_another_account_does_not_work(): void
-    {
-        $anna = $this->makeOfficeUser();
-        $ewa = $this->makeOfficeUser();
-        $this->officePassword($anna, 'x');
-        $annaCode = (string) $this->lastSentCode($anna);
-        $this->officePassword($ewa);
-
-        $this->officeCode($annaCode)->assertSessionHasErrors('kod', null, 'kod');
-        $this->office('GET', '/biuro/profile')->assertRedirect('/biuro');
-    }
-
-    public function test_at_most_three_codes_per_fifteen_minutes(): void
+    public function test_wrong_password_does_not_open_the_office(): void
     {
         $user = $this->makeOfficeUser();
 
-        $this->officePassword($user);
-        $this->office('POST', '/biuro/kod/wyslij')->assertSessionHas('biuro_status');
-        $this->office('POST', '/biuro/kod/wyslij')->assertSessionHas('biuro_status');
-        $this->office('POST', '/biuro/kod/wyslij')->assertSessionHas('biuro_error', 'W ciągu 15 minut wysłaliśmy już 3 kody. Użyj ostatniego kodu albo odczekaj.');
-        $this->officePassword($user, 'c')->assertSessionHas('biuro_error');
+        $this->officePassword($user, 'b', 'zle-haslo-1')->assertSessionHasErrors(['email' => 'Nieprawidłowy e-mail lub hasło.'], null, 'logowanie');
+        $this->office('GET', '/biuro/profile')->assertRedirect('/biuro');
+        self::assertSame(1, $user->fresh()->failed_attempts);
+    }
 
-        self::assertSame(3, OfficeLoginCode::query()->count());
-        Mail::assertSentCount(3);
-
-        // Ostatni z trzech kodów nadal działa.
-        $this->officeCode((string) $this->lastSentCode($user))->assertRedirect('/biuro');
-        $this->office('GET', '/biuro/profile')->assertOk();
-
-        $this->travel(16)->minutes();
-        $this->officePassword($user, 'd')->assertSessionHas('biuro_status');
-        self::assertSame(4, OfficeLoginCode::query()->count());
+    public function test_code_step_is_gone(): void
+    {
+        $this->office('POST', '/biuro/kod', ['kod' => '123456'])->assertNotFound();
+        $this->office('POST', '/biuro/kod/wyslij')->assertNotFound();
+        self::assertFalse(Schema::hasTable('office_login_codes'));
     }
 
     public function test_ten_failures_across_requests_lock_the_account_for_fifteen_minutes(): void
     {
         $user = $this->makeOfficeUser();
 
-        for ($i = 1; $i <= 5; $i++) {
+        for ($i = 1; $i <= 9; $i++) {
             $this->officePassword($user, 'b', 'zle-haslo-' . $i)->assertSessionHasErrors(['email' => 'Nieprawidłowy e-mail lub hasło.'], null, 'logowanie');
         }
-        $this->officePassword($user);
-        for ($i = 1; $i <= 4; $i++) {
-            $this->officeCode('000000')->assertSessionHasErrors('kod', null, 'kod');
-        }
-        // Dziesiąty błąd (łącznie hasło i kod) blokuje konto.
-        $this->officeCode('000001')->assertSessionHasErrors(['email' => 'Konto jest zablokowane na 15 minut po 10 nieudanych próbach logowania.'], null, 'logowanie');
+        $this->officePassword($user, 'b', 'zle-haslo-10')->assertSessionHasErrors(['email' => 'Konto jest zablokowane na 15 minut po 10 nieudanych próbach logowania.'], null, 'logowanie');
 
         self::assertTrue($user->fresh()->isLocked());
         self::assertSame(10, AuditLogEntry::query()->where('action', 'office.login_failed')->count());
         self::assertTrue(AuditLogEntry::query()->where('action', 'office.login_locked')->exists());
 
-        // Poprawne hasło i ważny kod nie pomagają w czasie blokady.
-        $sentBefore = Mail::sent(TemplateMail::class)->count();
+        // Poprawne hasło nie pomaga w czasie blokady.
         $this->officePassword($user, 'c')->assertSessionHasErrors(['email' => 'Konto jest zablokowane na 15 minut po 10 nieudanych próbach logowania.'], null, 'logowanie');
-        self::assertSame($sentBefore, Mail::sent(TemplateMail::class)->count());
+        $this->visit('GET', '/biuro/profile', [], 'c', ip: '198.51.100.20')->assertRedirect('/biuro');
 
         $this->travel(16)->minutes();
         $this->loginOffice($user, 'd');
@@ -211,23 +139,5 @@ final class OfficeLoginTest extends TestCase
         $this->office('POST', '/biuro/wyloguj')->assertRedirect('/biuro');
         $this->office('GET', '/biuro/profile')->assertRedirect('/biuro');
         self::assertTrue(AuditLogEntry::query()->where('action', 'office.logged_out')->exists());
-    }
-
-    public function test_code_step_expires_ten_minutes_after_the_password(): void
-    {
-        $user = $this->makeOfficeUser();
-        $this->officePassword($user);
-
-        $this->travel(11)->minutes();
-        $this->office('GET', '/biuro')->assertSee('Zaloguj się do Biura HCDS');
-        $this->officeCode('123456')->assertSessionHas('biuro_error', 'Minęło 10 minut od wpisania hasła. Zaloguj się ponownie.');
-    }
-
-    public function test_hmac_uses_the_application_key(): void
-    {
-        $key = base64_decode(substr((string) config('app.key'), 7));
-
-        self::assertSame(hash_hmac('sha256', '5|123456', $key), OfficeLogin::hmac(5, '123456'));
-        self::assertNotSame(OfficeLogin::hmac(5, '123456'), OfficeLogin::hmac(6, '123456'));
     }
 }

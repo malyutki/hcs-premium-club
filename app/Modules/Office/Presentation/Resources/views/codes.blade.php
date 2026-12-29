@@ -7,7 +7,7 @@
 @section('main')
     <div class="hc-panel-head">
         <h1 class="hc-h1">{{ $k['tytul'] }}</h1>
-        <p class="hc-body">{{ $k['wstep'] }}</p>
+        <p class="hc-body">{{ $k[\App\Modules\Office\Domain\OfficeTask::shopAutomationEnabled() ? 'wstep_automat' : 'wstep'] }}</p>
     </div>
 
     @forelse ($codes as $code)

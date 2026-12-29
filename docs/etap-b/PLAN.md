@@ -11,7 +11,7 @@ Plan z 17.11.2026, wersja 2 (po dwóch niezależnych przeglądach: zgodność ze
 | Baza | PostgreSQL 18 w osobnym kontenerze projektu `hcds-production` (ta sama wersja co sklep). Testy na SQLite w pamięci. | Plan |
 | Sesje, cache, kolejka w produkcji | `database` (dziś obraz ma `array`, przez co sesje i limity nie przetrwałyby zapytania). | Przegląd |
 | Panel Biura | Własny, w Blade, w tokenach z v1. Bez nowych zależności. | Plan |
-| Drugi krok logowania Biura | Jednorazowy kod 6 cyfr e-mailem, wysyłany od razu (bez kolejki), plus polecenie `artisan` awaryjne. | Plan |
+| Drugi krok logowania Biura | Brak: od 28.12.2026 wystarczy e-mail i hasło (wcześniej jednorazowy kod e-mailem). Plik 02 prosi o „dodatkowe zabezpieczenie logowania”, więc to odejście do potwierdzenia z Piotrem. | Decyzja użytkownika z 28.12.2026 |
 | Dwa konta na jeden e-mail | Bez drugiego konta. Formularz pokazuje ten sam sukces, a na adres idzie „masz już konto” (z limitem wysyłek). Nie zdradzamy obcym, czy adres jest w bazie. | Plan, do akceptacji Piotra |
 | Potwierdzenie adresu | Logowanie działa od razu, ale propozycja kodu i każde zatwierdzenie przez Biuro wymagają potwierdzonego e-maila. Chroni przed kontem na cudzy adres. | Przegląd |
 | Zapamiętaj mnie | Brak, i dla Partnera, i dla Biura (inaczej nie działa wylogowanie po bezczynności). | Przegląd |
@@ -27,7 +27,7 @@ Plan z 17.11.2026, wersja 2 (po dwóch niezależnych przeglądach: zgodność ze
 4. Logowanie Partnera pod `/panel`, wylogowanie, wylogowanie po bezczynności, odzyskiwanie hasła, blokady.
 5. Panel Partnera w wersji etapu B: propozycja kodu, stan kodu, identyfikator, dane do rozliczeń po uruchomieniu kodu, ustawienia konta. Karty etapu C z informacją „w przygotowaniu”.
 6. Panel Biura pod `/biuro`: kolejka profili, kody, zadania, Partnerzy z UTM i eksport, lista oczekujących z eksportem, szablony e-maili, ustawienia, dziennik, eksport i usunięcie danych jednej osoby.
-7. E-maile: Potwierdź adres, Twój kod działa, Popraw swój kod, Potrzebujemy uzupełnienia, Odzyskiwanie hasła, powiadomienie Biura o nowym profilu, kod logowania Biura, „masz już konto”.
+7. E-maile: Potwierdź adres, Twój kod działa, Popraw swój kod, Potrzebujemy uzupełnienia, Odzyskiwanie hasła, powiadomienie Biura o nowym profilu, „masz już konto”.
 8. Plik 03: wersja Regulaminu i wersja treści zgód zapisane przy koncie; teksty zgód w jednym pliku; widoczna data wersji na `/regulamin`; lista narzędzi i ciasteczek dla Piotra.
 9. Zmiana `app.js`: błędy pól z serwera przy polach, komunikat przy limicie (429).
 10. Wdrożenie podglądu po zgodzie użytkownika: PostgreSQL, worker, kopia bazy, nowy `deploy.sh`.
@@ -60,7 +60,6 @@ Strony landingu zostają bez sesji (bez ciasteczek przed zgodą). Sesja i CSRF t
 | `office_tasks` | id, type (`zaloz_kod_w_sklepie`, `wylacz_kod_w_sklepie`, `prosba_o_usuniecie`), subject, payload, done_at, done_by |
 | `academy_waitlist` | id, email (unikalny), miasto, utm_*, consent_text_version, created_at, updated_at |
 | `office_users` | id, name, email, password, role (`biuro`, `piotr`) |
-| `office_login_codes` | office_user_id, code_hmac, expires_at, used_at, attempts |
 | `settings` | key, value (json) |
 | `email_templates` | key, subject, body, updated_by |
 | `audit_log` | id, actor_type, actor_id, action, subject_type, subject_id, changes (json), created_at |
@@ -122,8 +121,7 @@ Strony landingu zostają bez sesji (bez ciasteczek przed zgodą). Sesja i CSRF t
 ### 5.6 Biuro: dostęp
 
 - Konta zakłada `php artisan hcds:biuro-dodaj` (hasło wpisywane ukryte).
-- Logowanie: hasło, potem kod 6 cyfr e-mailem (10 minut, jednorazowy, HMAC-SHA256, `hash_equals`, najwyżej 3 kody na 15 minut, blokada konta po 10 błędach łącznie). Sesja regenerowana po haśle i po kodzie. Bezczynność 30 minut.
-- Awaryjnie `php artisan hcds:biuro-kod {email}` wypisuje kod, gdy poczta nie działa.
+- Logowanie: e-mail i hasło, bez drugiego kroku (od 28.12.2026). Blokada konta na 15 minut po 10 błędach, 30 prób na 15 minut z jednego adresu IP. Sesja regenerowana po zalogowaniu. Bezczynność 30 minut.
 - Role `biuro` i `piotr`; w etapie B te same uprawnienia.
 
 ### 5.7 Szablony e-maili (plik 02 §16)
