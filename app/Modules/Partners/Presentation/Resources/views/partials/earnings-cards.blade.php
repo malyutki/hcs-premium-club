@@ -8,8 +8,9 @@
     $past = isset($monthLabel);
     // Pasek postępu do następnego poziomu (tylko bieżący miesiąc). Ozdobny: liczby podaje tekst obok.
     // Elite Authority nie ma wyższego poziomu: bez paska (pełny pasek przy 0 pkt sugerowałby spełniony próg).
+    // Poziom z rekordu miesiąca ($earnings), tak jak $next; partners.level zmienia się dopiero przy zamknięciu miesiąca.
     $progress = match (true) {
-        $past, $next === null && $partner->level === 'elite_authority' => null,
+        $past, $next === null && $earnings['level'] === 'elite_authority' => null,
         $next === null => 100,
         $next['points_tenths'] === 0 => null,
         $earnings['points_tenths'] <= 0 => 0,
@@ -25,7 +26,7 @@
     @if ($past)
         {{-- Wynik minionego miesiąca jest już zamknięty: bez podpowiedzi, ile brakuje. --}}
     @elseif ($next === null)
-        <p class="hc-small">{{ $partner->level === 'elite_authority' ? $z['najwyzszy'] : $z['progi_spelnione'] }}</p>
+        <p class="hc-small">{{ $earnings['level'] === 'elite_authority' ? $z['najwyzszy'] : $z['progi_spelnione'] }}</p>
     @elseif ($next['points_tenths'] === 0)
         <p class="hc-small">{{ strtr($z['brakuje_tylko_netto'], ['{poziom}' => $levels[$next['level']], '{netto}' => PanelFormat::money($next['net_minor'])]) }}</p>
     @elseif ($next['net_minor'] > 0)
