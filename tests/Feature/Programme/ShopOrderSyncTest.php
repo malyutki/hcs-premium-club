@@ -222,7 +222,7 @@ final class ShopOrderSyncTest extends TestCase
         $this->shop->add('00000000-0000-7000-8000-000000000201', 'MIRELLA', '2026-12-02T10:00:00+00:00', [[60, 'product', 'pure-omega-3-care', 1, 4400, 90]]);
         $this->sync();
         $partner = $this->makePartner();
-        $partner->forceFill(['profile_status' => \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS7', 'identifier_number' => 7])->save();
+        $partner->forceFill(['profile_status' => \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony, 'identifier' => 'PC_007', 'identifier_number' => 7])->save();
 
         $codes->link('MIRELLA', $partner, 'system');
 
@@ -246,7 +246,7 @@ final class ShopOrderSyncTest extends TestCase
         } catch (InvalidArgumentException) {
             self::assertNull($partner->refresh()->activeCode());
         }
-        $partner->forceFill(['profile_status' => \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS8', 'identifier_number' => 8])->save();
+        $partner->forceFill(['profile_status' => \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony, 'identifier' => 'PC_008', 'identifier_number' => 8])->save();
         $this->code('ANNA', DiscountCodeStatus::Aktywny, $partner->getKey());
         $this->expectException(InvalidArgumentException::class);
         $codes->link('ZDROWOMYSLE', $partner, 'system');
@@ -398,7 +398,7 @@ final class ShopOrderSyncTest extends TestCase
         \App\Modules\Programme\Domain\MonthClosing::query()->create(['month' => '2026-12', 'status' => 'zastosowane', 'result' => [], 'ties' => [], 'computed_at' => now()]);
         $this->travelTo(CarbonImmutable::parse('2027-01-10 12:00:00'));
         $partner = $this->makePartner();
-        $partner->forceFill(['profile_status' => \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS9', 'identifier_number' => 9])->save();
+        $partner->forceFill(['profile_status' => \App\Modules\Partners\Domain\ProfileStatus::Zatwierdzony, 'identifier' => 'PC_009', 'identifier_number' => 9])->save();
 
         $codes->link('MIRELLA', $partner, 'system');
 

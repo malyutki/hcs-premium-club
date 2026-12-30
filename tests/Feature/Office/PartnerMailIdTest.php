@@ -59,7 +59,7 @@ final class PartnerMailIdTest extends TestCase
         $code = $this->giveCode($anna->fresh(), 'ANNA5', DiscountCodeStatus::Proponowany);
         $this->office('POST', '/biuro/kody/' . $code->id . '/popraw', ['powod' => 'Kod wprowadza w błąd.'])->assertSessionHas('biuro_status');
 
-        $ewa = $this->makePartner(['email' => 'ewa@example.com', 'profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS50', 'identifier_number' => 50]);
+        $ewa = $this->makePartner(['email' => 'ewa@example.com', 'profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'PC_050', 'identifier_number' => 50]);
         $ewaCode = $this->giveCode($ewa, 'EWA5', DiscountCodeStatus::Proponowany);
         $this->office('POST', '/biuro/kody/' . $ewaCode->id . '/zatwierdz')->assertSessionHas('biuro_status');
         $task = OfficeTask::query()->whereNull('done_at')->where('subject_id', $ewaCode->id)->sole();
@@ -72,6 +72,8 @@ final class PartnerMailIdTest extends TestCase
             $seen[] = $mail->templateKey;
             self::assertArrayHasKey($to, $owners, $mail->templateKey);
             self::assertSame($owners[$to], $mail->partnerId, $mail->templateKey . ' do ' . $to);
+            // T41: link prowadzi na adres z APP_URL.
+            self::assertStringStartsWith(config('app.url') . '/', (string) ($mail->values['link'] ?? ''), $mail->templateKey);
         }
         self::assertSame(self::PARTNER_TEMPLATES, array_values(array_unique(self::sorted($seen))));
         self::assertSame(2, count(array_keys($seen, 'potwierdz_adres', true)));

@@ -143,11 +143,11 @@ final class RegistrationTest extends TestCase
             if ($mail->templateKey !== 'biuro_nowy_profil') {
                 return false;
             }
-            $mail->assertSeeInText('Nowy profil Partnera czeka na weryfikację.');
+            $mail->assertSeeInText('Nowy profil Partnera czeka na ocenę.');
             $mail->assertSeeInText('Imię i nazwisko: Anna Nowak');
             $mail->assertDontSeeInText("\u{2014}");
             $mail->assertDontSeeInText("\u{2013}");
-            self::assertSame('Nowy profil Partnera do weryfikacji', $mail->envelope()->subject);
+            self::assertSame('Nowy profil Partnera do oceny', $mail->envelope()->subject);
 
             return true;
         });

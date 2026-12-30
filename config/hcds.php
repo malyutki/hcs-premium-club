@@ -24,10 +24,10 @@ return [
 
     // Wartości domyślne ustawień Biura (tabela settings nadpisuje każdy klucz osobno).
     'settings' => [
-        // Same litery A-Z, od 1 do 8 (SettingsController::PREFIX_PATTERN): numer identyfikatora dopisuje się do prefiksu.
-        'identifier_prefix' => 'HCDS',
+        // Od 1 do 8 liter A-Z i opcjonalny znak _ (SettingsController::PREFIX_PATTERN): numer dopisuje się do prefiksu (Partner::identifierFor).
+        'identifier_prefix' => 'PC_',
         // Dawne prefiksy identyfikatorów: kod nie może ich naśladować (T29).
-        'identifier_past_prefixes' => [],
+        'identifier_past_prefixes' => ['HCDS'],
         'code_min' => 4,
         'code_max' => 16,
         'code_pattern' => '^[A-Z0-9]+$',
@@ -52,6 +52,6 @@ return [
         // Data ostatniej wysyłki rankingu tygodniowego (RRRR-MM-DD), żeby nie wysłać go dwa razy tego samego dnia.
         'ranking_wyslany' => null,
         // Instrukcja faktury prowizyjnej w Panelu (plik 02, rozdział 7). Dane odbiorcy faktury poda Piotr.
-        'faktura_instrukcja' => "Wystaw fakturę na kwotę prowizji netto za ten miesiąc. Dane odbiorcy faktury i termin płatności przekaże Biuro HCDS. W opisie wpisz: prowizja HCDS za {miesiac}, identyfikator {identyfikator}.",
+        'faktura_instrukcja' => "Wystaw fakturę na kwotę prowizji netto za ten miesiąc. Dane odbiorcy faktury i termin płatności przekaże Biuro PNB Premium Club. W opisie wpisz: prowizja PNB Premium Club za {miesiac}, identyfikator {identyfikator}.",
     ],
 ];

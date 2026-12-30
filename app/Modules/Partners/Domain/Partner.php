@@ -81,6 +81,35 @@ final class Partner extends Authenticatable
         return $this->hasMany(DiscountCode::class);
     }
 
+    // PC_001, PC_027, PC_140, a po numerze 999 PC_1000 (Z32b).
+    public static function identifierFor(string $prefix, int $number): string
+    {
+        return $prefix . str_pad((string) $number, 3, '0', STR_PAD_LEFT);
+    }
+
+    // Dziennik przechowuje wpisy tak, jak powstały; przy wyświetlaniu dawny identyfikator (HCDS27) ma obecną postać (T38).
+    // Identyfikator, który jakieś konto nadal ma (niezgodny z numerem, migracja go nie zmienia), zostaje taki sam.
+    /**
+     * @param  array<array-key, mixed>|null  $changes
+     * @return array<array-key, mixed>|null
+     */
+    public static function withCurrentIdentifiers(?array $changes): ?array
+    {
+        $keys = ['identyfikator', 'partner'];
+        // Odhaczone zadanie o komplecie albo paczce ma identyfikator w polu "kod"; w innych wpisach to prawdziwy kod zniżkowy.
+        if (in_array($changes['typ'] ?? null, ['komplet_gabinetowy', 'paczka_cashback'], true)) {
+            $keys[] = 'kod';
+        }
+        foreach ($keys as $key) {
+            if (is_string($changes[$key] ?? null) && preg_match('/^HCDS([1-9]\d*)$/', $changes[$key], $match) === 1
+                && ! self::query()->where('identifier', $changes[$key])->exists()) {
+                $changes[$key] = self::identifierFor('PC_', (int) $match[1]);
+            }
+        }
+
+        return $changes;
+    }
+
     public function hasVerifiedEmail(): bool
     {
         return $this->email_verified_at !== null;

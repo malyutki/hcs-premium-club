@@ -59,6 +59,17 @@ final class OfficeProfilesTest extends TestCase
         self::assertNotNull($asked);
     }
 
+    // T39: zawód nie jest warunkiem, Biuro ocenia sam profil.
+    public function test_profession_other_does_not_block_the_profile(): void
+    {
+        $anna = $this->makePartner(['zawod' => 'inny']);
+
+        $this->office('GET', '/biuro/profile')->assertOk()
+            ->assertSee('Oceniamy, czy profil jest spójny i poważny, bez wulgaryzmów i ekscesów. Zawód nie jest warunkiem.');
+        $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/zatwierdz')->assertSessionHas('biuro_status');
+        self::assertSame('PC_001', $anna->fresh()->identifier);
+    }
+
     public function test_approving_assigns_identifiers_from_one_in_order(): void
     {
         $anna = $this->makePartner();
@@ -66,19 +77,19 @@ final class OfficeProfilesTest extends TestCase
 
         $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/zatwierdz', ['wroc' => '/biuro/profile'])
             ->assertRedirect('/biuro/profile')
-            ->assertSessionHas('biuro_status', 'Profil zatwierdzony: ' . $anna->imie_nazwisko . ', identyfikator HCDS1.');
+            ->assertSessionHas('biuro_status', 'Profil zatwierdzony: ' . $anna->imie_nazwisko . ', identyfikator PC_001.');
         $this->office('POST', '/biuro/partnerzy/' . $ewa->id . '/zatwierdz');
 
-        self::assertSame('HCDS1', $anna->fresh()->identifier);
+        self::assertSame('PC_001', $anna->fresh()->identifier);
         self::assertSame(1, $anna->fresh()->identifier_number);
         self::assertSame(ProfileStatus::Zatwierdzony, $anna->fresh()->profile_status);
-        self::assertSame('HCDS2', $ewa->fresh()->identifier);
-        self::assertSame(2, IdentifierCounter::query()->findOrFail('HCDS')->last_number);
+        self::assertSame('PC_002', $ewa->fresh()->identifier);
+        self::assertSame(2, IdentifierCounter::query()->findOrFail('PC_')->last_number);
 
         $entry = AuditLogEntry::query()->where('action', 'office.profile_approved')->where('subject_id', $anna->id)->sole();
         self::assertSame('office_user', $entry->actor_type);
         self::assertSame($this->user->id, $entry->actor_id);
-        self::assertSame('HCDS1', $entry->changes['identyfikator']);
+        self::assertSame('PC_001', $entry->changes['identyfikator']);
     }
 
     public function test_repeated_approve_does_not_assign_a_second_identifier(): void
@@ -87,13 +98,13 @@ final class OfficeProfilesTest extends TestCase
 
         $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/zatwierdz');
         $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/zatwierdz')
-            ->assertSessionHas('biuro_error', 'Profil był już zatwierdzony. Identyfikator bez zmian: HCDS1.');
+            ->assertSessionHas('biuro_error', 'Profil był już zatwierdzony. Identyfikator bez zmian: PC_001.');
 
-        self::assertSame('HCDS1', $anna->fresh()->identifier);
-        self::assertSame(1, IdentifierCounter::query()->findOrFail('HCDS')->last_number);
+        self::assertSame('PC_001', $anna->fresh()->identifier);
+        self::assertSame(1, IdentifierCounter::query()->findOrFail('PC_')->last_number);
         $ewa = $this->makePartner();
         $this->office('POST', '/biuro/partnerzy/' . $ewa->id . '/zatwierdz');
-        self::assertSame('HCDS2', $ewa->fresh()->identifier);
+        self::assertSame('PC_002', $ewa->fresh()->identifier);
     }
 
     public function test_approve_requires_a_verified_email(): void
@@ -124,7 +135,7 @@ final class OfficeProfilesTest extends TestCase
     {
         // Licznik rozjechany z danymi numer pomija sam (OfficeIdentifierNumbersTest). Tu zostaje równoległy zapis tego samego
         // numeru: unikalny indeks rozstrzyga, a wymuszamy go wyzwalaczem przy zapisie identyfikatora.
-        IdentifierCounter::query()->create(['prefix' => 'HCDS', 'last_number' => 0]);
+        IdentifierCounter::query()->create(['prefix' => 'PC_', 'last_number' => 0]);
         $anna = $this->makePartner();
         \Illuminate\Support\Facades\DB::statement("CREATE TRIGGER numer_konflikt BEFORE UPDATE OF identifier_number ON partners WHEN NEW.identifier_number IS NOT NULL BEGIN SELECT RAISE(ABORT, 'UNIQUE constraint failed: partners.identifier_number'); END");
 
@@ -133,7 +144,7 @@ final class OfficeProfilesTest extends TestCase
 
         self::assertNull($anna->fresh()->identifier);
         self::assertSame(ProfileStatus::Nowy, $anna->fresh()->profile_status);
-        self::assertSame(0, IdentifierCounter::query()->findOrFail('HCDS')->last_number);
+        self::assertSame(0, IdentifierCounter::query()->findOrFail('PC_')->last_number);
     }
 
     public function test_new_prefix_continues_after_the_highest_number(): void
@@ -145,7 +156,7 @@ final class OfficeProfilesTest extends TestCase
         $ewa = $this->makePartner();
         $this->office('POST', '/biuro/partnerzy/' . $ewa->id . '/zatwierdz');
 
-        self::assertSame('PNB2', $ewa->fresh()->identifier);
+        self::assertSame('PNB002', $ewa->fresh()->identifier);
     }
 
     public function test_reject_requires_a_reason_and_sends_the_completion_email(): void
@@ -200,7 +211,7 @@ final class OfficeProfilesTest extends TestCase
 
     public function test_exclusion_disables_the_active_code_and_creates_a_shop_task(): void
     {
-        $anna = $this->makePartner(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS1', 'identifier_number' => 1]);
+        $anna = $this->makePartner(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'PC_001', 'identifier_number' => 1]);
         $active = $this->giveCode($anna, 'ANNA5');
 
         $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/wykluczenie', ['wykluczenie' => '1'])->assertSessionHas('biuro_status');
@@ -256,7 +267,7 @@ final class OfficeProfilesTest extends TestCase
     private function settings(array $overrides = []): array
     {
         return array_merge([
-            'identifier_prefix' => 'HCDS',
+            'identifier_prefix' => 'PC_',
             'identifier_past_prefixes' => '',
             'code_min' => 4,
             'code_max' => 16,

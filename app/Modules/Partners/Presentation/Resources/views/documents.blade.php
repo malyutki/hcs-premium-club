@@ -10,6 +10,7 @@
 
     @include('partners::partials.library-tabs', ['active' => 'dokumenty'])
 
+    <p class="hc-small">{{ $d['nowa_nazwa'] }}</p>
     <ul class="hc-panel-docs">
         @foreach ($items as $item)
             <li class="hc-card hc-panel-card" id="{{ $item['slot'] }}">

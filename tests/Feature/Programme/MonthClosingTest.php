@@ -50,7 +50,7 @@ final class MonthClosingTest extends TestCase
     private function partner(int $number, string $levelInDecember = Level::REGISTERED, bool $protected = false): Partner
     {
         $partner = $this->makePartner();
-        $partner->forceFill(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS' . $number, 'identifier_number' => $number, 'level' => $levelInDecember])->save();
+        $partner->forceFill(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => Partner::identifierFor('PC_', $number), 'identifier_number' => $number, 'level' => $levelInDecember])->save();
         if ($levelInDecember !== Level::REGISTERED || $protected) {
             PartnerMonth::query()->create(['partner_id' => $partner->getKey(), 'month' => '2026-12', 'level' => $levelInDecember, 'protected' => $protected, 'level_source' => PartnerMonth::SOURCE_OFFICE]);
         }
@@ -193,7 +193,7 @@ final class MonthClosingTest extends TestCase
 
         $tasks = OfficeTask::query()->where('type', OfficeTaskType::KompletGabinetowy)->get();
         self::assertCount(1, $tasks);
-        self::assertSame('HCDS1', $tasks[0]->payload['code']);
+        self::assertSame('PC_001', $tasks[0]->payload['code']);
 
         $this->travelTo(CarbonImmutable::parse('2027-02-01 03:00:00', 'Europe/Warsaw'));
         $this->monthResult($partner, '2027-01', 150, 1000);
@@ -234,7 +234,7 @@ final class MonthClosingTest extends TestCase
 
         $preview = $this->closings()->preview('2026-12');
 
-        self::assertSame(['HCDS1'], array_column($preview->result, 'identifier'));
+        self::assertSame(['PC_001'], array_column($preview->result, 'identifier'));
     }
 
     #[Test]

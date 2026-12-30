@@ -23,8 +23,8 @@ final class SettingsController
     // Kolumny discount_codes.code i partners.identifier mają 32 znaki.
     private const int CODE_MAX_LIMIT = 32;
 
-    // Prefiks identyfikatora: same litery A-Z, od 1 do 8. Cyfra na końcu prefiksu skleiłaby się z numerem (HCDS26 + 1).
-    public const string PREFIX_PATTERN = '/^[A-Z]{1,8}$/';
+    // Prefiks identyfikatora: od 1 do 8 liter A-Z i opcjonalny znak _ na końcu (PC_). Cyfra na końcu skleiłaby się z numerem (HCDS26 + 1).
+    public const string PREFIX_PATTERN = '/^[A-Z]{1,8}_?$/';
 
     public function edit(Settings $settings): View
     {

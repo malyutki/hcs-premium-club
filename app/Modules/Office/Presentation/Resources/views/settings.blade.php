@@ -16,7 +16,7 @@
         @csrf
         <section class="hc-card hc-panel-card" aria-labelledby="ust-identyfikator">
             <h2 id="ust-identyfikator" class="hc-h3">{{ $u['identyfikator_tytul'] }}</h2>
-            @include('office::partials.field', $field('identifier_prefix') + ['hint' => $u['identifier_prefix_podpowiedz'], 'attrs' => 'maxlength="8" autocapitalize="characters"'])
+            @include('office::partials.field', $field('identifier_prefix') + ['hint' => $u['identifier_prefix_podpowiedz'], 'attrs' => 'maxlength="9" autocapitalize="characters"'])
             @include('office::partials.field', $field('identifier_past_prefixes') + ['hint' => $u['identifier_past_prefixes_podpowiedz'], 'multiline' => true, 'required' => false])
         </section>
 

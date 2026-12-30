@@ -47,7 +47,7 @@
                     @endif
                     <td>
                         @if ($entry->changes !== null)
-                            <code class="hc-office-json">{{ json_encode($entry->changes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</code>
+                            <code class="hc-office-json">{{ json_encode(\App\Modules\Partners\Domain\Partner::withCurrentIdentifiers($entry->changes), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</code>
                         @endif
                     </td>
                 </tr>

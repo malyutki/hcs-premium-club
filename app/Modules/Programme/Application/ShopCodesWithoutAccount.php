@@ -32,7 +32,7 @@ final class ShopCodesWithoutAccount
 
         return DB::transaction(function () use ($code, $by, $ip): DiscountCode {
             if (DiscountCode::query()->where('code', $code)->exists()) {
-                throw new InvalidArgumentException("Kod {$code} jest już w HCDS.");
+                throw new InvalidArgumentException("Kod {$code} jest już w PNB Premium Club.");
             }
             $row = new DiscountCode(['code' => $code, 'kind' => DiscountCodeKind::Pierwszy, 'status' => DiscountCodeStatus::SklepBezKonta]);
             $row->forceFill(['shop_confirmed_at' => now()])->save();

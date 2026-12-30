@@ -30,7 +30,7 @@ final class RankingTest extends TestCase
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-12-20 12:00:00'));
         $this->importTestCatalog();
-        // HCDS1-HCDS7: HCDS1 ma 110 pkt (próg Active Specialist), pozostali 1,1 pkt × numer; HCDS2 ma też dużo punktów w listopadzie.
+        // PC_001-PC_007: PC_001 ma 110 pkt (próg Active Specialist), pozostali 1,1 pkt × numer; PC_002 ma też dużo punktów w listopadzie.
         foreach (range(1, 7) as $n) {
             $partner = $this->approvedPartner($n);
             $this->giveCode($partner, 'KOD' . $n);
@@ -53,22 +53,22 @@ final class RankingTest extends TestCase
         $this->login($me);
         $html = $this->visit('GET', '/panel/ranking')->assertOk()->getContent();
 
-        self::assertMatchesRegularExpression('~<td class="is-number">1</td>\s*<th scope="row">HCDS1<~', $html);
-        self::assertMatchesRegularExpression('~<tr\s+class="is-me"\s*>\s*<td class="is-number">6</td>\s*<th scope="row">HCDS3 <span class="hc-badge">To Ty</span>~', $html);
+        self::assertMatchesRegularExpression('~<td class="is-number">1</td>\s*<th scope="row">PC_001<~', $html);
+        self::assertMatchesRegularExpression('~<tr\s+class="is-me"\s*>\s*<td class="is-number">6</td>\s*<th scope="row">PC_003 <span class="hc-badge">To Ty</span>~', $html);
         // Limit 5 miejsc po piątym wierszu; 7 uczestników, bez wykluczonego i zamkniętego.
         self::assertStringContainsString('Limit Elite Authority: 5 miejsc', $html);
         self::assertStringNotContainsString('Limit Clinical Expert', $html);
-        self::assertSame(7, substr_count($html, '<th scope="row">HCDS'));
-        foreach (['HCDS8', 'HCDS9', 'Partner ', '@example.com', 'KOD'] as $hidden) {
+        self::assertSame(7, substr_count($html, '<th scope="row">PC_'));
+        foreach (['PC_008', 'PC_009', 'Partner ', '@example.com', 'KOD'] as $hidden) {
             self::assertStringNotContainsString($hidden, $html, $hidden);
         }
         foreach ($this->partners as $partner) {
             self::assertStringNotContainsString('partner' . $partner->id . '@', $html);
         }
 
-        // Rok: HCDS2 z listopadem na pierwszym miejscu.
+        // Rok: PC_002 z listopadem na pierwszym miejscu.
         $year = $this->visit('GET', '/panel/ranking?widok=rok')->assertOk()->getContent();
-        self::assertMatchesRegularExpression('~<td class="is-number">1</td>\s*<th scope="row">HCDS2<~', $year);
+        self::assertMatchesRegularExpression('~<td class="is-number">1</td>\s*<th scope="row">PC_002<~', $year);
         self::assertStringNotContainsString('Limit Elite Authority', $year);
     }
 

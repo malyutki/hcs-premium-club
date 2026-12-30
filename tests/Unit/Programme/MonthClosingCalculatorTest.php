@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Programme;
 
+use App\Modules\Partners\Domain\Partner;
 use App\Modules\Programme\Domain\ClosingParticipant;
 use App\Modules\Programme\Domain\Level;
 use App\Modules\Programme\Domain\MonthClosingCalculator;
@@ -16,7 +17,7 @@ final class MonthClosingCalculatorTest extends TestCase
 {
     private static function p(int $id, int $points, int $netZl, string $level = Level::REGISTERED, bool $protected = false, int $d3 = 0): ClosingParticipant
     {
-        return new ClosingParticipant($id, 'HCDS' . $id, $level, $protected, $points * 10, $netZl * 100, $d3);
+        return new ClosingParticipant($id, Partner::identifierFor('PC_', $id), $level, $protected, $points * 10, $netZl * 100, $d3);
     }
 
     /** @param list<ClosingParticipant> $participants @return array<int, string> */

@@ -62,7 +62,7 @@ final class ProfileDecisions
     ) {
     }
 
-    // Zatwierdzenie z potwierdzonym e-mailem. Identyfikator: prefiks + kolejny numer, nadany raz (warunek identifier IS NULL).
+    // Zatwierdzenie z potwierdzonym e-mailem. Identyfikator: prefiks + kolejny numer (PC_027), nadany raz (warunek identifier IS NULL).
     public function approve(Partner $partner, OfficeUser $by, ?string $ip): string
     {
         try {
@@ -86,7 +86,7 @@ final class ProfileDecisions
 
                 if ($locked->identifier === null) {
                     $number = $this->nextNumber();
-                    $identifier = $prefix . $number;
+                    $identifier = Partner::identifierFor($prefix, $number);
                     $this->saveNumber($prefix, $number);
                     $updated = Partner::query()->whereKey($locked->getKey())->whereNull('identifier')->update([
                         'identifier' => $identifier,

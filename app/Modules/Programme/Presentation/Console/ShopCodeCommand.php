@@ -11,7 +11,7 @@ use InvalidArgumentException;
 
 final class ShopCodeCommand extends Command
 {
-    protected $signature = 'hcds:kod-sklepu {kod : Kod założony w sklepie PNB} {--partner= : Identyfikator Partnera (np. HCDS3), żeby powiązać kod z kontem}';
+    protected $signature = 'hcds:kod-sklepu {kod : Kod założony w sklepie PNB} {--partner= : Identyfikator Partnera (np. PC_003), żeby powiązać kod z kontem}';
 
     protected $description = 'Rejestruje kod założony w sklepie przed kontem HCDS albo wiąże go z kontem Partnera.';
 

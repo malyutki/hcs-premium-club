@@ -34,13 +34,13 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'HCDS'),
+        'name' => env('MAIL_FROM_NAME', 'PNB Premium Club'),
     ],
 
     // Odpowiedzi trafiają do sekretariatu PRO-NOO-BIOTICS (wytyczne v1, §0.12).
     'reply_to' => [
         'address' => env('MAIL_REPLY_TO_ADDRESS', 'sekretariat@pro-noo-biotics.com'),
-        'name' => env('MAIL_REPLY_TO_NAME', 'HCDS'),
+        'name' => env('MAIL_REPLY_TO_NAME', 'PNB Premium Club'),
     ],
 
     'markdown' => [

@@ -67,6 +67,7 @@ final class PanelDocumentsTest extends TestCase
         self::assertStringContainsString('href="/panel/dokumenty/regulamin/plik"', $html);
         self::assertStringContainsString('href="/panel/dokumenty/tabela_punktow/plik"', $html);
         self::assertStringNotContainsString('/panel/dokumenty/zasady_wspolpracy/plik', $html);
+        self::assertSame(1, substr_count($html, 'Program działa teraz pod nazwą PNB Premium Club (wcześniej HCDS).'));
         self::assertSame(3, substr_count($html, '<span class="hc-badge">W przygotowaniu</span>'));
         self::assertStringContainsString('href="/regulamin"', $html);
         self::assertMatchesRegularExpression('#<a href="/panel/dokumenty"\s+aria-current="page"\s*>Dokumenty programu</a>#', $html);

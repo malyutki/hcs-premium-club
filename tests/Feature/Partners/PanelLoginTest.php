@@ -179,13 +179,13 @@ final class PanelLoginTest extends TestCase
     public function test_production_redirects_http_to_https_using_the_app_url_host(): void
     {
         $this->app['env'] = 'production';
-        config(['app.url' => 'https://hcds.pl']);
+        config(['app.url' => 'https://premiumclub.pro-noo-biotics.com']);
 
-        $this->get('http://inny.example/panel?x=1')->assertStatus(301)->assertRedirect('https://hcds.pl/panel?x=1');
-        $this->get('http://hcds.pl/panel/haslo')->assertStatus(301)->assertRedirect('https://hcds.pl/panel/haslo');
-        $this->get('http://hcds.pl/panel', ['X-Forwarded-Proto' => 'https'])->assertOk();
+        $this->get('http://inny.example/panel?x=1')->assertStatus(301)->assertRedirect('https://premiumclub.pro-noo-biotics.com/panel?x=1');
+        $this->get('http://premiumclub.pro-noo-biotics.com/panel/haslo')->assertStatus(301)->assertRedirect('https://premiumclub.pro-noo-biotics.com/panel/haslo');
+        $this->get('http://premiumclub.pro-noo-biotics.com/panel', ['X-Forwarded-Proto' => 'https'])->assertOk();
         // Landing bez przekierowania (Caddy i tunel decydują o nim osobno).
-        $this->get('http://hcds.pl/')->assertOk();
+        $this->get('http://premiumclub.pro-noo-biotics.com/')->assertOk();
     }
 
     public function test_panel_pages_stay_on_http_outside_production(): void

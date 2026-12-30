@@ -78,7 +78,7 @@ final class PanelAccountTest extends TestCase
 
     public function test_partner_a_cannot_see_or_change_partner_b_data(): void
     {
-        $b = $this->makePartner(['imie_nazwisko' => 'Beata Bielska', 'identifier' => 'HCDS2', 'identifier_number' => 2, 'telefon' => '600100200']);
+        $b = $this->makePartner(['imie_nazwisko' => 'Beata Bielska', 'identifier' => 'PC_002', 'identifier_number' => 2, 'telefon' => '600100200']);
         $this->giveCode($b, 'BEATA9');
         $b->billing()->create(self::billing(['nazwa_firmy' => 'Firma Beaty', 'nip' => self::NIP]));
 
@@ -86,7 +86,7 @@ final class PanelAccountTest extends TestCase
         $this->giveCode($a, 'ANNA5');
 
         foreach (['/panel', '/panel/rozliczenia', '/panel/ustawienia'] as $path) {
-            $this->visit('GET', $path)->assertOk()->assertDontSee('BEATA9')->assertDontSee('HCDS2')->assertDontSee('Beata Bielska')->assertDontSee('Firma Beaty')->assertDontSee($b->email)->assertDontSee('600100200');
+            $this->visit('GET', $path)->assertOk()->assertDontSee('BEATA9')->assertDontSee('PC_002')->assertDontSee('Beata Bielska')->assertDontSee('Firma Beaty')->assertDontSee($b->email)->assertDontSee('600100200');
         }
 
         // Identyfikatory z formularza są ignorowane: zmiany dotyczą zawsze zalogowanego konta.
@@ -111,7 +111,7 @@ final class PanelAccountTest extends TestCase
         $partner = $this->loggedIn();
 
         $this->visit('GET', '/panel/ustawienia')->assertOk()->assertSee($partner->email)
-            ->assertSee('Adres e-mail zmienisz, pisząc do Biura HCDS: sekretariat@pro-noo-biotics.com.')
+            ->assertSee('Adres e-mail zmienisz, pisząc do Biura PNB Premium Club: sekretariat@pro-noo-biotics.com.')
             ->assertDontSee('name="email"', false);
 
         $this->visit('POST', '/panel/ustawienia/dane', ['imie_nazwisko' => '', 'profil_url' => 'instagram'])->assertRedirect('/panel/ustawienia');

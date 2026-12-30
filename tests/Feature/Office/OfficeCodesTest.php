@@ -79,11 +79,11 @@ final class OfficeCodesTest extends TestCase
         Mail::assertQueued(TemplateMail::class, static fn (TemplateMail $m): bool => $m->templateKey === 'kod_dziala'
             && $m->hasTo($anna->email)
             && $m->values['kod'] === 'ANNA5'
-            && $m->values['identyfikator'] === 'HCDS1');
+            && $m->values['identyfikator'] === 'PC_001');
         self::assertTrue(AuditLogEntry::query()->where('action', 'office.code_activated')->exists());
         self::assertTrue(AuditLogEntry::query()->where('action', 'office.task_done')->exists());
 
-        $this->visit('GET', '/panel', [], 'p')->assertSee('ANNA5')->assertSee('HCDS1')->assertSee('Działa');
+        $this->visit('GET', '/panel', [], 'p')->assertSee('ANNA5')->assertSee('PC_001')->assertSee('Działa');
     }
 
     public function test_code_cannot_be_approved_without_a_verified_email(): void
@@ -263,7 +263,7 @@ final class OfficeCodesTest extends TestCase
 
         return $this->makePartner(array_merge([
             'profile_status' => ProfileStatus::Zatwierdzony,
-            'identifier' => 'HCDS' . (100 + $number),
+            'identifier' => Partner::identifierFor('PC_', 100 + $number),
             'identifier_number' => 100 + $number,
         ], $attributes));
     }

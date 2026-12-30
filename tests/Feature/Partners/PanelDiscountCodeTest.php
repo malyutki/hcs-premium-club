@@ -72,7 +72,7 @@ final class PanelDiscountCodeTest extends TestCase
         self::assertSame(DiscountCodeStatus::Proponowany, $code->status);
         self::assertSame(['code' => 'ANNA5', 'kind' => 'pierwszy'], AuditLogEntry::query()->where('action', 'partner.code_proposed')->sole()->changes);
 
-        $this->visit('GET', '/panel')->assertSee('Kod wysłany do zatwierdzenia przez Biuro HCDS.')->assertSee('Czeka na zatwierdzenie')->assertSee('ANNA5')->assertSee('Zapisz poprawiony kod');
+        $this->visit('GET', '/panel')->assertSee('Kod wysłany do zatwierdzenia przez Biuro PNB Premium Club.')->assertSee('Czeka na zatwierdzenie')->assertSee('ANNA5')->assertSee('Zapisz poprawiony kod');
     }
 
     public function test_unverified_partner_cannot_propose_a_code(): void
@@ -168,9 +168,12 @@ final class PanelDiscountCodeTest extends TestCase
 
     public function test_t29_identifier_lookalikes_are_rejected_even_before_they_are_issued(): void
     {
-        app(Settings::class)->set('identifier_past_prefixes', ['PNB']);
+        app(Settings::class)->set('identifier_past_prefixes', ['HCDS', 'PNB']);
         $this->loggedIn();
 
+        // Obecny format ma znak _, którego kod mieć nie może. Zasady kodu się nie zmieniły (Z32b), więc PC027 jest zwykłym słowem.
+        $this->check('PC_027')->assertExactJson(['wolny' => false, 'powod' => 'znaki']);
+        $this->check('PC027')->assertExactJson(['wolny' => true, 'powod' => null]);
         $this->check('HCDS27')->assertExactJson(['wolny' => false, 'powod' => 'identyfikator']);
         $this->check('hcds1')->assertExactJson(['wolny' => false, 'powod' => 'identyfikator']);
         $this->check('PNB12')->assertExactJson(['wolny' => false, 'powod' => 'identyfikator']);
@@ -200,7 +203,7 @@ final class PanelDiscountCodeTest extends TestCase
         self::assertSame(DiscountCodeStatus::Proponowany, $code->status);
 
         $code->forceFill(['status' => DiscountCodeStatus::DoPoprawy, 'office_reason' => 'Kod wprowadza w błąd.'])->save();
-        $this->visit('GET', '/panel')->assertSee('Do poprawy')->assertSee('Biuro HCDS prosi o inny kod.')->assertSee('Kod wprowadza w błąd.');
+        $this->visit('GET', '/panel')->assertSee('Do poprawy')->assertSee('Biuro PNB Premium Club prosi o inny kod.')->assertSee('Kod wprowadza w błąd.');
 
         $this->visit('POST', '/panel/kod', ['kod' => 'NOWAK7'])->assertRedirect('/panel');
         $code->refresh();
@@ -214,7 +217,7 @@ final class PanelDiscountCodeTest extends TestCase
 
     public function test_active_code_shows_copy_instruction_and_identifier_and_allows_a_change_request(): void
     {
-        $partner = $this->loggedIn(['identifier' => 'HCDS27', 'identifier_number' => 27, 'profile_status' => 'zatwierdzony']);
+        $partner = $this->loggedIn(['identifier' => 'PC_027', 'identifier_number' => 27, 'profile_status' => 'zatwierdzony']);
         $this->giveCode($partner, 'ANNA5');
 
         $this->visit('GET', '/panel')->assertOk()
@@ -222,7 +225,7 @@ final class PanelDiscountCodeTest extends TestCase
             ->assertSee('data-copy="ANNA5"', false)
             ->assertSee('Kopiuj kod')
             ->assertSee('Instrukcja dla pacjenta')
-            ->assertSee('HCDS27')
+            ->assertSee('PC_027')
             ->assertSee('Pod tym identyfikatorem jesteś w rankingu.')
             ->assertSee('Poproś o zmianę kodu')
             ->assertSee('Uzupełnij dane do rozliczeń');
@@ -237,7 +240,7 @@ final class PanelDiscountCodeTest extends TestCase
         self::assertSame(DiscountCodeStatus::Aktywny, DiscountCode::query()->where('code', 'ANNA5')->sole()->status);
         self::assertSame(['code' => 'NOWAK7', 'kind' => 'zmiana', 'replaces' => 'ANNA5'], AuditLogEntry::query()->where('action', 'partner.code_change_requested')->sole()->changes);
 
-        $this->visit('GET', '/panel')->assertSee('Prośba o zmianę kodu wysłana do Biura HCDS.')->assertSee('Prośba o zmianę kodu na NOWAK7 czeka na zatwierdzenie')->assertSee('data-copy="ANNA5"', false);
+        $this->visit('GET', '/panel')->assertSee('Prośba o zmianę kodu wysłana do Biura PNB Premium Club.')->assertSee('Prośba o zmianę kodu na NOWAK7 czeka na zatwierdzenie')->assertSee('data-copy="ANNA5"', false);
 
         // Druga prośba poprawia tę samą propozycję zmiany.
         $this->visit('POST', '/panel/kod', ['kod' => 'NOWAK8']);
@@ -254,7 +257,7 @@ final class PanelDiscountCodeTest extends TestCase
 
     public function test_first_code_approved_by_the_office_shows_set_up_in_shop_instead_of_the_form(): void
     {
-        $partner = $this->loggedIn(['identifier' => 'HCDS27', 'identifier_number' => 27, 'profile_status' => 'zatwierdzony']);
+        $partner = $this->loggedIn(['identifier' => 'PC_027', 'identifier_number' => 27, 'profile_status' => 'zatwierdzony']);
         $code = $this->giveCode($partner, 'ANNA5', DiscountCodeStatus::Proponowany);
         $this->approveForShop($code);
 
@@ -262,7 +265,7 @@ final class PanelDiscountCodeTest extends TestCase
 
         self::assertStringContainsString('<span class="hc-badge">Zakładany w sklepie</span>', $html);
         self::assertStringContainsString('ANNA5', $html);
-        self::assertStringContainsString('Biuro HCDS zatwierdziło Twój kod i zakłada go w sklepie PRO-NOO-BIOTICS.', $html);
+        self::assertStringContainsString('Biuro PNB Premium Club zatwierdziło Twój kod i zakłada go w sklepie PRO-NOO-BIOTICS.', $html);
         self::assertStringNotContainsString('action="/panel/kod"', $html);
         self::assertStringNotContainsString('Czeka na zatwierdzenie', $html);
         self::assertStringNotContainsString('Zapisz poprawiony kod', $html);
@@ -270,7 +273,7 @@ final class PanelDiscountCodeTest extends TestCase
 
     public function test_approved_change_shows_set_up_in_shop_and_keeps_the_current_code(): void
     {
-        $partner = $this->loggedIn(['identifier' => 'HCDS27', 'identifier_number' => 27, 'profile_status' => 'zatwierdzony']);
+        $partner = $this->loggedIn(['identifier' => 'PC_027', 'identifier_number' => 27, 'profile_status' => 'zatwierdzony']);
         $this->giveCode($partner, 'ANNA5');
         $change = $this->giveCode($partner, 'NOWAK7', DiscountCodeStatus::Proponowany, DiscountCodeKind::Zmiana);
         $this->approveForShop($change);
@@ -278,7 +281,7 @@ final class PanelDiscountCodeTest extends TestCase
         $html = (string) $this->visit('GET', '/panel')->assertOk()->getContent();
 
         self::assertStringContainsString('data-copy="ANNA5"', $html);
-        self::assertStringContainsString('Biuro HCDS zatwierdziło nowy kod NOWAK7 i zakłada go w sklepie PRO-NOO-BIOTICS. Do tego czasu działa obecny kod.', $html);
+        self::assertStringContainsString('Biuro PNB Premium Club zatwierdziło nowy kod NOWAK7 i zakłada go w sklepie PRO-NOO-BIOTICS. Do tego czasu działa obecny kod.', $html);
         self::assertStringContainsString('<span class="hc-badge">Zakładany w sklepie</span>', $html);
         self::assertStringNotContainsString('action="/panel/kod"', $html);
         self::assertStringNotContainsString('czeka na zatwierdzenie', $html);

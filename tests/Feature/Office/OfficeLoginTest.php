@@ -26,7 +26,7 @@ final class OfficeLoginTest extends TestCase
     {
         $response = $this->office('GET', '/biuro')->assertOk();
 
-        $response->assertSee('Zaloguj się do Biura HCDS')
+        $response->assertSee('Zaloguj się do Biura PNB Premium Club')
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
             ->assertDontSee('remember', false);
         $response->assertHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -44,7 +44,7 @@ final class OfficeLoginTest extends TestCase
         $this->login($partner, 'p')->assertRedirect('/panel');
         $this->visit('GET', '/panel', [], 'p')->assertOk()->assertSee('Panel Partnera');
         $this->visit('GET', '/biuro/profile', [], 'p')->assertRedirect('/biuro');
-        $this->visit('GET', '/biuro', [], 'p')->assertOk()->assertSee('Zaloguj się do Biura HCDS');
+        $this->visit('GET', '/biuro', [], 'p')->assertOk()->assertSee('Zaloguj się do Biura PNB Premium Club');
         $this->visit('POST', '/biuro/partnerzy/' . $partner->id . '/zatwierdz', [], 'p')->assertRedirect('/biuro');
         self::assertNull($partner->fresh()->identifier);
     }
@@ -127,7 +127,7 @@ final class OfficeLoginTest extends TestCase
         $this->travel(31)->minutes();
         $this->office('GET', '/biuro/profile')->assertRedirect('/biuro')->assertSessionHas('biuro_error', 'Wylogowaliśmy Cię po 30 minutach bezczynności. Zaloguj się ponownie.');
         $this->office('GET', '/biuro/profile')->assertRedirect('/biuro');
-        $this->office('GET', '/biuro')->assertSee('Zaloguj się do Biura HCDS');
+        $this->office('GET', '/biuro')->assertSee('Zaloguj się do Biura PNB Premium Club');
         self::assertSame(60, config('session.lifetime'));
     }
 

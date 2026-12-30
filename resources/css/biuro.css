@@ -39,6 +39,7 @@
 .hc-office-data{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px;line-height:1.5}
 .hc-office-data dt{font-weight:700;color:var(--hc-green-900)}
 .hc-office-data dd{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;overflow-wrap:anywhere}
+.hc-office-data .hc-office-note{flex-basis:100%;margin:0}
 .hc-office-url{overflow-wrap:anywhere;font-weight:600}
 .hc-office-utm{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--hc-cream);font-size:13.5px}
 .hc-office-code{font-family:var(--hc-font-text);font-weight:700;letter-spacing:.04em;color:var(--hc-green-900)}

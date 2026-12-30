@@ -116,7 +116,7 @@ final class PersonData
                 'kto' => $entry->actor_type,
                 'co' => $entry->action,
                 'czego_dotyczy' => $entry->subject_type,
-                'zmiany' => $entry->changes,
+                'zmiany' => Partner::withCurrentIdentifiers($entry->changes),
                 'ip' => $entry->ip_address,
             ])->all(),
         ];

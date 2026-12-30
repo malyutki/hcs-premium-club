@@ -301,7 +301,7 @@ final class OfficeCodeSetupTest extends TestCase
 
         return $this->makePartner(array_merge([
             'profile_status' => ProfileStatus::Zatwierdzony,
-            'identifier' => 'HCDS' . (300 + $number),
+            'identifier' => Partner::identifierFor('PC_', 300 + $number),
             'identifier_number' => 300 + $number,
         ], $attributes));
     }

@@ -49,7 +49,7 @@ final class OfficePersonDataTest extends TestCase
 
         $response = $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/dane')->assertOk();
 
-        self::assertSame('attachment; filename="dane-HCDS1-' . now()->timezone('Europe/Warsaw')->format('Y-m-d') . '.json"', $response->headers->get('Content-Disposition'));
+        self::assertSame('attachment; filename="dane-PC_001-' . now()->timezone('Europe/Warsaw')->format('Y-m-d') . '.json"', $response->headers->get('Content-Disposition'));
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         $data = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('anna@example.com', $data['konto']['email']);
@@ -74,7 +74,7 @@ final class OfficePersonDataTest extends TestCase
     {
         [$anna] = $this->annaWithEverything();
 
-        $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/usun', ['potwierdzenie' => 'HCDS2'])
+        $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/usun', ['potwierdzenie' => 'PC_002'])
             ->assertRedirect('/biuro/partnerzy/' . $anna->id . '#usuniecie')
             ->assertSessionHasErrors('potwierdzenie', null, 'usuniecie');
         $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/usun', [])->assertSessionHasErrors('potwierdzenie', null, 'usuniecie');
@@ -88,9 +88,9 @@ final class OfficePersonDataTest extends TestCase
     {
         [$anna, $active, $pending, $other] = $this->annaWithEverything();
 
-        $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/usun', ['potwierdzenie' => 'hcds1'])
+        $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/usun', ['potwierdzenie' => 'pc_001'])
             ->assertRedirect('/biuro/partnerzy')
-            ->assertSessionHas('biuro_status', 'Dane osoby HCDS1 usunięte. W dzienniku został tylko wpis z identyfikatorem i datą.');
+            ->assertSessionHas('biuro_status', 'Dane osoby PC_001 usunięte. W dzienniku został tylko wpis z identyfikatorem i datą.');
 
         self::assertDatabaseMissing('partners', ['id' => $anna->id]);
         self::assertDatabaseMissing('partners', ['email' => 'anna@example.com']);
@@ -125,7 +125,7 @@ final class OfficePersonDataTest extends TestCase
         }
         self::assertSame(0, AuditLogEntry::query()->where('subject_type', 'partner')->where('subject_id', $anna->id)->whereNotNull('ip_address')->count());
         $deleted = AuditLogEntry::query()->where('action', 'office.person_deleted')->sole();
-        self::assertSame(['identyfikator' => 'HCDS1', 'numer' => 1], $deleted->changes);
+        self::assertSame(['identyfikator' => 'PC_001', 'numer' => 1], $deleted->changes);
         self::assertSame($anna->id, $deleted->subject_id);
         self::assertSame($this->user->id, $deleted->actor_id);
         self::assertNotNull($deleted->created_at);
@@ -144,7 +144,7 @@ final class OfficePersonDataTest extends TestCase
         $anna = $this->makePartner([
             'imie_nazwisko' => 'Anna Żółkiewska', 'email' => 'anna.zolkiewska@example.com', 'telefon' => '600700800',
             'profil_url' => 'https://example.com/gabinet/anna-zolkiewska', 'profile_status' => ProfileStatus::Zatwierdzony,
-            'identifier' => 'HCDS1', 'identifier_number' => 1, 'office_note' => 'Notatka o Annie',
+            'identifier' => 'PC_001', 'identifier_number' => 1, 'office_note' => 'Notatka o Annie',
         ]);
         $anna->billing()->create(['nip' => '5260250995', 'nazwa_firmy' => 'Gabinet Żółkiewska', 'adres_faktury' => 'ul. Krzywa 7, Lublin', 'adres_wysylki' => 'ul. Krzywa 7, Lublin']);
         $active = $this->giveCode($anna, 'ZOLKA5');
@@ -182,13 +182,13 @@ final class OfficePersonDataTest extends TestCase
         self::assertContains('office.code_sent_back', array_column($exported['dziennik'], 'co'));
         self::assertSame($reason, $exported['kody'][1]['powod_biura']);
 
-        $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/usun', ['potwierdzenie' => 'HCDS1'])->assertRedirect('/biuro/partnerzy');
+        $this->office('POST', '/biuro/partnerzy/' . $anna->id . '/usun', ['potwierdzenie' => 'PC_001'])->assertRedirect('/biuro/partnerzy');
 
         foreach (AuditLogEntry::query()->whereIn('id', $history)->get() as $entry) {
             self::assertNull($entry->changes, $entry->action);
             self::assertNull($entry->ip_address, $entry->action);
         }
-        self::assertSame(['identyfikator' => 'HCDS1', 'numer' => 1], AuditLogEntry::query()->where('action', 'office.person_deleted')->sole()->changes);
+        self::assertSame(['identyfikator' => 'PC_001', 'numer' => 1], AuditLogEntry::query()->where('action', 'office.person_deleted')->sole()->changes);
         self::assertNull($active->fresh()->partner_id);
         self::assertNull($pending->fresh()->office_reason);
         self::assertSame(CodeVerdict::TAKEN, app(CodeAvailability::class)->check('ZOLKA6', $this->makePartner())->reason);
@@ -396,7 +396,7 @@ final class OfficePersonDataTest extends TestCase
     {
         $anna = $this->makePartner([
             'imie_nazwisko' => 'Anna Nowak', 'email' => 'anna@example.com', 'telefon' => '600100200', 'profile_status' => ProfileStatus::Zatwierdzony,
-            'identifier' => 'HCDS1', 'identifier_number' => 1, 'utm_source' => 'facebook', 'regulamin_version' => '3 z 07.10.2026',
+            'identifier' => 'PC_001', 'identifier_number' => 1, 'utm_source' => 'facebook', 'regulamin_version' => '3 z 07.10.2026',
             'regulamin_accepted_at' => now(), 'apz_declared_at' => now(), 'data_consent_at' => now(), 'deletion_requested_at' => now(),
         ]);
         $anna->billing()->create(['nip' => '5260250995', 'nazwa_firmy' => 'Gabinet Anna Nowak', 'adres_faktury' => 'ul. Prosta 1, Kraków', 'adres_wysylki' => 'ul. Prosta 1, Kraków']);

@@ -19,8 +19,8 @@ final class SettingsTest extends TestCase
     {
         $settings = $this->app->make(Settings::class);
 
-        self::assertSame('HCDS', $settings->get('identifier_prefix'));
-        self::assertSame([], $settings->get('identifier_past_prefixes'));
+        self::assertSame('PC_', $settings->get('identifier_prefix'));
+        self::assertSame(['HCDS'], $settings->get('identifier_past_prefixes'));
         self::assertSame(4, $settings->get('code_min'));
         self::assertSame(16, $settings->get('code_max'));
         self::assertSame('^[A-Z0-9]+$', $settings->get('code_pattern'));
@@ -73,7 +73,7 @@ final class SettingsTest extends TestCase
         $settings->set('identifier_prefix', 'HCX');
         $settings->forget('identifier_prefix');
 
-        self::assertSame('HCDS', $settings->get('identifier_prefix'));
+        self::assertSame('PC_', $settings->get('identifier_prefix'));
         self::assertSame(0, Setting::query()->count());
     }
 

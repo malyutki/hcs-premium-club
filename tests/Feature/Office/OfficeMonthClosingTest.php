@@ -39,7 +39,7 @@ final class OfficeMonthClosingTest extends TestCase
     private function partnerWithPoints(int $number, int $points): Partner
     {
         $partner = $this->makePartner();
-        $partner->forceFill(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS' . $number, 'identifier_number' => $number])->save();
+        $partner->forceFill(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => Partner::identifierFor('PC_', $number), 'identifier_number' => $number])->save();
         LedgerEntry::query()->create([
             'partner_id' => $partner->id, 'product_id' => CatalogProduct::query()->value('id'), 'month' => '2026-12', 'points_tenths' => $points * 10,
             'net_minor' => 1200000, 'cashback_eligible_net_minor' => 0, 'd3_packages' => 0, 'reason' => 'order',
@@ -58,7 +58,7 @@ final class OfficeMonthClosingTest extends TestCase
         $this->loginOffice($this->office);
 
         $this->visit('GET', '/biuro/zamkniecie', [], 'b')->assertOk()
-            ->assertSee('Remisy do decyzji')->assertSee('Najpierw rozstrzygnij remisy.')->assertSee('HCDS6');
+            ->assertSee('Remisy do decyzji')->assertSee('Najpierw rozstrzygnij remisy.')->assertSee('PC_006');
 
         $tie = MonthClosing::query()->sole()->ties[0];
         $this->visit('POST', '/biuro/zamkniecie/2026-12/remis', ['remis' => $tie['key'], 'kolejnosc' => [$people[5]->id => 2, $people[6]->id => 1]], 'b')->assertRedirect('/biuro/zamkniecie?miesiac=2026-12');

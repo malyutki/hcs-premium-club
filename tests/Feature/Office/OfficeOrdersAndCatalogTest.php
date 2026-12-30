@@ -44,10 +44,10 @@ final class OfficeOrdersAndCatalogTest extends TestCase
         $liver = CatalogProduct::query()->where('shop_slug', 'liver-care-biotic')->sole();
 
         $this->loginOffice($this->makeOfficeUser());
-        $this->office('GET', '/biuro/zamowienia?miesiac=2026-12')->assertOk()->assertSee('HCDS1')->assertSee('ANNA')->assertSee('role="region" aria-labelledby="zamowienia-tabela" tabindex="0"', false);
+        $this->office('GET', '/biuro/zamowienia?miesiac=2026-12')->assertOk()->assertSee('PC_001')->assertSee('ANNA')->assertSee('role="region" aria-labelledby="zamowienia-tabela" tabindex="0"', false);
         $this->office('GET', '/biuro/rozliczenia?miesiac=2026-12')->assertOk()->assertSee('role="region" aria-labelledby="rozliczenia-tabela" tabindex="0"', false);
         $this->office('GET', '/biuro/katalog')->assertOk()->assertSee('role="region" aria-labelledby="produkty-tabela" tabindex="0"', false);
-        $this->office('GET', '/biuro/zamowienia?miesiac=2026-12&szukaj=hcds1')->assertOk()->assertSee('HCDS1');
+        $this->office('GET', '/biuro/zamowienia?miesiac=2026-12&szukaj=pc_001')->assertOk()->assertSee('PC_001');
         // Wyszukiwanie po kodzie, identyfikatorze i początku numeru zamówienia (uuid); znaki LIKE nie są wzorcem.
         foreach (['anna' => 2, '00000000-0000-7000-8000-000000000802' => 1, '00000000-0000-7000' => 2, 'ABCD' => 0, '%' => 0, '0_' => 0] as $term => $count) {
             $html = $this->office('GET', '/biuro/zamowienia?miesiac=2026-12&szukaj=' . rawurlencode((string) $term))->assertOk()->getContent();
@@ -83,8 +83,8 @@ final class OfficeOrdersAndCatalogTest extends TestCase
 
         // Panel: korekta w styczniu z powodem; grudzień (zamknięty) bez zmian.
         $this->login($partner);
-        $this->visit('GET', '/panel/zamowienia?miesiac=2027-01')->assertOk()->assertSee('Korekta Biura HCDS')->assertSee('Zwrot jednej sztuki poza sklepem.')->assertSee('-8');
-        $this->visit('GET', '/panel/zamowienia?miesiac=2026-12')->assertOk()->assertDontSee('Korekta Biura HCDS');
+        $this->visit('GET', '/panel/zamowienia?miesiac=2027-01')->assertOk()->assertSee('Korekta Biura PNB Premium Club')->assertSee('Zwrot jednej sztuki poza sklepem.')->assertSee('-8');
+        $this->visit('GET', '/panel/zamowienia?miesiac=2026-12')->assertOk()->assertDontSee('Korekta Biura PNB Premium Club');
     }
 
     #[Test]
@@ -154,7 +154,7 @@ final class OfficeOrdersAndCatalogTest extends TestCase
         $this->loginOffice($this->makeOfficeUser());
         $this->office('POST', '/biuro/kody/sklep', ['kod' => ''])->assertRedirect('/biuro/kody#sklep')->assertSessionHasErrors(['kod'], null, 'sklep');
         $this->office('POST', '/biuro/kody/sklep', ['kod' => 'gabinet'])->assertRedirect('/biuro/kody#sklep')->assertSessionHas('biuro_status');
-        $this->office('POST', '/biuro/kody/sklep', ['kod' => 'GABINET'])->assertSessionHasErrors(['kod'], null, 'sklep');
+        $this->office('POST', '/biuro/kody/sklep', ['kod' => 'GABINET'])->assertSessionHasErrors(['kod' => 'Kod GABINET jest już w PNB Premium Club.'], null, 'sklep');
         self::assertSame(DiscountCodeStatus::SklepBezKonta, DiscountCode::query()->where('code', 'GABINET')->sole()->status);
         $this->shop->asOf = '2026-12-20T12:00:00+00:00';
         $this->app->make(SyncShopOrders::class)->run(CarbonImmutable::parse('2026-12-20 12:00:00'));
@@ -177,7 +177,7 @@ final class OfficeOrdersAndCatalogTest extends TestCase
     public function office_saves_programme_settings(): void
     {
         $settings = $this->app->make(\App\Modules\SharedKernel\Application\Settings::class);
-        $base = ['identifier_prefix' => 'HCDS', 'identifier_past_prefixes' => '', 'code_min' => 4, 'code_max' => 16, 'code_pattern' => '^[A-Z0-9]+$', 'regulamin_version' => '3 z 07.10.2026', 'biuro_email' => '', 'shop_codes' => ''];
+        $base = ['identifier_prefix' => 'PC_', 'identifier_past_prefixes' => '', 'code_min' => 4, 'code_max' => 16, 'code_pattern' => '^[A-Z0-9]+$', 'regulamin_version' => '3 z 07.10.2026', 'biuro_email' => '', 'shop_codes' => ''];
         $this->loginOffice($this->makeOfficeUser());
         $this->office('GET', '/biuro/ustawienia')->assertOk()->assertSee('emaile_programu', false)->assertSee('faktura_instrukcja', false);
 

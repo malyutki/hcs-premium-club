@@ -44,7 +44,7 @@ trait ClosedDecember
     protected function approvedPartner(int $number, array $attributes = []): Partner
     {
         $partner = $this->makePartner($attributes);
-        $partner->forceFill(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS' . $number, 'identifier_number' => $number])->save();
+        $partner->forceFill(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => Partner::identifierFor('PC_', $number), 'identifier_number' => $number])->save();
 
         return $partner->fresh();
     }

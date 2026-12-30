@@ -24,6 +24,7 @@
         @else
             {{ $p['brak'] }}
         @endif
+        <p class="hc-small hc-office-note">{{ $p['ocena_profilu'] }}</p>
     </dd>
     <dt>{{ $p['telefon'] }}</dt>
     <dd>{{ $partner->telefon ?: $p['brak'] }}</dd>

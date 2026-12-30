@@ -70,7 +70,7 @@ final class OfficeAddPartnerTest extends TestCase
         $partner = $this->add(['email' => ' Joanna@Example.com ', 'telefon' => '600 000 000']);
 
         self::assertSame(['joanna@example.com', 'Joanna Nowa', 'dietetyk kliniczny', '600 000 000'], [$partner->email, $partner->imie_nazwisko, $partner->zawod, $partner->telefon]);
-        self::assertSame([ProfileStatus::Zatwierdzony, 'HCDS1'], [$partner->profile_status, $partner->identifier]);
+        self::assertSame([ProfileStatus::Zatwierdzony, 'PC_001'], [$partner->profile_status, $partner->identifier]);
         self::assertNotNull($partner->invited_at);
         self::assertSame([null, null, null, null, null], [$partner->email_verified_at, $partner->regulamin_accepted_at, $partner->apz_declared_at, $partner->data_consent_at, $partner->newsletter_consent_at]);
         self::assertSame(0, DiscountCode::query()->count());
@@ -78,7 +78,7 @@ final class OfficeAddPartnerTest extends TestCase
         Mail::assertNothingOutgoing();
 
         $this->office('GET', '/biuro/partnerzy/' . $partner->id)->assertOk()
-            ->assertSee('Partner dodany: Joanna Nowa, identyfikator HCDS1.')
+            ->assertSee('Partner dodany: Joanna Nowa, identyfikator PC_001.')
             ->assertSee('Zaproszenie do Panelu')->assertSee('/panel/zaproszenie/' . $partner->id . '/', false)
             ->assertSee('Zgody: ta osoba zaznaczy je przy pierwszym wejściu do Panelu.');
         $this->office('GET', '/biuro/dziennik')->assertSee('Partner dodany przez Biuro');
@@ -86,7 +86,7 @@ final class OfficeAddPartnerTest extends TestCase
 
     public function test_the_profile_link_is_optional(): void
     {
-        $this->office('GET', '/biuro/partnerzy/nowy')->assertSee('Link do profilu zawodowego (opcjonalnie)');
+        $this->office('GET', '/biuro/partnerzy/nowy')->assertSee('Link do profilu (opcjonalnie)');
         $partner = $this->add(['profil_url' => '']);
 
         self::assertNull($partner->profil_url);
@@ -94,7 +94,7 @@ final class OfficeAddPartnerTest extends TestCase
 
         // W ustawieniach Panelu brak linku nie blokuje zapisu, a podanego linku nie da się już usunąć.
         $this->visit('POST', PartnerInvitation::path($partner), ['password' => self::PASSWORD] + self::CONSENTS)->assertRedirect('/panel');
-        $this->visit('GET', '/panel/ustawienia')->assertOk()->assertSee('Link do profilu zawodowego (opcjonalnie)');
+        $this->visit('GET', '/panel/ustawienia')->assertOk()->assertSee('Link do profilu (opcjonalnie)');
         $save = fn (string $url) => $this->visit('POST', '/panel/ustawienia/dane', ['imie_nazwisko' => 'Joanna Nowa', 'telefon' => '600 000 001', 'profil_url' => $url]);
         $save('')->assertSessionHasNoErrors();
         self::assertSame([null, '600 000 001'], [$partner->fresh()->profil_url, $partner->fresh()->telefon]);
@@ -137,8 +137,8 @@ final class OfficeAddPartnerTest extends TestCase
             'krótki' => ['AB', 'Kod ma mieć od 4 do 16 znaków.'],
             'polskie znaki' => ['ŻÓŁTY', 'Kod może mieć tylko wielkie litery i cyfry, bez spacji i polskich znaków.'],
             'jak identyfikator' => ['HCDS12', 'Kod nie może wyglądać jak Identyfikator Partnera. Wpisz inny.'],
-            'zajęty w HCDS' => ['zajety', 'Kod ZAJETY jest już zajęty w HCDS. Wpisz inny.'],
-            'w sklepie' => ['wsklepie', 'Kod WSKLEPIE jest już w sklepie. Jeśli to kod tej osoby, najpierw zarejestruj go w zakładce Kody („Kody ze sklepu bez konta HCDS”).'],
+            'zajęty w HCDS' => ['zajety', 'Kod ZAJETY jest już zajęty w PNB Premium Club. Wpisz inny.'],
+            'w sklepie' => ['wsklepie', 'Kod WSKLEPIE jest już w sklepie. Jeśli to kod tej osoby, najpierw zarejestruj go w zakładce Kody („Kody ze sklepu bez konta w PNB Premium Club”).'],
         ];
     }
 
@@ -168,7 +168,7 @@ final class OfficeAddPartnerTest extends TestCase
         self::assertSame([OfficeTaskType::ZalozKodWSklepie, 'auto'], [$task->type, $task->shop_mode]);
         Queue::assertPushed(RunShopCodeTasksJob::class, 1);
         self::assertSame(['office.code_assigned', 'office.code_approved'], AuditLogEntry::query()->where('subject_type', $code->getMorphClass())->orderBy('id')->pluck('action')->all());
-        $this->office('GET', '/biuro/partnerzy/' . $partner->id)->assertSee('HCDS zakłada go teraz w sklepie PNB');
+        $this->office('GET', '/biuro/partnerzy/' . $partner->id)->assertSee('PNB Premium Club zakłada go teraz w sklepie PNB');
         // Drugiego kodu nie da się przypisać, dopóki pierwszy jest zakładany.
         $this->assign($partner, 'JOANNA2')->assertSessionHas('biuro_error', 'Ta osoba ma już inny kod w toku: czeka na decyzję, na poprawę albo jest zakładany w sklepie.');
         $this->office('GET', '/biuro/partnerzy/' . $partner->id)->assertSee('Ta osoba ma już inny kod w toku');
@@ -280,7 +280,7 @@ final class OfficeAddPartnerTest extends TestCase
             self::assertNotNull($fresh->{$field}, $field);
         }
         self::assertTrue(AuditLogEntry::query()->where('action', 'partner.invitation_accepted')->where('actor_id', $partner->id)->exists());
-        $this->visit('GET', '/panel')->assertOk()->assertSee('Konto uruchomione. Jesteś w Panelu Partnera.')->assertSee('HCDS1');
+        $this->visit('GET', '/panel')->assertOk()->assertSee('Konto uruchomione. Jesteś w Panelu Partnera.')->assertSee('PC_001');
 
         // Ten sam link drugi raz nie zmienia hasła.
         $this->visit('POST', $path, ['password' => 'inne-haslo-123'] + self::CONSENTS, 'c')->assertForbidden()->assertSee('Ten link już nie działa');
@@ -370,7 +370,7 @@ final class OfficeAddPartnerTest extends TestCase
         static $number = 900;
         $number++;
 
-        return $this->makePartner($attributes + ['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS' . $number, 'identifier_number' => $number]);
+        return $this->makePartner($attributes + ['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => Partner::identifierFor('PC_', $number), 'identifier_number' => $number]);
     }
 
     private function shopCode(string $code): void

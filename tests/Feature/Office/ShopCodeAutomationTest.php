@@ -122,7 +122,7 @@ final class ShopCodeAutomationTest extends TestCase
             'zajęty' => ['taken', 409, 'Ten kod już jest w sklepie.'],
             'wycofany' => ['retired', 409, 'wyłączony na stałe'],
             'wyłączony w adminie' => ['inactive', 409, 'Ten kod jest w sklepie wyłączony.'],
-            'inny identyfikator' => ['reference_mismatch', 409, 'z innym identyfikatorem HCDS'],
+            'inny identyfikator' => ['reference_mismatch', 409, 'z innym identyfikatorem PNB Premium Club'],
             'zły wzorzec' => ['template_invalid', 503, 'nie zna jednego z produktów'],
         ];
     }
@@ -289,7 +289,7 @@ final class ShopCodeAutomationTest extends TestCase
         self::assertNull($task->fresh()->shop_next_attempt_at);
         self::assertNotNull($task->fresh()->shop_started_at);
         $this->office('GET', '/biuro/zadania')->assertDontSee('Następna próba')->assertSee('Odhacz zadanie');
-        $this->office('GET', '/biuro/kody')->assertDontSee('HCDS zakłada go w sklepie')->assertDontSee('Sklep dostał już prośbę');
+        $this->office('GET', '/biuro/kody')->assertDontSee('PNB Premium Club zakłada go w sklepie')->assertDontSee('Sklep dostał już prośbę');
         $this->office('POST', '/biuro/kody/' . $code->id . '/popraw', ['powod' => 'x'])->assertSessionHas('biuro_error');
 
         $task->fresh()->forceFill(['shop_mode' => OfficeTask::SHOP_AUTO, 'shop_error' => 'brak_odpowiedzi', 'shop_next_attempt_at' => now()])->save();
@@ -410,7 +410,7 @@ final class ShopCodeAutomationTest extends TestCase
         $this->approvedFirst('ANNA5');
         $this->office('GET', '/biuro/zadania')->assertSee('0,39 zł na każdym shocie')->assertDontSee('Procent na produkt');
         $this->travelTo('2026-12-31 23:01:00');
-        $this->office('GET', '/biuro/zadania')->assertSee('Procent na produkt: 5% na każdym z 22 produktów')->assertDontSee('0,39 zł')->assertSee('przekazanie go HCDS');
+        $this->office('GET', '/biuro/zadania')->assertSee('Procent na produkt: 5% na każdym z 22 produktów')->assertDontSee('0,39 zł')->assertSee('przekazanie go PNB Premium Club');
     }
 
     public function test_the_comparison_reports_each_difference_once_and_closes_it_when_it_is_gone(): void
@@ -441,7 +441,7 @@ final class ShopCodeAutomationTest extends TestCase
         self::assertNull($good->fresh()->getAttribute('orders_synced_at'));
         self::assertNull($missing->fresh()->shop_managed_at);
         $good->forceFill(['orders_synced_at' => now()])->save();
-        $this->office('GET', '/biuro/zadania')->assertOk()->assertSee('Sklep ma działający kod HCDS, którego nie ma w HCDS.')->assertSee('INNA1, INNA2');
+        $this->office('GET', '/biuro/zadania')->assertOk()->assertSee('Sklep ma działający kod PNB Premium Club, którego nie ma w PNB Premium Club.')->assertSee('INNA1, INNA2');
 
         $this->compare(['BRAK1' => [true, true]] + array_diff_key($list, ['OBCY1' => 1]));
         self::assertSame(['DAWNY1', 'INNA1, INNA2', 'WYLACZONY1'], OfficeTask::query()->whereNull('done_at')->get()->map(static fn (OfficeTask $t): string => $t->payload['code'])->sort()->values()->all());
@@ -550,6 +550,6 @@ final class ShopCodeAutomationTest extends TestCase
         static $number = 700;
         $number++;
 
-        return $this->makePartner(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS' . $number, 'identifier_number' => $number]);
+        return $this->makePartner(['profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => Partner::identifierFor('PC_', $number), 'identifier_number' => $number]);
     }
 }

@@ -24,6 +24,8 @@ final class EmailTemplatesTest extends TestCase
             self::assertFalse($template['overridden']);
             self::assertDoesNotMatchRegularExpression('/[\x{2013}\x{2014}]/u', $text, $key);
             self::assertDoesNotMatchRegularExpression('/klub|\bHCS\b/iu', $text, $key);
+            // T40, T41 (29.12.2026): bez dawnej nazwy, certyfikatu i weryfikacji zawodu.
+            self::assertDoesNotMatchRegularExpression('/HCDS|certyfikat|zawodow|weryfikacj/iu', $text, $key);
             preg_match_all('/\{(\w+)\}/', $text, $placeholders);
             self::assertSame([], array_diff($placeholders[1], EmailTemplates::PLACEHOLDERS), $key);
         }
@@ -31,12 +33,12 @@ final class EmailTemplatesTest extends TestCase
 
     public function test_render_fills_placeholders(): void
     {
-        $email = $this->app->make(EmailTemplates::class)->render('popraw_kod', ['imie' => 'Anna', 'kod' => 'ANNA5', 'powod' => 'kod jest zajęty', 'link' => 'https://hcds.pl/panel']);
+        $email = $this->app->make(EmailTemplates::class)->render('popraw_kod', ['imie' => 'Anna', 'kod' => 'ANNA5', 'powod' => 'kod jest zajęty', 'link' => 'https://premiumclub.pro-noo-biotics.com/panel']);
 
         self::assertSame('Popraw swój kod', $email->subject);
         self::assertStringContainsString('Dzień dobry Anna,', $email->body);
         self::assertStringContainsString('kodu ANNA5. Powód: kod jest zajęty', $email->body);
-        self::assertStringContainsString('https://hcds.pl/panel', $email->body);
+        self::assertStringContainsString('https://premiumclub.pro-noo-biotics.com/panel', $email->body);
         self::assertStringNotContainsString('{', $email->body);
     }
 

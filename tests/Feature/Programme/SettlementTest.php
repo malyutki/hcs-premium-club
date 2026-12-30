@@ -58,7 +58,7 @@ final class SettlementTest extends TestCase
         self::assertSame(Money::percentOf(self::expectedCommission(), 500), $month->cashback_minor);
 
         $this->login($partner)->assertRedirect('/panel');
-        $this->visit('GET', '/panel/zamowienia?miesiac=2026-12')->assertOk()->assertSee('Faktura za grudzień 2026')->assertSee('prowizja HCDS za grudzień 2026, identyfikator HCDS1');
+        $this->visit('GET', '/panel/zamowienia?miesiac=2026-12')->assertOk()->assertSee('Faktura za grudzień 2026')->assertSee('prowizja PNB Premium Club za grudzień 2026, identyfikator PC_001');
         // Nie PDF: błąd przy polu, nic nie zapisane.
         $this->visit('POST', '/panel/faktura/2026-12', ['faktura' => UploadedFile::fake()->createWithContent('f.pdf', '<html>')])->assertSessionHasErrors(['faktura'], null, 'faktura');
         self::assertSame(0, CommissionInvoice::query()->count());
@@ -75,7 +75,7 @@ final class SettlementTest extends TestCase
 
         $office = $this->makeOfficeUser();
         $this->loginOffice($office);
-        $this->office('GET', '/biuro/rozliczenia')->assertOk()->assertSee('HCDS1')->assertSee('wgrana, do sprawdzenia');
+        $this->office('GET', '/biuro/rozliczenia')->assertOk()->assertSee('PC_001')->assertSee('wgrana, do sprawdzenia');
         $this->office('GET', '/biuro/rozliczenia/faktura/' . $invoice->id)->assertOk();
         $this->office('POST', '/biuro/rozliczenia/faktura/' . $invoice->id . '/oplacona')->assertSessionHasErrors(['faktura'], null, 'faktura_' . $invoice->id);
         // Bez wersji pliku (np. stary formularz) decyzja nie przechodzi.
@@ -91,7 +91,7 @@ final class SettlementTest extends TestCase
         self::assertSame('oplacona', $invoice->fresh()->status);
 
         $csv = $this->office('POST', '/biuro/rozliczenia/eksport', ['miesiac' => '2026-12'])->assertOk()->streamedContent();
-        self::assertStringContainsString('HCDS1', $csv);
+        self::assertStringContainsString('PC_001', $csv);
         self::assertStringContainsString('5260250995', $csv);
         self::assertStringContainsString(number_format(self::expectedCommission() / 100, 2, ',', ''), $csv);
         self::assertStringContainsString('opłacona', $csv);
@@ -118,7 +118,7 @@ final class SettlementTest extends TestCase
         self::assertMatchesRegularExpression('~<details class="hc-panel-details"\s+open\s*>\s*<summary>Odeślij do poprawy~', $html);
         self::assertMatchesRegularExpression('~id="uwaga-' . $invoice->id . '"[^>]*aria-invalid="true"~', $html);
         $this->office('POST', '/biuro/rozliczenia/faktura/' . $invoice->id . '/popraw', ['uwaga' => 'Brak NIP nabywcy.', 'wersja' => $invoice->revision()])->assertSessionHas('biuro_status');
-        $this->visit('GET', '/panel/zamowienia?miesiac=2026-12')->assertSee('Biuro HCDS prosi o poprawę faktury.')->assertSee('Brak NIP nabywcy.');
+        $this->visit('GET', '/panel/zamowienia?miesiac=2026-12')->assertSee('Biuro PNB Premium Club prosi o poprawę faktury.')->assertSee('Brak NIP nabywcy.');
 
         $this->visit('POST', '/panel/faktura/2026-12', ['faktura' => UploadedFile::fake()->createWithContent('b.pdf', self::PDF)])->assertSessionHasNoErrors();
         $invoice->refresh();
@@ -211,6 +211,31 @@ final class SettlementTest extends TestCase
         Mail::assertNotQueued(TemplateMail::class, static fn (TemplateMail $m): bool => $m->templateKey === 'miesiac_ochronny');
     }
 
+    // T41: linki w e-mailach programu prowadzą na adres z APP_URL (pozostałe szablony: PartnerMailIdTest).
+    #[Test]
+    public function every_programme_mail_links_to_the_app_url(): void
+    {
+        $settings = $this->app->make(Settings::class);
+        $partner = $this->closedDecember();
+        $settings->set('emaile_programu', true);
+        $settings->set('ranking_dzien', 6);
+        PartnerMonth::query()->updateOrCreate(['partner_id' => $partner->getKey(), 'month' => '2027-01'], ['level' => 'clinical_expert', 'protected' => true, 'level_source' => PartnerMonth::SOURCE_OFFICE]);
+        config(['app.url' => 'https://premiumclub.pro-noo-biotics.com']);
+
+        $mails = $this->app->make(ProgrammeMails::class);
+        $mails->afterClosing(MonthClosing::query()->where('month', '2026-12')->sole());
+        $mails->kitSent($partner);
+        $mails->weeklyRanking(CarbonImmutable::parse('2027-01-02 08:00:00', 'Europe/Warsaw'));
+
+        $links = Mail::queued(TemplateMail::class)->mapWithKeys(static fn (TemplateMail $m): array => [$m->templateKey => $m->values['link'] ?? null])
+            ->only(['komplet_gabinetowy', 'miesiac_ochronny', 'poziom_na_miesiac', 'ranking_tygodniowy', 'zestawienie_prowizji'])->sortKeys()->all();
+        $site = 'https://premiumclub.pro-noo-biotics.com/panel';
+        self::assertSame([
+            'komplet_gabinetowy' => $site, 'miesiac_ochronny' => $site, 'poziom_na_miesiac' => $site,
+            'ranking_tygodniowy' => $site . '/ranking', 'zestawienie_prowizji' => $site . '/zamowienia?miesiac=2026-12',
+        ], $links);
+    }
+
     #[Test]
     public function weekly_ranking_goes_out_once_on_the_chosen_day(): void
     {
@@ -238,12 +263,12 @@ final class SettlementTest extends TestCase
     {
         $this->app->make(Settings::class)->set('emaile_programu', true);
         $partner = $this->closedDecember();
-        $task = new OfficeTask(['type' => OfficeTaskType::KompletGabinetowy, 'payload' => ['code' => 'HCDS1', 'miesiac' => '2027-01']]);
+        $task = new OfficeTask(['type' => OfficeTaskType::KompletGabinetowy, 'payload' => ['code' => 'PC_001', 'miesiac' => '2027-01']]);
         $task->subject()->associate($partner);
         $task->save();
 
         $this->login($partner);
-        $this->visit('GET', '/panel')->assertSee('Biuro HCDS przygotowuje dla Ciebie komplet gabinetowy');
+        $this->visit('GET', '/panel')->assertSee('Biuro PNB Premium Club przygotowuje dla Ciebie komplet gabinetowy');
         $this->loginOffice($this->makeOfficeUser());
         $this->office('POST', '/biuro/zadania/' . $task->id . '/wykonane', ['potwierdzenie' => '1', 'wroc' => '/biuro/zadania']);
         $this->visit('GET', '/panel')->assertSee('Komplet gabinetowy wysłany 02.01.2027.');
@@ -369,7 +394,7 @@ final class SettlementTest extends TestCase
         self::assertContains('office.cashback_rejected', $history->pluck('action')->all());
 
         $this->loginOffice($office);
-        $this->office('POST', '/biuro/partnerzy/' . $partner->id . '/usun', ['potwierdzenie' => 'HCDS1'])->assertRedirect('/biuro/partnerzy');
+        $this->office('POST', '/biuro/partnerzy/' . $partner->id . '/usun', ['potwierdzenie' => 'PC_001'])->assertRedirect('/biuro/partnerzy');
         $request->refresh();
         self::assertSame(['odrzucona', null, null], [$request->status, $request->partner_id, $request->office_note]);
         self::assertTrue($task->fresh()->isCancelled());

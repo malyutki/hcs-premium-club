@@ -45,14 +45,14 @@ final class OfficeContentTest extends TestCase
         $this->office('GET', '/biuro/szablony/kod_dziala')->assertOk()
             ->assertSee('{imie}')->assertSee('{kod}')->assertSee('{link}')->assertSee('{powod}')->assertSee('{identyfikator}')
             ->assertSee('Twój kod dla pacjentów ANNA5 działa')
-            ->assertSee('Twój identyfikator Partnera: HCDS27.');
+            ->assertSee('Twój identyfikator Partnera: PC_027.');
         $this->office('GET', '/biuro/szablony/nieznany')->assertNotFound();
     }
 
     public function test_template_preview_does_not_save_and_save_and_reset_are_logged(): void
     {
         $this->office('POST', '/biuro/szablony/popraw_kod', ['temat' => 'Nowy temat {kod}', 'tresc' => 'Cześć {imie}, powód: {powod}', 'akcja' => 'podglad'])
-            ->assertOk()->assertSee('Nowy temat ANNA5')->assertSee('Cześć Anna Nowak, powód: Prosimy o link do profilu zawodowego.')
+            ->assertOk()->assertSee('Nowy temat ANNA5')->assertSee('Cześć Anna Nowak, powód: Prosimy o link do profilu.')
             ->assertSee('Zmiany nie są jeszcze zapisane.');
         self::assertSame(0, EmailTemplate::query()->count());
 
@@ -71,7 +71,7 @@ final class OfficeContentTest extends TestCase
 
     public function test_settings_are_saved_validated_and_logged(): void
     {
-        $this->office('GET', '/biuro/ustawienia')->assertOk()->assertSee('HCDS')->assertSee('Ostatnia aktualizacja: nigdy.');
+        $this->office('GET', '/biuro/ustawienia')->assertOk()->assertSee('PC_')->assertSee('Ostatnia aktualizacja: nigdy.');
 
         $this->office('POST', '/biuro/ustawienia', $this->settings(['code_min' => 10, 'code_max' => 5, 'code_pattern' => '[A-Z', 'identifier_prefix' => 'hc ds', 'biuro_email' => 'zly']))
             ->assertSessionHasErrors(['code_max', 'code_pattern', 'identifier_prefix', 'biuro_email'], null, 'ustawienia');
@@ -88,7 +88,7 @@ final class OfficeContentTest extends TestCase
 
         $settings = app(Settings::class);
         self::assertSame('PNB', $settings->get('identifier_prefix'));
-        self::assertSame(['HCDS'], $settings->get('identifier_past_prefixes'));
+        self::assertSame(['PC_'], $settings->get('identifier_past_prefixes'));
         self::assertSame(5, $settings->get('code_min'));
         self::assertSame(12, $settings->get('code_max'));
         self::assertSame('4 z 01.12.2026', $settings->get('regulamin_version'));
@@ -97,7 +97,7 @@ final class OfficeContentTest extends TestCase
         self::assertNotNull($settings->get('shop_codes_updated_at'));
 
         $entry = AuditLogEntry::query()->where('action', 'office.settings_saved')->sole();
-        self::assertSame(['przed' => 'HCDS', 'po' => 'PNB'], $entry->changes['identifier_prefix']);
+        self::assertSame(['przed' => 'PC_', 'po' => 'PNB'], $entry->changes['identifier_prefix']);
         self::assertSame(['przed' => 0, 'po' => 2], $entry->changes['shop_codes']);
 
         $this->office('GET', '/biuro/ustawienia')->assertSee('Kodów na liście: 2.')->assertDontSee('Ostatnia aktualizacja: nigdy.');
@@ -178,7 +178,7 @@ final class OfficeContentTest extends TestCase
     private function settings(array $overrides = []): array
     {
         return array_merge([
-            'identifier_prefix' => 'HCDS',
+            'identifier_prefix' => 'PC_',
             'identifier_past_prefixes' => '',
             'code_min' => 4,
             'code_max' => 16,

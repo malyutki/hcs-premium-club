@@ -34,14 +34,14 @@ final class OfficeListsAndExportsTest extends TestCase
     // T25: UTM zapisane przy koncie są widoczne w Biurze.
     public function test_partners_list_shows_identifier_code_status_level_date_and_utm_with_status_filter(): void
     {
-        $anna = $this->makePartner(['imie_nazwisko' => 'Anna Nowak', 'profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'HCDS1', 'identifier_number' => 1,
+        $anna = $this->makePartner(['imie_nazwisko' => 'Anna Nowak', 'profile_status' => ProfileStatus::Zatwierdzony, 'identifier' => 'PC_001', 'identifier_number' => 1,
             'utm_source' => 'facebook', 'utm_medium' => 'cpc', 'utm_campaign' => 'jesien', 'utm_content' => 'wideo']);
         $this->giveCode($anna, 'ANNA5');
         $this->makePartner(['imie_nazwisko' => 'Ewa Kowalska']);
         $this->makePartner(['imie_nazwisko' => 'Ola Wykluczona', 'excluded' => true]);
 
         $this->office('GET', '/biuro/partnerzy')->assertOk()
-            ->assertSee('Anna Nowak')->assertSee('HCDS1')->assertSee('ANNA5')->assertSee('Zatwierdzony')
+            ->assertSee('Anna Nowak')->assertSee('PC_001')->assertSee('ANNA5')->assertSee('Zatwierdzony')
             ->assertSee('Registered Partner')->assertSee('facebook / cpc / jesien / wideo')->assertSee('Ewa Kowalska')
             ->assertSee(now()->timezone('Europe/Warsaw')->format('d.m.Y'));
 
