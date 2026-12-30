@@ -1,13 +1,13 @@
 @php
     $ext = 'target="_blank" rel="noopener"';
-    $utm = 'utm_source=hcds&utm_medium=stopka&utm_campaign=pkvertex';
+    $utm = 'utm_source=premiumclub&utm_medium=stopka&utm_campaign=pkvertex';
 @endphp
 <footer id="stopka" class="hc-footer">
     <div class="hc-container">
-        <a class="hc-mark on-dark" href="/">HCDS<small>Holistic Clinical Dietetics Society</small></a>
+        <a class="hc-mark on-dark" href="/">PNB Premium Club<small>Program partnerski <span class="nb">PRO-NOO-BIOTICS</span></small></a>
         <div class="hc-footer-cols">
             <div>
-                <p class="hc-footer-h">HCDS</p>
+                <p class="hc-footer-h">PNB Premium Club</p>
                 <ul>
                     <li><a href="/#program">Program</a></li>
                     <li><a href="/#warunki">Warunki współpracy</a></li>
@@ -51,5 +51,5 @@
         </div>
         <p class="hc-footer-legal">© 2026 <span class="nb">PRO-NOO-BIOTICS</span> Sp. z o.o.</p>
     </div>
-    <p class="hc-footer-giant" aria-hidden="true"><span style="--i:0">H</span><span style="--i:1">C</span><span style="--i:2">D</span><span style="--i:3">S</span></p>
+    <p class="hc-footer-giant" aria-hidden="true"><span style="--i:0">PNB</span> <span style="--i:1">Premium Club</span></p>
 </footer>

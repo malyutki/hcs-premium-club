@@ -1,4 +1,4 @@
-# Narzędzia, ciasteczka i pamięć przeglądarki na hcds.pl
+# Narzędzia, ciasteczka i pamięć przeglądarki na premiumclub.pro-noo-biotics.com
 
 Lista dla Piotra do tekstu informacji o cookies i Polityki prywatności (plik 03, wiersz „Informacja o cookies i baner zgody”). Stan z 17.11.2026, sprawdzony w kodzie: strona (landing, `/rejestracja`, `/regulamin`), Panel Partnera (`/panel`) i Panel Biura HCDS (`/biuro`). Przy każdej pozycji jest plik, w którym to widać.
 

@@ -1,7 +1,7 @@
 @php
     $steps = [
-        ['Zakładasz konto', 'Podajesz dane i link do profilu zawodowego. Od razu masz status Registered Partner i dostęp do Panelu Partnera: Biblioteki Wiedzy i Przypadków, Piątkowej Kliniki PNB i nagrań archiwalnych.'],
-        ['Ustalasz swój kod', 'W Panelu wpisujesz kod, który chcesz dawać pacjentom. Biuro HCDS sprawdza profil i uruchamia kod tak szybko, jak to możliwe. Z kodem pacjent płaci mniej, a jego zamówienie zapisuje się na Twoim koncie. Ty odbierasz prowizję za wdrożenie skutecznej suplementacji w dietoterapii.'],
+        ['Zakładasz konto', 'Podajesz dane i link do swojego profilu. Od razu masz status Registered Partner i dostęp do Panelu Partnera: Biblioteki Wiedzy i Przypadków, Piątkowej Kliniki PNB i nagrań archiwalnych.'],
+        ['Ustalasz swój kod', 'W Panelu wpisujesz kod, który chcesz dawać pacjentom. Biuro PNB Premium Club sprawdza profil i uruchamia kod tak szybko, jak to możliwe. Z kodem pacjent płaci mniej, a jego zamówienie zapisuje się na Twoim koncie. Ty odbierasz prowizję za wdrożenie skutecznej suplementacji w dietoterapii.'],
         ['Pracujesz po swojemu', 'Układasz plan dla pacjenta tak jak zawsze. Punkty, poziom, prowizję i miejsce w rankingu widzisz w Panelu Partnera.'],
     ];
 @endphp

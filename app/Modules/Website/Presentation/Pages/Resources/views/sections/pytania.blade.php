@@ -15,7 +15,7 @@
                             <summary>{{ $pytanie }}@icon('chevron-down')</summary>
                             @if ($index === 3)
                                 <div class="hc-faq-media">
-                                    <p>{!! str_replace('ppbhc.com', '<a href="https://ppbhc.com/?utm_source=hcds&amp;utm_medium=faq&amp;utm_campaign=pkvertex" target="_blank" rel="noopener">ppbhc.com</a>', e($odpowiedz)) !!}</p>
+                                    <p>{!! str_replace('ppbhc.com', '<a href="https://ppbhc.com/?utm_source=premiumclub&amp;utm_medium=faq&amp;utm_campaign=pkvertex" target="_blank" rel="noopener">ppbhc.com</a>', e($odpowiedz)) !!}</p>
                                     @include('website::partials.picture', ['name' => 'hcds-h11-rozdzial-w-ksiazce', 'widths' => [280, 560], 'sizes' => '(max-width: 640px) 100vw, 240px', 'alt' => 'Rozdział autorstwa dr. Piotra Kaczki w podręczniku akademickim', 'w' => 560, 'h' => 315])
                                 </div>
                             @else

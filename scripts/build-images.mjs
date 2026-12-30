@@ -44,6 +44,7 @@ for (const image of images) {
     }
 }
 
-for (const [size, file] of [[32, 'favicon-32.png'], [180, 'apple-touch-icon.png'], [512, 'favicon-512.png']]) {
+// apple-touch-icon.png ma znak programu i powstaje z scripts/apple-touch-icon.html (zrzut 180 x 180).
+for (const [size, file] of [[32, 'favicon-32.png'], [512, 'favicon-512.png']]) {
     await sharp('public/favicon.svg', { density: 384 }).resize(size, size).png().toFile(`public/${file}`);
 }

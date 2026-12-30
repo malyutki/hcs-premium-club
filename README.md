@@ -1,4 +1,4 @@
-# HCDS - landing hcds.pl
+# PNB Premium Club (dawniej HCDS) - premiumclub.pro-noo-biotics.com
 
 Laravel 13 i Blade, ten sam układ modułów, budowanie i obraz FrankenPHP co ppbhc.com. Własny arkusz stylów, bez bazy danych.
 

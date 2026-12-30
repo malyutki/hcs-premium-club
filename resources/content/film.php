@@ -12,5 +12,5 @@ return [
     'pionowy' => true,
     'alt' => 'Film: dr Piotr Kaczka mówi do dietetyków',
     // Podpis jest potrzebny, bo w nagraniu pada wcześniejsza nazwa programu. Zmieniasz go tylko tutaj.
-    'podpis' => 'W nagraniu pada wcześniejsza nazwa programu. Dziś to HCDS.',
+    'podpis' => 'W nagraniu pada wcześniejsza nazwa programu. Dziś to PNB Premium Club.',
 ];

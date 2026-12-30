@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Kontrola z wytycznych, sekcja 20, punkty 1-5, na zbudowanej stronie, uzupełniona o poprawki z 13.11.2026 (plik 01, Z12)
-// z 26.11.2026 (plik 06, rozdział „Kontrola”) i z maila z 01.12.2026 (plik 07, zmiany warunków handlowych).
-// Użycie: node scripts/check-hcds.mjs [adres] [plik wytycznych] [plik poprawek] [plik poprawek 06] [plik zmian 07]
+// z 26.11.2026 (plik 06, rozdział „Kontrola”), z maila z 01.12.2026 (plik 07, zmiany warunków handlowych)
+// i ze zmiany nazwy z 29.12.2026 (paczka Z18-Z34, rozdział „Kontrola”).
+// Użycie: node scripts/check-hcds.mjs [adres] [plik wytycznych] [plik poprawek] [plik poprawek 06] [plik zmian 07] [plik zmiany nazwy 08]
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8123';
@@ -9,6 +10,7 @@ const guide = process.argv[3] ?? 'docs/sources/LANDING_HCDS/HCDS_wytyczne_Claude
 const changes = process.argv[4] ?? 'docs/sources/HCDS_POPRAWKI_2026-11-13/PACZKA_DLA_MAURYCEGO_HCDS_FINAL/01_ZMIANY_NA_STRONIE.md';
 const changes06 = process.argv[5] ?? 'docs/sources/HCDS_POPRAWKI_2026-11-26/PACZKA_DLA_MAURYCEGO_HCDS_Z13-Z17_FINAL/06_ZMIANY_NA_STRONIE_Z13-Z17.md';
 const changes07 = process.argv[6] ?? 'docs/sources/HCDS_KODY_2026-12-01/07_ZMIANY_NA_STRONIE_2026-12-01.md';
+const changes08 = process.argv[7] ?? 'docs/sources/PNB_PREMIUM_CLUB_2026-12-29/PACZKA_DLA_MAURYCEGO_PNB_PREMIUM_CLUB_Z18-Z34_FINAL/07_ZMIANA_NAZWY_Z18-Z34.md';
 const pages = ['/', '/rejestracja', '/regulamin'];
 const results = [];
 const report = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -21,6 +23,16 @@ const visible = (html) => html
     .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const attrs = (html) => [...html.matchAll(/\s(?:alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[1]).join('\n');
 const norm = (text) => text.replace(/\s+/g, ' ').trim();
+// Zmiana nazwy (Z18-Z34, 29.12.2026): wcześniejsze wytyczne mają starą nazwę i teksty sprzed zmiany, więc przed porównaniem
+// dostają nowe. Akademia HCDS i cytaty zostają. Teksty MA BYĆ z paczki są sprawdzane osobno, znak w znak.
+const renamed = (text) => (text.startsWith('„') ? text : text
+    .replace(/HCDS · Holistic Clinical Dietetics Society/g, 'PNB Premium Club · program partnerski PRO-NOO-BIOTICS')
+    .replace(/^Holistic Clinical Dietetics Society$/, 'Program partnerski PRO-NOO-BIOTICS')
+    .replace('Podajesz dane i link do profilu zawodowego.', 'Podajesz dane i link do swojego profilu.')
+    .replace('Po weryfikacji profilu przez biuro HCDS.', 'Po ocenie profilu przez Biuro PNB Premium Club.')
+    .replace(/^Link do profilu zawodowego$/, 'Link do profilu')
+    .replace(/\bbiuro HCDS\b/g, 'Biuro HCDS')
+    .replace(/(?<!Akademi[aię] )\bHCDS\b(?!_)/g, 'PNB Premium Club'));
 
 const html = Object.fromEntries(await Promise.all(pages.map(async (p) => [p, await fetchText(p)])));
 const all = pages.map((p) => `${visible(html[p])}\n${attrs(html[p])}`).join('\n');
@@ -33,6 +45,92 @@ const banned = [/[—–]/, /\bHCS\b/, /Holistic Clinical Society/, /klient/i, /
     /Trzy rzeczy w jednym miejscu/, /Ktoś, kogo możesz zapytać/, /Mniej papieru, więcej porządku/, /Doszkolenie online/, /wiedzę domykasz online/, /wchodzisz do Premium/, /superwizj/,
     /Gabinet, który zarabia/, /Kobieta 35\+ w gabinecie/, /Od wywiadu do decyzji/, /sztuczna inteligencja/i, /ChatGPT/, /Claude/, /Gemini/];
 for (const pattern of banned) report(`zakazane ${pattern}`, !pattern.test(all), all.match(pattern)?.[0] ?? '');
+// Paczka Z18-Z34, kontrola: zakazane ciągi w tekście, atrybutach i sekcji head (regulamin poza kontrolą nazwy, Z34).
+const loginPages = { '/panel': await fetchText('/panel'), '/biuro': await fetchText('/biuro') };
+const scopeOf = (h) => `${h.match(/<title>[^<]*<\/title>/)?.[0] ?? ''}\n${visible(h)}\n${attrs(h)}\n${[...h.matchAll(/\s(?:placeholder|href)="([^"]*)"/g)].map((m) => m[1]).join('\n')}\n${[...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n')}`;
+const renamedPages = { '/': html['/'], '/rejestracja': html['/rejestracja'], ...loginPages };
+const oldWords = [/Society/, /Certyfikat HCDS/, /biuro HCDS/i, /Panel Partnera HCDS/, /Narzędzia AI HCDS/, /profilu zawodowego/, /weryfikacji profilu/, /Dziś to HCDS/, /hcds\.pl/, /utm_source=hcds/, /HCDS[0-9]+/];
+const oldHits = Object.entries(renamedPages).flatMap(([p, h]) => oldWords.filter((w) => w.test(scopeOf(h))).map((w) => `${p} ${w}`));
+report('zakazane ciągi ze zmiany nazwy', oldHits.length === 0, oldHits.join(', '));
+report('hcds.pl nie ma w kodzie wynikowym', !Object.values({ ...html, ...loginPages }).some((h) => h.includes('hcds.pl')));
+const allowedOld = ['Akademia HCDS', 'Program HCDS łączy moją pasję', 'HCDS to dla mnie coś więcej niż program partnerski'];
+const oldName = Object.entries(renamedPages).flatMap(([p, h]) => (p === '/' ? allowedOld : allowedOld.slice(0, 1))
+    .reduce((text, ok) => text.replaceAll(ok, ''), scopeOf(h)).split('\n').filter((line) => /\bHCDS\b/.test(line)).map((line) => `${p}: ${norm(line)}`));
+report('nazwa HCDS tylko w Akademii i dwóch opiniach', oldName.length === 0, [...new Set(oldName)].join(' | '));
+const certificates = Object.entries(renamedPages).map(([p, h]) => [p, (scopeOf(h).match(/certyfikat/gi) ?? []).length]).filter(([p, n]) => n !== (p === '/' ? 1 : 0));
+const sectionOf = (id) => (html['/'].split(`<section id="${id}"`)[1] ?? '').split('</section>')[0];
+report('certyfikat tylko w „Znasz to?”', certificates.length === 0 && sectionOf('znasz-to').includes('<h3 class="hc-h3">Kolejny certyfikat, ten sam poniedziałek</h3>'), certificates.map(([p, n]) => `${p} ${n}`).join(', '));
+const occurrences = (text) => page.split(text).length - 1;
+[['Program partnerski PRO-NOO-BIOTICS', 2], ['· program partnerski PRO-NOO-BIOTICS ·', 1], ['Prowadzą: dr Piotr Kaczka i Marta Ciapczyńska.', 1], ['Dziś to PNB Premium Club.', 1], ['Narzędzia AI PNB Premium Club', 1]]
+    .forEach(([text, expected]) => report(`liczba: ${text}`, occurrences(text) === expected, `${occurrences(text)}/${expected}`));
+report('Narzędzia AI PNB Premium Club w Akademii', norm(visible(sectionOf('akademia'))).includes('Narzędzia AI PNB Premium Club'));
+report('ocena profilu w pytaniach i FAQPage', html['/'].split('Po ocenie profilu przez Biuro PNB Premium Club.').length - 1 === 2);
+report('Link do profilu w formularzach', ['/', '/rejestracja'].every((p) => html[p].includes('>Link do profilu</label>')));
+report('zdanie nad regulaminem', norm(visible(html['/regulamin'])).includes('Program działa teraz pod nazwą PNB Premium Club (wcześniej HCDS).'));
+const titles = { '/': 'PNB Premium Club - program dla dietetyków i specjalistów zdrowia | dr Piotr Kaczka', '/rejestracja': 'Załóż konto w PNB Premium Club', '/panel': 'Zaloguj się - Panel Partnera PNB Premium Club', '/biuro': 'Zaloguj się - Biuro PNB Premium Club' };
+const badTitles = Object.entries(titles).filter(([p, title]) => !renamedPages[p].includes(`<title>${title}</title>`)).map(([p]) => p);
+report('tytuły stron', badTitles.length === 0, badTitles.join(', '));
+const site = 'https://premiumclub.pro-noo-biotics.com';
+const badUrls = pages.filter((p) => { const url = `${site}${p}`.replace(/\/$/, ''); return !html[p].includes(`rel="canonical" href="${url}"`) || !html[p].includes(`property="og:url" content="${url}"`); });
+report('canonical i og:url pod nowym adresem', badUrls.length === 0, badUrls.join(', '));
+// Nazwa w konkretnych elementach, na każdej stronie osobno: tekst z innego miejsca albo z <title> nie wystarcza.
+const inner = (h, from, open, close) => { const part = (h.split(from)[1] ?? '').match(new RegExp(`${open}([\\s\\S]*?)${close}`)); return part ? norm(visible(part[1])) : '(brak)'; };
+const brand = 'PNB Premium Club'; const mark = `${brand}Program partnerski PRO-NOO-BIOTICS`;
+const elements = [
+    ...pages.flatMap((p) => [
+        [`${p} znak w nagłówku`, inner(html[p], 'id="naglowek"', '<a class="hc-mark"[^>]*>', '</a>'), mark],
+        [`${p} znak w stopce`, inner(html[p], 'id="stopka"', '<a class="hc-mark on-dark"[^>]*>', '</a>'), mark],
+        [`${p} pierwsza kolumna stopki`, inner(html[p], 'id="stopka"', '<p class="hc-footer-h">', '</p>'), brand],
+        [`${p} duży napis`, inner(html[p], 'id="stopka"', '<p class="hc-footer-giant" aria-hidden="true">', '</p>'), brand],
+        [`${p} Akademia HCDS w stopce`, inner(html[p], 'id="stopka"', '<a href="/#akademia">', '</a>'), 'Akademia HCDS'],
+        [`${p} og:site_name`, html[p].match(/property="og:site_name" content="([^"]*)"/)?.[1], brand],
+        [`${p} og:image`, html[p].match(/property="og:image" content="([^"]*)"/)?.[1], `${site}/img/hcds-og.jpg`],
+    ]),
+    ['/ og:title', html['/'].match(/property="og:title" content="([^"]*)"/)?.[1], titles['/']],
+    ['/ hero eyebrow', inner(html['/'], 'id="hero"', '<p class="hc-eyebrow[^"]*"[^>]*>', '</p>'), `${brand} · program partnerski PRO-NOO-BIOTICS · dla dietetyków i specjalistów zdrowia`],
+    ['/ hero lead', inner(html['/'], 'id="hero"', '<p class="hc-lead[^"]*"[^>]*>', '</p>'), `${brand} to program dr. Piotra Kaczki. Dostajesz:`],
+    ['/ dla kogo', inner(html['/'], 'id="dla-kogo"', '<h3 class="hc-h3">', '</h3>'), `${brand} jest dla Ciebie, jeśli`],
+    ['/ karta Akademii', inner(html['/'], 'id="akademia"', '<p class="hc-eyebrow">', '</p>'), 'Akademia HCDS'],
+    ['/ prowadzący pod tytułem Akademii', inner(html['/'], 'id="akademia"', 'z pacjentką jutro\\.</h3>\\s*<p class="hc-small">', '</p>'), 'Prowadzą: dr Piotr Kaczka i Marta Ciapczyńska.'],
+    ['/ nagłówek formularza', inner(html['/'], 'hc-signup-card', '<h3 class="hc-h3">', '</h3>'), 'Załóż konto w PNB Premium Club'],
+    ['/rejestracja nagłówek formularza', inner(html['/rejestracja'], 'hc-signup-card', '<h2 class="hc-h3">', '</h2>'), 'Załóż konto w PNB Premium Club'],
+    ['/regulamin zdanie nad tytułem', inner(html['/regulamin'], '<main', '<p class="hc-small[^"]*">', '</p>\\s*<h1'), 'Program działa teraz pod nazwą PNB Premium Club (wcześniej HCDS). Poniższy regulamin obowiązuje do czasu publikacji wersji z nową nazwą.'],
+    ['/panel znak', inner(loginPages['/panel'], '<header', '<a class="hc-mark"[^>]*>', '</a>'), `${brand}Panel Partnera`],
+    ['/biuro znak', inner(loginPages['/biuro'], '<header', '<a class="hc-mark"[^>]*>', '</a>'), `${brand}Biuro PNB Premium Club`],
+];
+const wrongElements = elements.filter(([, actual, expected]) => actual !== expected).map(([name, actual]) => `${name}: ${actual}`);
+report(`nazwa w elementach (${elements.length})`, wrongElements.length === 0, wrongElements.join(' | '));
+const oldCount = { '/': 4, '/rejestracja': 1, '/panel': 0, '/biuro': 0 };
+const badCount = Object.entries(oldCount).map(([p, n]) => [p, (visible(renamedPages[p]).match(/HCDS/g) ?? []).length, n]).filter(([, actual, n]) => actual !== n);
+report('liczba wystąpień HCDS: karta Akademii, stopka, dwie opinie', badCount.length === 0, badCount.map(([p, actual, n]) => `${p} ${actual}/${n}`).join(', '));
+const ld = [...html['/'].matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+report('Organization.url pod nowym adresem', ld.find((n) => n['@type'] === 'Organization')?.url === site, ld.find((n) => n['@type'] === 'Organization')?.url);
+const questions = [...html['/'].split('id="pytania"')[1].split('</section>')[0].matchAll(/<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [m[1], m[2]].map((part) => norm(visible(part))));
+const answers = ld.find((n) => n['@type'] === 'FAQPage')?.mainEntity ?? [];
+const badFaq = questions.filter(([q, a], i) => norm(answers[i]?.name ?? '') !== q || norm(answers[i]?.acceptedAnswer.text ?? '') !== a).map(([q]) => q);
+if (questions.length !== answers.length) badFaq.push(`${questions.length} pytań, ${answers.length} w FAQPage`);
+report('FAQPage zgodne z pytaniami na stronie', badFaq.length === 0, badFaq.join(' | '));
+const listLength = (section, title) => (html['/'].split(`id="${section}"`)[1].split(title)[1].split('<ul class="hc-dots">')[1].split('</ul>')[0].match(/<li>/g) ?? []).length;
+report('4 punkty w „Zawsze masz kogo zapytać”', listLength('program', 'Zawsze masz kogo zapytać') === 4);
+report('3 punkty w Active Specialist', listLength('warunki', 'Active Specialist') === 3);
+// Teksty MA BYĆ Z21-Z31 i zdanie z Z34 znak w znak, bez sekcji head. Elementy, tytuły i adresy sprawdzają punkty wyżej.
+if (existsSync(changes08)) {
+    const body = Object.fromEntries(Object.entries({ ...html, ...loginPages }).map(([p, h]) => [p, norm(visible(h.replace(/<head>[\s\S]*?<\/head>/, '')))]));
+    // Strona, na której blok ma być: rejestracja (Z29) w dwóch miejscach, ekrany logowania (Z31) i regulamin (Z34) osobno.
+    const pagesFor = (heading) => (/Z29/.test(heading) ? ['/', '/rejestracja'] : /Z31a/.test(heading) ? ['/panel'] : /Z31b/.test(heading) ? ['/biuro'] : /Z34/.test(heading) ? ['/regulamin'] : ['/']);
+    const texts = []; let block = null; let expected = false; let section = '';
+    readFileSync(changes08, 'utf8').split('\n').forEach((line) => {
+        if (line.startsWith('```')) { if (block !== null && expected && /^#+ Z(2[1-9]|3[014])/.test(section)) texts.push(...block.map((text) => [text, pagesFor(section)])); block = block === null ? [] : null; if (block === null) expected = false; return; }
+        if (block !== null) { if (line.trim()) block.push(norm(line)); return; }
+        if (/^#+ Z\d/.test(line)) section = line;
+        if (/^MA BYĆ|dodaj jedną linię/.test(line)) expected = true;
+        if (/^JEST|^Usuń/.test(line)) expected = false;
+    });
+    const absent = texts.flatMap(([text, where]) => where.filter((p) => !body[p].includes(text)).map((p) => `${p}: ${text}`));
+    report(`teksty ze zmiany nazwy 1:1 (${texts.length})`, texts.length > 20 && absent.length === 0, absent.join(' | '));
+} else {
+    report('plik zmiany nazwy', false, `brak pliku ${changes08}`);
+}
 report('adres /klub tylko w przekierowaniu', !Object.values(html).some((h) => /href="\/klub/.test(h)));
 // Z1j: słowo klub w kodzie strony tylko w regule przekierowania.
 const sources = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
@@ -76,7 +174,7 @@ report('wymagane ciągi', missing.length === 0, missing.join(' | '));
 const requiredChanges = ['Panel Partnera', 'Warsztaty stacjonarne', 'Ustalasz swój kod', 'poza tą pulą miejsc',
     // Plik 06, kontrola, punkt 2.
     'Nie musisz wiedzieć wszystkiego. Wystarczy, że wiesz, kogo zapytać.', 'Zawsze masz kogo zapytać', 'Narzędzia AI oparte na naszej wiedzy', 'Pytasz o przypadek. Odpowiada nasze doświadczenie.',
-    'Pacjent wychodzi z planem. Ty kończysz dzień ze spokojną głową.', 'Teraz zamykamy tę wiedzę w narzędziach AI', 'Narzędzia AI HCDS', 'Nasze doświadczenie. Na jedno kliknięcie.',
+    'Pacjent wychodzi z planem. Ty kończysz dzień ze spokojną głową.', 'Teraz zamykamy tę wiedzę w narzędziach AI', 'Narzędzia AI PNB Premium Club', 'Nasze doświadczenie. Na jedno kliknięcie.',
     'Tego nie zrobi za Ciebie żadne narzędzie.', 'Czy narzędzia AI mają mnie zastąpić?', 'Narzędzia do pracy z pacjentem'];
 const missingChanges = requiredChanges.filter((text) => !page.includes(text));
 report('wymagane ciągi z poprawek', missingChanges.length === 0, missingChanges.join(' | '));
@@ -139,6 +237,9 @@ parsed06.old.forEach((line) => superseded.add(line));
 parsed06.fresh.filter((line) => !old07.has(cleanLine(line))).forEach((line) => replacements.push(line));
 parsed07.old.forEach((line) => superseded.add(line));
 parsed07.fresh.forEach((line) => replacements.push(line));
+// Z22c i Z25 (29.12.2026): certyfikat znika z programu.
+const removed08 = ['Certyfikat HCDS do gabinetu (od poziomu Active Specialist).', 'Certyfikat HCDS do gabinetu'];
+removed08.forEach((line) => superseded.add(line));
 
 if (existsSync(guide)) {
     const lines = readFileSync(guide, 'utf8').split('\n');
@@ -152,11 +253,11 @@ if (existsSync(guide)) {
     });
     const rows = lines.slice(start, end).filter((l) => l.startsWith('| ') && !l.startsWith('|---'));
     const cells = rows.flatMap((r) => r.slice(1, -1).split('|').map((c) => c.trim())).filter((c) => c && !/^(#|Etykieta|Tytuł|Tekst|Liczba|Źródło|Ikona|Co|Kwota|Wartość|Link|Plik|Okładka|Podpis|Numer|Typ|Sytuacja|Uwagi|Wymagane|tak|nie)\b/.test(c));
-    const clean = (s) => norm(s.replace(/^(- |\d\. )/, '').replace(/\*\*/g, '').replace(/^(Nadtytuł|Znaczek): /, ''));
+    const clean = (s) => renamed(norm(s.replace(/^(- |\d\. )/, '').replace(/\*\*/g, '').replace(/^(Nadtytuł|Znaczek): /, '')));
     const landing = norm(visible(html['/']) + ' ' + visible(html['/rejestracja']));
     const script = readFileSync('resources/js/app.js', 'utf8');
     const old = new Set([...superseded].map(clean));
-    const fresh = replacements.map((l) => clean(l.replace(/^\[(.+)\]$/, '$1'))).filter((t) => t && !t.startsWith('okładka filmu'));
+    const fresh = replacements.map((l) => clean(l.replace(/^\[(.+)\]$/, '$1'))).filter((t) => t && !t.startsWith('okładka filmu') && !removed08.some((line) => t === clean(line)));
     const notApplied = fresh.filter((t) => !landing.includes(t) && !script.includes(t));
     report(`teksty z poprawek 1:1 (${fresh.length})`, notApplied.length === 0, notApplied.join(' | '));
     const lost = [...blocks.map(clean), ...cells.filter((c) => !c.includes('`') && !c.startsWith('http') && !c.startsWith('/') && c.length > 12).map(clean)]
@@ -165,7 +266,7 @@ if (existsSync(guide)) {
     const ticks = lines.slice(start, end).flatMap((l) => [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]))
         .filter((t) => /^[\p{Lu}\p{Ll}+]/u.test(t) && /[\s\p{L}]{3}/u.test(t) && !/[=_]|^(h\d|hc-|hcds|http|tel:|mailto|button|text|email|password|select|url|tel|details|summary|aria|role|name|type|for|id|sr-only|https|POST|HCDS_|KROK|Esc|position|env|bottom|top|IntersectionObserver|localStorage|scroll-snap|disabled|circle-alert|.+\.mp4|autocomplete)/.test(t));
     const technical = /^(object-|linear-gradient|rgba|width$|height$|alt$|prefers-|clipboard-list|wallet|shopping-bag|scale|message-circle|graduation-cap|file-text|monitor|W przygotowaniu\.$|Akademia HCDS · kurs · w przygotowaniu|ASSETY|FAQPage)/;
-    const lostTicks = [...new Set(ticks)].filter((t) => !technical.test(t) && !old.has(clean(t)) && !landing.includes(norm(t)) && !script.includes(t));
+    const lostTicks = [...new Set(ticks)].filter((t) => !technical.test(t) && !old.has(clean(t)) && !landing.includes(renamed(norm(t))) && !script.includes(t));
     report(`etykiety z wytycznych 1:1 (${new Set(ticks).size})`, lostTicks.length === 0, lostTicks.join(' | '));
     // Etykiety techniczne z tabel opisu oraz zdanie, które wytyczne każą zastąpić znaczkiem.
     const notCopy = ['Nurivo Diet: zaawansowane narzędzie do wspierania decyzji dietetyka i zarządzania danymi klinicznymi. W przygotowaniu.', 'Przyciemnienie', 'Karta z cytatem', 'Pasek dowodów', 'Opis (mały tekst)', 'puste pole wymagane', 'błędny e-mail', 'za krótkie hasło', 'niezaznaczona zgoda wymagana', 'sukces: nagłówek', 'sukces: tekst', 'kadr z nagrania'];
@@ -209,8 +310,8 @@ const anchors = ['naglowek', 'hero', 'znasz-to', 'program', 'przewodnik', 'jak-z
 const noAnchor = anchors.filter((id) => !html['/'].includes(`id="${id}"`));
 report('kotwice', noAnchor.length === 0, noAnchor.join(', '));
 const hrefs = [...new Set(Object.values(html).flatMap((h) => [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'))))];
-const partner = hrefs.filter((h) => /ppbhc\.com|nurivo\.pl|pro-noo-biotics\.com/.test(h) && !h.startsWith('mailto:'));
-const noUtm = partner.filter((h) => !h.includes('utm_source=hcds') || !h.includes('utm_campaign=pkvertex'));
+const partner = hrefs.filter((h) => /ppbhc\.com|nurivo\.pl|pro-noo-biotics\.com/.test(h) && !h.startsWith('mailto:') && !h.startsWith(site));
+const noUtm = partner.filter((h) => !h.includes('utm_source=premiumclub') || !h.includes('utm_campaign=pkvertex'));
 report(`UTM (${partner.length} linków)`, noUtm.length === 0, noUtm.join(', '));
 const internal = hrefs.filter((h) => h.startsWith('/') && !h.startsWith('//') && !/\.(css|js|svg|png|woff2|jpg)$/.test(h) && !h.startsWith('/build')).map((h) => h.split('#')[0] || '/');
 const broken = [];

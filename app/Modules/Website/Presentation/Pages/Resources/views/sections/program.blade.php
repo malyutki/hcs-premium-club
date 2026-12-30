@@ -17,8 +17,8 @@
         <div class="hc-head hc-program-head" data-reveal>
             <h2 class="hc-h2">Nie musisz wiedzieć wszystkiego. Wystarczy, że wiesz, kogo zapytać.</h2>
             <p class="hc-lead">Trudny przypadek, wyniki, które nie składają się w całość, pacjentka na kilku lekach. Każdy z nas siedział kiedyś nad takim pacjentem i nie wiedział, od czego zacząć. Ty nie musisz latami dochodzić do odpowiedzi w pojedynkę i uczyć się na własnych błędach.</p>
-            <p class="hc-lead">W HCDS masz pod ręką wiedzę z tysięcy przeanalizowanych przypadków, z lat pracy z pacjentami w gabinecie i z konsultacji, których dr Piotr Kaczka udziela dietetykom (tylko w dwóch ostatnich latach było ich {{ $konsultacje }}). Dostajesz ją od ludzi, ze sprawdzonych materiałów i z narzędzi AI opartych wyłącznie na naszym doświadczeniu: od analizy przypadku, przez plan żywieniowy, po suplementację. Znika niepokój, że czegoś nie wiesz. Zostaje decyzja, którą podejmujesz Ty.</p>
-            <p class="hc-program-note">HCDS to współpraca merytoryczna i współpraca przy suplementach diety. Każdą z tych części możesz brać w swoim tempie.</p>
+            <p class="hc-lead">W PNB Premium Club masz pod ręką wiedzę z tysięcy przeanalizowanych przypadków, z lat pracy z pacjentami w gabinecie i z konsultacji, których dr Piotr Kaczka udziela dietetykom (tylko w dwóch ostatnich latach było ich {{ $konsultacje }}). Dostajesz ją od ludzi, ze sprawdzonych materiałów i z narzędzi AI opartych wyłącznie na naszym doświadczeniu: od analizy przypadku, przez plan żywieniowy, po suplementację. Znika niepokój, że czegoś nie wiesz. Zostaje decyzja, którą podejmujesz Ty.</p>
+            <p class="hc-program-note">PNB Premium Club to współpraca merytoryczna i współpraca przy suplementach diety. Każdą z tych części możesz brać w swoim tempie.</p>
         </div>
     </div>
     <div class="hc-rail">
@@ -34,7 +34,6 @@
                     <li>Baza „Trudne Przypadki”: przeszukujesz tematycznie bazę odpowiedzi i sprawdzasz, co zrobić z pacjentem (od poziomu Active Specialist).</li>
                     <li>E-maile konsultacyjne do dr. Kaczki przy najtrudniejszych przypadkach (od poziomu Active Specialist).</li>
                     <li>Newsletter merytoryczny.</li>
-                    <li>Certyfikat HCDS do gabinetu (od poziomu Active Specialist).</li>
                 </ul>
             </article>
             <article class="hc-card">
@@ -54,7 +53,7 @@
                     <li>Narzędzie podpowiada kierunek. Decyzję zawsze podejmujesz Ty.</li>
                     <li>Nurivo Diet: zaawansowane narzędzie do wspierania decyzji dietetyka i zarządzania danymi klinicznymi. <span class="hc-badge">W przygotowaniu</span></li>
                 </ul>
-                <p class="hc-small hc-card-note">Nasze narzędzia AI pracują już w gabinetach innych dietetyków. Dostęp otwieramy etapami, a osoby z kontem w HCDS dostają zaproszenie jako pierwsze.</p>
+                <p class="hc-small hc-card-note">Nasze narzędzia AI pracują już w gabinetach innych dietetyków. Dostęp otwieramy etapami, a osoby z kontem w PNB Premium Club dostają zaproszenie jako pierwsze.</p>
             </article>
             <article class="hc-card">
                 <span class="hc-ico">@icon('file-text')</span>

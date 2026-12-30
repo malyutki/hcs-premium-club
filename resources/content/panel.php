@@ -7,7 +7,7 @@ declare(strict_types=1);
 // WERSJE ROBOCZE: czekają na akceptację Piotra. Tylko zwykły łącznik "-", bez długich myślników.
 // Znaczniki w {nawiasach} uzupełnia aplikacja.
 return [
-    'tytul' => 'Panel Partnera HCDS',
+    'tytul' => 'Panel Partnera PNB Premium Club',
     'marka' => 'Panel Partnera',
 
     'nawigacja' => [
@@ -396,7 +396,9 @@ return [
         'tytul' => 'Dokumenty programu',
         'karta_opis' => 'Regulamin, Zasady współpracy, Zasady finansowe, Symulacja zysku i Tabela Punktów PNB.',
         'karta_link' => 'Zobacz dokumenty',
-        'wstep' => 'Dokumenty Programu Partnerskiego HCDS do pobrania w PDF. Pliki są dostępne tylko po zalogowaniu.',
+        'wstep' => 'Dokumenty PNB Premium Club do pobrania w PDF. Pliki są dostępne tylko po zalogowaniu.',
+        // Z34 (29.12.2026): nad listą dokumentów i nad tytułem na /regulamin, do czasu regulaminu z nową nazwą.
+        'nowa_nazwa' => 'Program działa teraz pod nazwą PNB Premium Club (wcześniej HCDS). Poniższy regulamin obowiązuje do czasu publikacji wersji z nową nazwą.',
         'nazwy' => [
             'regulamin' => 'Regulamin Programu Partnerskiego HCDS 2026',
             'zasady_wspolpracy' => 'Załącznik 1. Zasady współpracy',

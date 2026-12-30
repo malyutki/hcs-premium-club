@@ -10,7 +10,7 @@
 @endphp
 <header id="naglowek" class="hc-header" data-header>
     <div class="hc-container hc-header-row">
-        <a class="hc-mark" href="/">HCDS<small>Holistic Clinical Dietetics Society</small></a>
+        <a class="hc-mark" href="/">PNB Premium Club<small>Program partnerski <span class="nb">PRO-NOO-BIOTICS</span></small></a>
         <nav class="hc-header-links" aria-label="Menu główne">
             @foreach ($menu as [$label, $id])
                 <a href="{{ $anchor }}#{{ $id }}">{{ $label }}</a>

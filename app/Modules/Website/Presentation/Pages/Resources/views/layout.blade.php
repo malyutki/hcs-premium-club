@@ -15,7 +15,7 @@
     <link rel="canonical" href="{{ $canonical }}">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="pl_PL">
-    <meta property="og:site_name" content="HCDS">
+    <meta property="og:site_name" content="PNB Premium Club">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ $canonical }}">

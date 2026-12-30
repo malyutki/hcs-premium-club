@@ -28,6 +28,8 @@ final class RegulaminPageTest extends TestCase
 
         self::assertSame(1, substr_count($html, 'Wersja 4 z 01.12.2026'));
         self::assertMatchesRegularExpression('#\(HCDS\) 2026</h1>\s*<p class="hc-small hc-legal-version">Wersja 4 z 01\.12\.2026</p>\s*<h2 class="hc-h3">§1\. Cel i Misja Programu</h2>#u', $html);
+        // Z34: zdanie o nowej nazwie stoi nad tytułem regulaminu.
+        self::assertMatchesRegularExpression('#<p class="hc-small hc-legal-note">Program działa teraz pod nazwą PNB Premium Club \(wcześniej HCDS\)\.[^<]+</p>\s*<h1#u', $html);
         self::assertNoCookies($response);
     }
 

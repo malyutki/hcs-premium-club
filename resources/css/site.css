@@ -52,7 +52,9 @@ h1,h2,h3{font-optical-sizing:auto}
 .hc-menu[hidden]{display:none}
 @media (max-width:1180px){
   .hc-header-row{gap:16px}
-  .hc-mark small{max-width:120px}
+  /* Z19: nazwa programu zawsze w całości i w jednej linii, więc przy ciasnym menu maleje stopień pisma. */
+  .hc-header .hc-mark{font-size:21px}
+  .hc-header .hc-mark small{max-width:170px}
   .hc-header-links{gap:12px;font-size:14px}
   .hc-header-acts{gap:12px}
   .hc-header-acts .hc-link{font-size:14px;white-space:normal;line-height:1.2;max-width:96px}
@@ -63,13 +65,16 @@ h1,h2,h3{font-optical-sizing:auto}
 }
 @media (max-width:1000px){
   .hc-header-row{gap:12px}
+  .hc-header .hc-mark{font-size:18px}
+  .hc-header .hc-mark small{font-size:9px;letter-spacing:.06em}
   .hc-header-links{gap:9px;font-size:13.5px}
   .hc-header-acts .hc-btn{padding:0 14px;font-size:14.5px}
 }
 @media (max-width:899.98px){
   .hc-header-links,.hc-header-acts{display:none}
   .hc-menu-toggle{display:inline-flex}
-  .hc-mark small{max-width:none}
+  .hc-header .hc-mark{font-size:24px}
+  .hc-header .hc-mark small{max-width:none;font-size:9.5px;letter-spacing:.1em}
 }
 
 /* Dolny pasek na telefonie */
@@ -279,7 +284,7 @@ img.hc-av{object-fit:cover}
 .hc-film .play:disabled{cursor:default}
 .hc-film-block .hc-small{margin:0;max-width:60ch}
 .hc-soon-action{padding-top:10px}
-/* Prawa kolumna: Nurivo Diet i Narzędzia AI HCDS jedna pod drugą, bez przypinania (Z15: razem są wyższe niż okno laptopa). */
+/* Prawa kolumna: Nurivo Diet i Narzędzia AI jedna pod drugą, bez przypinania (Z15: razem są wyższe niż okno laptopa). */
 .hc-soon-col{display:grid;gap:24px;align-content:start}
 .hc-soon-col .hc-soon{align-self:start}
 @media (max-width:640px){.hc-soon-col{gap:16px}}

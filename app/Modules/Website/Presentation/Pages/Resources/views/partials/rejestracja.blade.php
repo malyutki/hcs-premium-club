@@ -13,7 +13,7 @@
             <ol class="hc-signup-list">
                 <li>Dostajesz e-mail z potwierdzeniem i linkiem do Panelu Partnera.</li>
                 <li>Od razu otwierasz Bibliotekę Wiedzy i Przypadków oraz nagrania archiwalne Piątkowej Kliniki PNB.</li>
-                <li>Biuro HCDS sprawdza profil i uruchamia Twój kod dla pacjentów.</li>
+                <li>Biuro PNB Premium Club sprawdza profil i uruchamia Twój kod dla pacjentów.</li>
                 <li>W najbliższy piątek o 10:00 możesz wejść na Piątkową Klinikę PNB.</li>
             </ol>
             <div class="hc-signup-contact">
@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="hc-card hc-signup-card" data-bar-hide data-form-box>
-            <{{ $tytulKarty }} class="hc-h3">Załóż konto w HCDS</{{ $tytulKarty }}>
+            <{{ $tytulKarty }} class="hc-h3">Załóż konto w PNB Premium Club</{{ $tytulKarty }}>
             <form class="hc-form" method="post" action="#rejestracja" data-signup-form data-endpoint="{{ config('hcds.rejestracja_endpoint') }}">
                 <div class="hc-field" data-field>
                     <label for="rej-imie">Imię i nazwisko</label>
@@ -59,7 +59,7 @@
                     <p class="hc-error" id="rej-zawod-blad" hidden></p>
                 </div>
                 <div class="hc-field" data-field>
-                    <label for="rej-profil">Link do profilu zawodowego</label>
+                    <label for="rej-profil">Link do profilu</label>
                     <p class="hc-small" id="rej-profil-podpowiedz">strona, Instagram, Facebook, LinkedIn</p>
                     <input id="rej-profil" name="profil_url" type="url" required maxlength="2048" inputmode="url" aria-describedby="rej-profil-podpowiedz">
                     <p class="hc-error" id="rej-profil-blad" hidden></p>

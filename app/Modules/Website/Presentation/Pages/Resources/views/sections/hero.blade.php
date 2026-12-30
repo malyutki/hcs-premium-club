@@ -8,9 +8,9 @@
         <div class="hc-hero-shade"></div>
         <div class="hc-container hc-hero-inner">
             <div class="hc-hero-text">
-                <p class="hc-eyebrow">HCDS · Holistic Clinical Dietetics Society · dla dietetyków i specjalistów zdrowia</p>
+                <p class="hc-eyebrow">PNB Premium Club · program partnerski <span class="nb">PRO-NOO-BIOTICS</span> · dla dietetyków i specjalistów zdrowia</p>
                 <h1 class="hc-h1">@words('Jutro w gabinecie wiesz, co zrobić.') <em>@words('I nie zostajesz z tym', 6) <span class="hc-slot" aria-hidden="true" data-faces>@foreach (['przanowska', 'kapinos', 'kucharski', 'rossudowska'] as $twarz)<img src="/img/hcds-portret-{{ $twarz }}-128.jpg" width="128" height="128" alt="">@endforeach</span> @words('w pojedynkę.', 11)</em></h1>
-                <p class="hc-lead">HCDS to program dr. Piotra Kaczki. Dostajesz:</p>
+                <p class="hc-lead">PNB Premium Club to program dr. Piotra Kaczki. Dostajesz:</p>
                 <ul class="hc-checks">
                     <li>{!! $tick !!}<span>Wiedzę podaną jako gotowe decyzje</span></li>
                     <li>{!! $tick !!}<span>Suplementację kliniczną <span class="nb">PRO-NOO-BIOTICS</span> z jawnymi warunkami współpracy</span></li>

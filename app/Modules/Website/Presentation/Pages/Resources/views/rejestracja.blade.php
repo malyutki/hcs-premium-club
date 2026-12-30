@@ -1,5 +1,5 @@
 @extends('website::layout', [
-    'title' => 'Załóż konto w HCDS',
+    'title' => 'Załóż konto w PNB Premium Club',
     'description' => 'Konto zakładasz w kilka minut. Udział bezpłatny. Bez MLM.',
 ])
 

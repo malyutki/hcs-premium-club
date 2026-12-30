@@ -7,11 +7,11 @@ declare(strict_types=1);
 // WERSJE ROBOCZE: czekają na akceptację Piotra. Tylko zwykły łącznik "-", bez długich myślników.
 // Znaczniki w {nawiasach} uzupełnia aplikacja.
 return [
-    'tytul' => 'Biuro HCDS',
-    'marka' => 'Biuro HCDS',
+    'tytul' => 'Biuro PNB Premium Club',
+    'marka' => 'Biuro PNB Premium Club',
 
     'nawigacja' => [
-        'etykieta' => 'Menu Biura HCDS',
+        'etykieta' => 'Menu Biura PNB Premium Club',
         'start' => 'Start',
         'profile' => 'Profile',
         'kody' => 'Kody',

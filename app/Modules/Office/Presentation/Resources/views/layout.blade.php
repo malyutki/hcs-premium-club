@@ -20,7 +20,7 @@
 <body class="hc-panel-body hc-office-body">
     <header class="hc-panel-header">
         <div class="hc-container hc-panel-header-row">
-            <a class="hc-mark" href="/biuro">HCDS<small>{{ $t['marka'] }}</small></a>
+            <a class="hc-mark" href="/biuro">PNB Premium Club<small>{{ $t['marka'] }}</small></a>
             @if ($officeUser !== null)
                 <div class="hc-panel-nav hc-office-nav">
                     <nav aria-label="{{ $t['nawigacja']['etykieta'] }}">

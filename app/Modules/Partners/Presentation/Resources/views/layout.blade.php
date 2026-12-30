@@ -27,7 +27,7 @@
     @endphp
     <header class="hc-panel-header">
         <div class="hc-container hc-panel-header-row">
-            <a class="hc-mark" href="/panel">HCDS<small>{{ $t['marka'] }}</small></a>
+            <a class="hc-mark" href="/panel">PNB Premium Club<small>{{ $t['marka'] }}</small></a>
             @if ($partner !== null)
                 {{-- Na telefonie menu zwija się pod tym przyciskiem; bez skryptu przycisk jest ukryty, a menu widoczne. --}}
                 <button class="hc-panel-menu-toggle" type="button" aria-expanded="false" aria-controls="panel-menu" data-menu-toggle>@icon('menu')<span>{{ $n['menu'] }}</span></button>

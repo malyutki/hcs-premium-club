@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // Wersja robocza zostaje poza wyszukiwarkami, dopóki Piotr nie zaakceptuje publikacji.
     'noindex' => (bool) env('HCDS_NOINDEX', true),
-    'canonical_base' => 'https://hcds.pl',
+    'canonical_base' => 'https://premiumclub.pro-noo-biotics.com',
     // Adresy formularzy: domyślnie endpointy modułów Partners i Academy. Zmienna środowiska nadpisuje adres, pusta zostawia domyślny.
     'rejestracja_endpoint' => env('HCDS_REJESTRACJA_ENDPOINT') ?: '/api/rejestracja',
     'lista_endpoint' => env('HCDS_LISTA_ENDPOINT') ?: '/api/lista-akademii',

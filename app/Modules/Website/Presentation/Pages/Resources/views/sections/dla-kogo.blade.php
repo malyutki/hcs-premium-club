@@ -6,7 +6,7 @@
         </div>
         <div class="hc-grid-2" data-reveal-group>
             <article class="hc-card" data-reveal>
-                <h3 class="hc-h3">HCDS jest dla Ciebie, jeśli</h3>
+                <h3 class="hc-h3">PNB Premium Club jest dla Ciebie, jeśli</h3>
                 <ul class="hc-checks hc-checks--plain">
                     <li>{!! $tick !!}<span>pracujesz z pacjentami: jako dietetyk kliniczny lub sportowy, trener, fizjoterapeuta, farmaceuta albo inny specjalista zdrowia,</span></li>
                     <li>{!! $tick !!}<span>chcesz, żeby suplementacja była częścią planu, z uzasadnieniem, które umiesz podać,</span></li>

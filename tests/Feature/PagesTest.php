@@ -16,6 +16,24 @@ final class PagesTest extends TestCase
         self::assertSame(11, substr_count(explode('</main>', explode('<main', $html)[1])[0], '<h2'));
     }
 
+    // Z18-Z31 (29.12.2026): nazwa HCDS zostaje na stronie tylko przy Akademii i w dwóch opiniach.
+    public function test_old_programme_name_is_left_only_in_the_academy_and_two_opinions(): void
+    {
+        $landing = (string) $this->get('/')->getContent();
+        $text = html_entity_decode(strip_tags((string) preg_replace('#<!--.*?-->#s', '', $landing)), ENT_QUOTES);
+        $rest = str_replace(['Akademia HCDS', '„Program HCDS łączy moją pasję', '„HCDS to dla mnie coś więcej niż program partnerski'], '', $text);
+        self::assertStringNotContainsString('HCDS', $rest);
+        self::assertSame(1, preg_match_all('/certyfikat/iu', $text));
+        self::assertSame(1, substr_count($text, 'Prowadzą: dr Piotr Kaczka i Marta Ciapczyńska.'));
+
+        foreach (['/', '/rejestracja', '/regulamin'] as $path) {
+            $html = (string) $this->get($path)->assertOk()->getContent();
+            self::assertStringContainsString('<link rel="canonical" href="' . rtrim('https://premiumclub.pro-noo-biotics.com' . $path, '/') . '">', $html);
+            self::assertStringNotContainsString('hcds.pl', $html);
+            self::assertStringNotContainsString('utm_source=hcds', $html);
+        }
+    }
+
     public function test_draft_pages_stay_out_of_search(): void
     {
         foreach (['/', '/rejestracja', '/regulamin'] as $path) {

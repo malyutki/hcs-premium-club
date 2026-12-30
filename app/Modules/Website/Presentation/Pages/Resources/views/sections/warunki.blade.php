@@ -1,7 +1,7 @@
 @php
     $levels = [
         ['Poziom 0', 'Registered Partner', ['brak', '10,5%', '9%', '0%', 'bez limitu'], ['Panel Partnera z kodem dla pacjentów', 'Biblioteka Wiedzy i Przypadków: karty produktów, ulotki, karty kliniczne', 'Piątkowa Klinika PNB i nagrania archiwalne', 'Materiały dla pacjenta', 'Newsletter']],
-        ['Poziom 1', 'Active Specialist', ['100 pkt', '13,65%', '11,7%', '5%', 'bez limitu'], ['Wszystko z poziomu 0', 'Certyfikat HCDS do gabinetu', 'Baza „Trudne Przypadki”: wyszukiwarka odpowiedzi', '1 e-mail konsultacyjny w miesiącu']],
+        ['Poziom 1', 'Active Specialist', ['100 pkt', '13,65%', '11,7%', '5%', 'bez limitu'], ['Wszystko z poziomu 0', 'Baza „Trudne Przypadki”: wyszukiwarka odpowiedzi', '1 e-mail konsultacyjny w miesiącu']],
         ['Poziom 2', 'Clinical Expert', ['400 pkt i 3 500 zł netto', '16,8%', '14,4%', '20%', '25 w Polsce'], ['Wszystko z poziomu 1', '4 e-maile konsultacyjne w miesiącu', 'Zaproszenia na wyjazdy integracyjne połączone ze szkoleniami', 'Udział w nagrodach dla liderów rankingu', 'Miesiąc Ochronny']],
         ['Poziom 3', 'Elite Authority', ['1 000 pkt i 10 000 zł netto', '21%', '18%', '50%', '5 w Polsce'], ['Wszystko z poziomu 2', '12 e-maili konsultacyjnych w miesiącu', 'Mastermind z dr. Kaczką', '„Czerwona linia”: telefon i priorytet na WhatsApp', 'Strefa VIP na wyjazdach', 'Promocje Flash i testowanie nowości przed premierą', 'Wsparcie marki osobistej', 'Cashback wysyłany na koszt PNB']],
     ];

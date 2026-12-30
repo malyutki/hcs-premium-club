@@ -1,4 +1,4 @@
-@extends('office::layout', ['title' => $t['logowanie']['tytul'], 'narrow' => true])
+@extends('office::layout', ['title' => $t['logowanie']['przycisk'], 'narrow' => true])
 
 @section('main')
     <section class="hc-card hc-panel-card" aria-labelledby="logowanie-tytul">
