@@ -127,41 +127,20 @@ pickCards.forEach((card) => {
     });
 });
 
-// Hero żyje do czasu filmu z etapu 4: trzy ujęcia z przenikaniem i twarze w zdaniu. Pauza zatrzymuje oba ruchy.
-const heroMedia = document.querySelector('[data-hero-media]');
+// Hero: film w pętli i twarze w zdaniu. Pauza zatrzymuje oba ruchy. Przy ograniczeniu ruchu albo oszczędzaniu danych zostaje okładka.
+const film = document.querySelector('.hc-hero-film');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
-if (heroMedia && !calm) {
-    const hero = heroMedia.closest('.hc-hero');
-    const set = (name, widths) => widths.map((width) => `/img/${name}-${width}.webp ${width}w`).join(', ');
-    const shots = [heroMedia.querySelector('img')];
-    const drifts = [
-        [{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }],
-        [{ transform: 'scale(1) translateX(1.5%)' }, { transform: 'scale(1.1) translateX(-1.5%)' }],
-        [{ transform: 'scale(1.12)' }, { transform: 'scale(1.02)' }],
-    ];
-    let active = 0;
-    let drift = shots[0].animate(drifts[0], { duration: 9000, easing: 'linear', fill: 'forwards' });
+if (film && calm) {
+    film.removeAttribute('autoplay');
+    film.pause();
+    film.load();
+}
+if (film && !calm) {
+    const hero = film.closest('.hc-hero');
     let userPaused = false;
     let onScreen = true;
     let calmNow = false;
     const running = () => !userPaused && !calmNow && onScreen && !document.hidden;
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
-        calmNow = matches;
-        if (matches) drift.pause();
-    });
-
-    const nextShot = () => {
-        if (!running() || shots.length < 2) return;
-        const previous = shots[active];
-        active = (active + 1) % shots.length;
-        const shot = shots[active];
-        heroMedia.append(shot.closest('picture') ?? shot);
-        shot.classList.add('hc-shot');
-        shot.getAnimations().forEach((animation) => animation.cancel());
-        drift = shot.animate(drifts[active], { duration: 9000, easing: 'linear', fill: 'forwards' });
-        shot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, easing: 'ease' });
-        window.setTimeout(() => previous.getAnimations().forEach((animation) => animation.cancel()), 1700);
-    };
 
     const slot = document.querySelector('[data-faces]');
     const faces = ['przanowska', 'kapinos', 'kucharski', 'rossudowska', 'bresinska-krawiec', 'zdunczyk', 'czernicka', 'piekarski', 'olszewska', 'oskroba-bunko', 'limanowska', 'ciapczynska'];
@@ -188,37 +167,44 @@ if (heroMedia && !calm) {
     const pause = document.createElement('button');
     pause.type = 'button';
     pause.className = 'hc-pause';
-    pause.setAttribute('aria-label', 'Zatrzymaj film');
     const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
     const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
-    pause.innerHTML = pauseIcon;
-    pause.addEventListener('click', () => {
-        userPaused = !userPaused;
+    const showState = () => {
         pause.setAttribute('aria-label', userPaused ? 'Odtwórz film' : 'Zatrzymaj film');
         pause.innerHTML = userPaused ? playIcon : pauseIcon;
-        if (userPaused) drift.pause();
-        else if (drift.playState !== 'finished') drift.play();
-    });
-    hero.append(pause);
-
-    new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-    }).observe(hero);
-
-    // Kolejne ujęcia ładują się dopiero po wczytaniu strony: pierwsze zdjęcie zostaje najszybszym elementem.
-    const loadShots = () => {
-        [['hcds-h04-przewodnik', [960, 1280], '60% 22%'], ['hcds-h08-akademia', [960, 1200], '30% 40%']].forEach(([name, widths, position]) => {
-            const image = new Image();
-            image.alt = '';
-            image.sizes = '(max-width: 640px) 100vw, 62vw';
-            image.srcset = set(name, widths);
-            image.style.objectPosition = position;
-            image.decode().then(() => shots.push(image)).catch(() => {});
+    };
+    const sync = () => {
+        if (!running()) {
+            film.pause();
+            return;
+        }
+        // Telefon w trybie oszczędzania energii blokuje samoczynny start: przycisk pokazuje wtedy "Odtwórz film".
+        film.play().catch((error) => {
+            if (error.name !== 'NotAllowedError') return;
+            userPaused = true;
+            showState();
         });
     };
-    if (document.readyState === 'complete') window.setTimeout(loadShots, 1200);
-    else window.addEventListener('load', () => window.setTimeout(loadShots, 1200), { once: true });
-    window.setInterval(nextShot, 6500);
+    pause.addEventListener('click', () => {
+        userPaused = !userPaused;
+        if (!userPaused) calmNow = false;
+        showState();
+        sync();
+    });
+    showState();
+    hero.append(pause);
+
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
+        calmNow = matches;
+        userPaused = matches || userPaused;
+        showState();
+        sync();
+    });
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        sync();
+    }).observe(hero);
     window.setInterval(nextFace, 2200);
 }
 

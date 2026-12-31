@@ -157,7 +157,7 @@ report('jedyny adres e-mail', emails.length === 0, emails.join(', '));
 const cssFile = readdirSync('public/build/assets').find((f) => f.endsWith('.css'));
 const css = readFileSync(`public/build/assets/${cssFile}`, 'utf8');
 const tokens = [...readFileSync('resources/css/tokens.css', 'utf8').matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase());
-const hexes = [...new Set([...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase()))].filter((c) => !tokens.includes(c) && c !== '#fff' && !/^#0f3d33[0-9a-f]{2}$|^#a9d3bf40$|^#0000$/.test(c)); // minifier zapisuje rgba(...) i transparent jako HEX
+const hexes = [...new Set([...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase()))].filter((c) => !tokens.includes(c) && c !== '#fff' && !/^#(0f3d33|0a2b24)[0-9a-f]{2}$|^#a9d3bf40$|^#0000$/.test(c)); // minifier zapisuje rgba(...) i transparent jako HEX
 report('kolory HEX z palety', hexes.length === 0, hexes.join(', '));
 const rgbas = [...new Set([...css.matchAll(/rgba?\([^)]*\)/g)].map((m) => m[0]))].filter((c) => !/^rgba\(15,\s?61,\s?51,/.test(c) && !/^rgba\(169,\s?211,\s?191,\s?\.25\)/.test(c));
 report('kolory rgba z wytycznych', rgbas.length === 0, rgbas.join(', '));

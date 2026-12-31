@@ -74,6 +74,21 @@ final class PagesTest extends TestCase
         self::assertStringContainsString('<a href="/polityka-prywatnosci">Polityce prywatności</a>', $html);
     }
 
+    // Film Piotra z 31.12.2026 zamiast zdjęcia: start bez dźwięku, w pętli, lżejszy plik na telefon.
+    public function test_hero_plays_the_muted_loop_with_a_lighter_file_for_phones(): void
+    {
+        $hero = explode('</section>', explode('id="hero"', (string) $this->get('/')->assertOk()->getContent())[1])[0];
+
+        self::assertStringContainsString('<video class="hc-hero-film" autoplay muted loop playsinline', $hero);
+        self::assertStringContainsString('aria-label="Dietetyczka przy biurku uczestniczy w szkoleniu online prowadzonym przez dr. Piotra Kaczkę"', $hero);
+        self::assertStringNotContainsString('hcds-h01-hero', $hero);
+        self::assertSame(3, preg_match_all('#(?:src|poster)="(/video/premium-club-hero-[^"]+)"#', $hero, $files));
+        self::assertLessThan(strpos($hero, '1080p.mp4'), strpos($hero, '720p.mp4" type="video/mp4" media="(max-width: 768px)"'));
+        foreach ($files[1] as $file) {
+            self::assertFileExists(public_path($file));
+        }
+    }
+
     public function test_film_uses_its_own_class_so_video_tiles_stay_at_six(): void
     {
         $html = $this->get('/')->getContent();

@@ -1,9 +1,12 @@
 @php($tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>')
 <section id="hero">
     <div class="hc-hero">
-        {{-- Modyfikator --portrait: plik jest pionowy, więc zdjęcie zajmuje prawą część hero. Po dostarczeniu oryginału poziomego (min. 2400 px) usuń modyfikator. --}}
-        <div class="hc-hero-media hc-hero-media--portrait" data-hero-media>
-            @include('website::partials.picture', ['name' => 'hcds-h01-hero', 'widths' => [480, 960, 1440], 'sizes' => '(max-width: 640px) 100vw, 62vw', 'alt' => 'Dr Piotr Kaczka przy stole z dietetyczką, nad notatkami', 'w' => 1440, 'h' => 1247, 'eager' => true])
+        {{-- Film Piotra z 31.12.2026: ostatnia klatka przechodzi w pierwszą, więc wystarcza loop, bez przenikania. Okładka to pierwsza klatka. --}}
+        <div class="hc-hero-media">
+            <video class="hc-hero-film" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" poster="/video/premium-club-hero-dlugi-okladka.jpg" aria-label="Dietetyczka przy biurku uczestniczy w szkoleniu online prowadzonym przez dr. Piotra Kaczkę">
+                <source src="/video/premium-club-hero-dlugi-720p.mp4" type="video/mp4" media="(max-width: 768px)">
+                <source src="/video/premium-club-hero-dlugi-1080p.mp4" type="video/mp4">
+            </video>
         </div>
         <div class="hc-hero-shade"></div>
         <div class="hc-container hc-hero-inner">
