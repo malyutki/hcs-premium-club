@@ -33,6 +33,7 @@ final class CatalogSecrecyTest extends TestCase
         $files = array_filter(explode("\0", implode("\0", $out)), static fn (string $f): bool => $f !== '' && ! str_starts_with($f, 'docs/sources/'));
         $leaks = [];
         foreach ($files as $file) {
+            unset($content); // filmy mają po kilkadziesiąt MB, dwa naraz nie mieszczą się w limicie pamięci
             $content = @file_get_contents($root . '/' . $file);
             if ($content === false || str_contains($file, 'vendor/')) {
                 continue;
