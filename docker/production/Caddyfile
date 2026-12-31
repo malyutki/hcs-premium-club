@@ -10,6 +10,10 @@
 :8080 {
     root * /app/public
     encode zstd gzip
+    # Tunel Cloudflare podaje schemat w X-Forwarded-Proto: wejście po http przechodzi na https. Zapytania wewnętrzne
+    # (healthcheck, 127.0.0.1) nie mają tego nagłówka.
+    @plain_http header X-Forwarded-Proto http
+    redir @plain_http https://{host}{uri} 308
     header {
         -Server
         X-Content-Type-Options nosniff

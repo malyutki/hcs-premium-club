@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Simple preview deploy of the current checkout (including uncommitted files)
 # to /opt/hcds on the shared PNB host, with its own PostgreSQL and queue worker.
-# Usage: scripts/production/deploy.sh (needs DB_PASSWORD in /opt/hcds/.env.production)
+# Usage: scripts/production/deploy.sh (needs DB_PASSWORD and CLOUDFLARE_TUNNEL_TOKEN in /opt/hcds/.env.production)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -42,7 +42,7 @@ fi
 # Skrypt przychodzi przez stdin, więc polecenia kontenerów nie mogą go czytać.
 compose run --rm --no-deps -T app php artisan migrate --force --no-ansi </dev/null
 compose up -d --wait app worker scheduler
-compose up -d tunnel
+compose up -d tunnel domain-tunnel
 curl --fail --silent --show-error --max-time 10 -o /dev/null http://127.0.0.1:18090/
 [ -f "$root/current-release" ] && cp "$root/current-release" "$root/previous-release"
 echo "$id" > "$root/current-release"
